@@ -1,7 +1,7 @@
 # Python 3.11
-# Reference environment: conda `walmart-sales` (versions below are locked to it
-# and were verified to run numba JIT + scanpy leiden/UMAP).
-# Install:  conda activate walmart-sales
+# Reference environment: conda `ai_final` (dedicated to this project).
+# Versions below are locked to it and were verified to run numba JIT + scanpy leiden/UMAP.
+# Install:  conda activate ai_final
 #           python -m pip install -r requirements.txt
 
 # Core scientific stack

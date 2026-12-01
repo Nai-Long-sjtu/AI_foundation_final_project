@@ -33,25 +33,25 @@ final_project/
 
 ## 2. 环境配置
 
-参考环境：**conda `walmart-sales`（Python 3.11）**。`requirements.txt` 的版本已按该环境锁定，
+参考环境：**conda `ai_final`（Python 3.11，专用于本项目）**。`requirements.txt` 的版本已按该环境锁定，
 并已验证 numba JIT、`scanpy` 的 `leiden(flavor="igraph")` 和 UMAP 均可运行。
 
 ```bash
-conda activate walmart-sales
+conda activate ai_final
 cd final_project
 python -m pip install -r requirements.txt
 ```
 
 VS Code 中选择解释器：底部右下角的 Python 版本，或 `Ctrl+Shift+P` → **Python: Select Interpreter**
-→ 选 `walmart-sales`。
+→ 选 `ai_final`。
 若 Pylance 报 `无法解析导入 numba / scanpy / anndata`，几乎都是解释器选错或依赖未装，先确认：
 
 ```bash
 python -c "import numba, scanpy, anndata, h5py, umap, igraph; print('ok')"
 ```
 
-> 注：安装 `scanpy` 时把 `walmart-sales` 里的 pandas 从 3.0.x 降到了 2.3.3（scanpy 的依赖约束），
-> 如果该环境里还有别的项目依赖 pandas 3，请留意。
+> 本项目使用**独立环境**，不要装进 `walmart-sales`：那个环境的 pandas 3.0.6 供另一个项目使用，
+> 而 scanpy 会把 pandas 降到 2.x。
 
 ---
 

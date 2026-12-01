@@ -1,0 +1,25 @@
+# Keep line endings stable across Windows / macOS / Linux members.
+* text=auto
+
+*.py    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.tsv   text eol=lf
+*.csv   text eol=lf
+*.json  text eol=lf
+*.yml   text eol=lf
+*.yaml  text eol=lf
+
+# Binary assets: never diff/merge as text.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.h5ad  binary
+*.h5    binary
+*.hdf5  binary
+*.npy   binary
+*.npz   binary
+*.pt    binary
+*.pth   binary
+*.ckpt  binary

@@ -28,12 +28,23 @@ checkpoints/
 runs/
 wandb/
 lightning_logs/
+bulk_result/
 *.pt
 *.pth
 *.ckpt
 *.onnx
 *.safetensors
 
+# 单细胞 / 表达矩阵大文件
+*.h5ad
+*.h5
+*.hdf5
+*.loom
+*.mtx
+*.npy
+*.npz
+
 # 日志与本地配置
 *.log
 .env
+configs/local.yaml

@@ -1,0 +1,27 @@
+# Python 3.11
+# Reference environment: conda `walmart-sales` (versions below are locked to it
+# and were verified to run numba JIT + scanpy leiden/UMAP).
+# Install:  conda activate walmart-sales
+#           python -m pip install -r requirements.txt
+
+# Core scientific stack
+numpy==2.4.6
+pandas==2.3.3
+scipy==1.17.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+numba==0.68.1
+threadpoolctl==3.7.0
+
+# HDF5 / single-cell I/O
+h5py==3.14.0
+
+# Single-cell embedding and clustering (lazy-imported in single_cell.py)
+scanpy==1.11.5
+anndata==0.12.19
+umap-learn==0.6.0
+pynndescent==0.8.0
+igraph==1.0.0        # required by sc.tl.leiden(flavor="igraph")
+
+# Optional: only needed if switching sc.tl.leiden to flavor="leidenalg"
+# leidenalg>=0.10

@@ -1,0 +1,5 @@
+component	blood_vessel_smooth_muscle_cell	endothelial_cell	stromal_cell_of_ovary
+Component1	0	0	0
+Component2	1	0	0
+Component3	0	1	0
+Component4	0	0	1

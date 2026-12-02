@@ -1,0 +1,11 @@
+component	Schwann_cell	T_cell	fibroblast	keratocyte	myeloid	ocular_surface	retinal_blood_vessel_endothelial_cell	retinal_cell	retinal_pigment_epithelial_cell
+Component1	0	0	0	0	0	0	0	0	1
+Component2	1	0	0	0	0	0	0	0	0
+Component3	0	0	0	0	0	0	0	1	0
+Component4	0	0	0	0	0	1	0	0	0
+Component5	0	0	0	0	1	0	0	0	0
+Component6	0	1	0	0	0	0	0	0	0
+Component7	0	0	0	1	0	0	0	0	0
+Component8	0	0	0	0	0	0	1	0	0
+Component9	0	0	1	0	0	0	0	0	0
+Component10	0	0	0	0	0	0	0	0	0

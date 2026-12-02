@@ -1,0 +1,4 @@
+component	endothelial_cell	smooth_muscle_cell
+Component1	0	0
+Component2	0	1
+Component3	1	0

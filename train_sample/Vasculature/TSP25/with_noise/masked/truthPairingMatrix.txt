@@ -1,0 +1,8 @@
+component	T_NK	basophil	endothelial_cell	fibroblast	myeloid	neutrophil	smooth_muscle_cell
+Component1	0	0	0	1	0	0	0
+Component2	0	0	0	0	0	1	0
+Component3	0	0	0	0	0	0	1
+Component4	0	1	0	0	0	0	0
+Component5	0	0	0	0	1	0	0
+Component6	0	0	1	0	0	0	0
+Component7	1	0	0	0	0	0	0

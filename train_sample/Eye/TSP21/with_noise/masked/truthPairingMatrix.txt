@@ -1,0 +1,11 @@
+component	B_cell	T_cell	acinar_cell	eye_photoreceptor_cell	myeloid_leukocyte	ocular_surface	plasma_cell	retinal_blood_vessel_endothelial_cell	smooth_muscle_cell	stromal_cell
+Component1	0	0	1	0	0	0	0	0	0	0
+Component2	0	0	0	0	0	0	1	0	0	0
+Component3	1	0	0	0	0	0	0	0	0	0
+Component4	0	0	0	1	0	0	0	0	0	0
+Component5	0	0	0	0	0	1	0	0	0	0
+Component6	0	0	0	0	1	0	0	0	0	0
+Component7	0	0	0	0	0	0	0	0	0	1
+Component8	0	0	0	0	0	0	0	1	0	0
+Component9	0	1	0	0	0	0	0	0	0	0
+Component10	0	0	0	0	0	0	0	0	1	0

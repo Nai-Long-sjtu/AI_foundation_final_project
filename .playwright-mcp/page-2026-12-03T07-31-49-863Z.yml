@@ -1,0 +1,216 @@
+- generic [active] [ref=f2e1]:
+  - toolbar "图表操作" [ref=f2e2]:
+    - generic [ref=f2e3]:
+      - button "切换颜色主题" [pressed] [ref=f2e4] [cursor=pointer]:
+        - generic [ref=f2e6]: 浅色
+      - button "当前视觉风格：经典。选择视觉风格" [ref=f2e8] [cursor=pointer]:
+        - generic [ref=f2e10]: 经典
+      - button "恢复动效" [ref=f2e12] [cursor=pointer]:
+        - generic [ref=f2e14]: 静态
+      - button "进入演示模式" [ref=f2e15] [cursor=pointer]:
+        - generic [ref=f2e17]: 演示
+    - button "导出图表" [ref=f2e19] [cursor=pointer]: 导出
+  - generic [ref=f2e21]:
+    - heading "单头正交化 Transformer：从 bulk 到比例与表达谱" [level=1] [ref=f2e25]
+    - generic [ref=f2e26]:
+      - img "单头正交化 Transformer：从 bulk 到比例与表达谱 由 Archify 生成的数据流图。" [ref=f2e27]:
+        - generic [ref=f2e30]: 01 / 输入张量
+        - generic [ref=f2e32]: 02 / Encoder 修正
+        - generic [ref=f2e34]: 03 / 正交化投影
+        - generic [ref=f2e36]: 04 / Decoder 解码
+        - generic [ref=f2e38]: 05 / 输出
+        - group "直接关系浏览器":
+          - button "检查第 1/8 条关系：NMF 组分谱 E 到 Encoder，组分谱 K×800。按 Enter 查看详情。"
+          - button "检查第 2/8 条关系：Encoder 到 正交化投影，修正谱 E*。按 Enter 查看详情。"
+          - button "检查第 3/8 条关系：正交化投影 到 Decoder，E′ / B′ 特征。按 Enter 查看详情。"
+          - button "检查第 4/8 条关系：Decoder 到 组分比例，100×K 得分。按 Enter 查看详情。"
+          - button "检查第 5/8 条关系：bulk 矩阵 到 正交化投影，bulk 加权。按 Enter 查看详情。":
+            - generic [ref=f2e43] [cursor=pointer]
+          - button "检查第 6/8 条关系：参考谱 R 到 Encoder，参考谱 R×800。按 Enter 查看详情。":
+            - generic [ref=f2e44] [cursor=pointer]
+          - button "检查第 7/8 条关系：配对矩阵 到 Encoder，配对掩码 K×R。按 Enter 查看详情。":
+            - generic [ref=f2e45] [cursor=pointer]
+          - button "检查第 8/8 条关系：Encoder 到 修正表达谱，修正谱 K×800。按 Enter 查看详情。":
+            - generic [ref=f2e46] [cursor=pointer]
+        - button "聚焦bulk 矩阵，100 × 800 · float32, 01 / 输入张量" [ref=f2e47] [cursor=pointer]:
+          - generic [ref=f2e50]: bulk 矩阵
+          - generic [ref=f2e51]: 100 × 800 · float32
+          - generic: bulk.txt
+        - button "聚焦NMF 组分谱 E，K × 800, 01 / 输入张量" [ref=f2e52] [cursor=pointer]:
+          - generic [ref=f2e55]: NMF 组分谱 E
+          - generic [ref=f2e56]: K × 800
+          - generic: nmfExpr.txt
+        - button "聚焦参考谱 R，R × 800, 01 / 输入张量" [ref=f2e57] [cursor=pointer]:
+          - generic [ref=f2e60]: 参考谱 R
+          - generic [ref=f2e61]: R × 800
+          - generic: referenceExpr.txt
+        - button "聚焦配对矩阵，K × R · 0 / 1, 01 / 输入张量" [ref=f2e62] [cursor=pointer]:
+          - generic [ref=f2e65]: 配对矩阵
+          - generic [ref=f2e66]: K × R · 0 / 1
+          - generic: pairingMatrix.txt
+        - button "聚焦Encoder，800 维单头注意力, 02 / Encoder 修正" [ref=f2e67] [cursor=pointer]:
+          - generic [ref=f2e70]: Encoder
+          - generic [ref=f2e71]: 800 维单头注意力
+          - generic: 仅配对可见
+        - button "聚焦正交化投影，基因权重 + 岭正则, 03 / 正交化投影" [ref=f2e72] [cursor=pointer]:
+          - generic [ref=f2e75]: 正交化投影
+          - generic [ref=f2e76]: 基因权重 + 岭正则
+          - generic: K 维特征
+        - button "聚焦Decoder，自注意力 → 交叉注意力, 04 / Decoder 解码" [ref=f2e77] [cursor=pointer]:
+          - generic [ref=f2e80]: Decoder
+          - generic [ref=f2e81]: 自注意力 → 交叉注意力
+          - generic: 补零到 14
+        - button "聚焦组分比例，100 × K · 行和为 1, 05 / 输出" [ref=f2e82] [cursor=pointer]:
+          - generic [ref=f2e85]: 组分比例
+          - generic [ref=f2e86]: 100 × K · 行和为 1
+          - generic: 输出 1
+        - button "聚焦修正表达谱，K × 800 · 非负, 05 / 输出" [ref=f2e87] [cursor=pointer]:
+          - generic [ref=f2e90]: 修正表达谱
+          - generic [ref=f2e91]: K × 800 · 非负
+          - generic: 输出 2
+        - generic [ref=f2e92]:
+          - generic [ref=f2e94]: 组分谱 K×800
+          - generic: float32
+        - generic [ref=f2e95]:
+          - generic [ref=f2e97]: 修正谱 E*
+          - generic: 非负
+        - generic [ref=f2e98]:
+          - generic [ref=f2e100]: E′ / B′ 特征
+          - generic: K 维
+        - generic [ref=f2e101]:
+          - generic [ref=f2e103]: 100×K 得分
+          - generic: 单纯形投影
+        - generic [ref=f2e104]:
+          - generic [ref=f2e106]: bulk 加权
+          - generic: 同一投影 D
+        - generic [ref=f2e107]:
+          - generic [ref=f2e109]: 参考谱 R×800
+          - generic: 配对可见
+        - generic [ref=f2e110]:
+          - generic [ref=f2e112]: 配对掩码 K×R
+          - generic: 可见性
+        - generic [ref=f2e113]:
+          - generic [ref=f2e115]: 修正谱 K×800
+          - generic: 非负
+        - group "语义图例" [ref=f2e116]:
+          - generic [ref=f2e117]: 图例
+          - generic [ref=f2e118]: 主数据流
+          - generic [ref=f2e120]: 条件输入
+          - button "检查数据存储，4 个节点" [ref=f2e122] [cursor=pointer]:
+            - generic [ref=f2e125]: 数据存储
+            - generic [aria-hidden]:
+              - generic: "4"
+          - generic [ref=f2e126]: 辅助数据
+      - status [ref=f2e128]
+      - toolbar "图表视图控制" [ref=f2e129]:
+        - button "追踪有向路径" [ref=f2e130] [cursor=pointer]: 路径
+        - button "打开语义透镜" [ref=f2e131] [cursor=pointer]: 透镜
+        - button "查找节点" [ref=f2e132] [cursor=pointer]
+        - button "打开图表指南" [ref=f2e134] [cursor=pointer]
+        - button "缩小" [ref=f2e136] [cursor=pointer]
+        - button "100% · 再次放大以显示标签和注释。重置图表视图" [ref=f2e138] [cursor=pointer]:
+          - generic [ref=f2e139]: 100%
+        - button "放大" [ref=f2e140] [cursor=pointer]
+    - complementary [ref=f2e142]:
+      - toolbar "侧栏" [ref=f2e143]:
+        - button "移到图右侧" [ref=f2e144] [cursor=pointer]
+      - generic [ref=f2e146]:
+        - generic [ref=f2e147]:
+          - heading "两条输出路径" [level=3] [ref=f2e150]
+          - list [ref=f2e151]:
+            - listitem [ref=f2e152]: 比例：Decoder 打分后逐 bulk 投影到单纯形，得到 100×K、每行和为 1
+            - listitem [ref=f2e153]: 表达谱：Encoder 的修正结果直接作为 K×800 输出，之后补零到 14 列
+            - listitem [ref=f2e154]: 两条路径共享 Encoder → 正交化，但模型损失没有强制二者满足 bulk ≈ 比例 × 表达谱
+        - generic [ref=f2e155]:
+          - heading "投影为何不破坏混合关系" [level=3] [ref=f2e158]
+          - list [ref=f2e159]:
+            - listitem [ref=f2e160]: E 与 bulk 使用同一个投影矩阵 D：E′ = E_w D，B′ = B_w D
+            - listitem [ref=f2e161]: 若 B = P E，则 B D = P (E D)，混合关系在 K 维空间仍然成立
+            - listitem [ref=f2e162]: 基因权重 w 与岭系数 ρ 由两个 MLP 从批次统计量预测，末层零初始化
+        - generic [ref=f2e163]:
+          - heading "维度约定" [level=3] [ref=f2e166]
+          - list [ref=f2e167]:
+            - listitem [ref=f2e168]: 有效组分数 1 ≤ K ≤ 14，参考谱数 R 由样本决定
+            - listitem [ref=f2e169]: 投影后 E′ 为 K×K、B′ 为 100×K，统一补零到 14 列
+            - listitem [ref=f2e170]: 输出比例的前 K 列有效，其余列为零
+      - navigation "节点索引" [ref=f2e171]:
+        - generic [ref=f2e172]:
+          - strong [ref=f2e173]: 节点索引
+          - generic [ref=f2e174]: "9"
+        - list [ref=f2e175]:
+          - listitem [ref=f2e176]:
+            - generic [ref=f2e177]:
+              - generic [ref=f2e178]: 01 / 输入张量
+              - generic [ref=f2e179]: "4"
+            - list [ref=f2e180]:
+              - listitem [ref=f2e181]:
+                - button "bulk 矩阵 100 × 800 · float32" [ref=f2e182] [cursor=pointer]:
+                  - strong [ref=f2e184]: bulk 矩阵
+                  - generic [ref=f2e185]: 100 × 800 · float32
+              - listitem [ref=f2e186]:
+                - button "NMF 组分谱 E K × 800" [ref=f2e187] [cursor=pointer]:
+                  - strong [ref=f2e189]: NMF 组分谱 E
+                  - generic [ref=f2e190]: K × 800
+              - listitem [ref=f2e191]:
+                - button "参考谱 R R × 800" [ref=f2e192] [cursor=pointer]:
+                  - strong [ref=f2e194]: 参考谱 R
+                  - generic [ref=f2e195]: R × 800
+              - listitem [ref=f2e196]:
+                - button "配对矩阵 K × R · 0 / 1" [ref=f2e197] [cursor=pointer]:
+                  - strong [ref=f2e199]: 配对矩阵
+                  - generic [ref=f2e200]: K × R · 0 / 1
+          - listitem [ref=f2e201]:
+            - generic [ref=f2e202]:
+              - generic [ref=f2e203]: 02 / Encoder 修正
+              - generic [ref=f2e204]: "1"
+            - list [ref=f2e205]:
+              - listitem [ref=f2e206]:
+                - button "Encoder 800 维单头注意力" [ref=f2e207] [cursor=pointer]:
+                  - strong [ref=f2e209]: Encoder
+                  - generic [ref=f2e210]: 800 维单头注意力
+          - listitem [ref=f2e211]:
+            - generic [ref=f2e212]:
+              - generic [ref=f2e213]: 03 / 正交化投影
+              - generic [ref=f2e214]: "1"
+            - list [ref=f2e215]:
+              - listitem [ref=f2e216]:
+                - button "正交化投影 基因权重 + 岭正则" [ref=f2e217] [cursor=pointer]:
+                  - strong [ref=f2e219]: 正交化投影
+                  - generic [ref=f2e220]: 基因权重 + 岭正则
+          - listitem [ref=f2e221]:
+            - generic [ref=f2e222]:
+              - generic [ref=f2e223]: 04 / Decoder 解码
+              - generic [ref=f2e224]: "1"
+            - list [ref=f2e225]:
+              - listitem [ref=f2e226]:
+                - button "Decoder 自注意力 → 交叉注意力" [ref=f2e227] [cursor=pointer]:
+                  - strong [ref=f2e229]: Decoder
+                  - generic [ref=f2e230]: 自注意力 → 交叉注意力
+          - listitem [ref=f2e231]:
+            - generic [ref=f2e232]:
+              - generic [ref=f2e233]: 05 / 输出
+              - generic [ref=f2e234]: "2"
+            - list [ref=f2e235]:
+              - listitem [ref=f2e236]:
+                - button "组分比例 100 × K · 行和为 1" [ref=f2e237] [cursor=pointer]:
+                  - strong [ref=f2e239]: 组分比例
+                  - generic [ref=f2e240]: 100 × K · 行和为 1
+              - listitem [ref=f2e241]:
+                - button "修正表达谱 K × 800 · 非负" [ref=f2e242] [cursor=pointer]:
+                  - strong [ref=f2e244]: 修正表达谱
+                  - generic [ref=f2e245]: K × 800 · 非负
+  - contentinfo "反馈与支持" [ref=f2e246]:
+    - link "Archify 把你想理解、规划或分享的事，变成可以互动的可视化作品。" [ref=f2e247] [cursor=pointer]:
+      - /url: https://github.com/tt-a1i/archify
+      - generic [ref=f2e249]:
+        - generic [ref=f2e250]: Archify
+        - generic [ref=f2e251]: 把你想理解、规划或分享的事，变成可以互动的可视化作品。
+    - link "在 GitHub 给 Archify 点 Star" [ref=f2e253] [cursor=pointer]:
+      - /url: https://github.com/tt-a1i/archify
+      - generic [ref=f2e255]: 如果 Archify 帮到了你
+      - generic [ref=f2e256]:
+        - generic [ref=f2e258]: 点个 Star
+        - generic [aria-hidden] [ref=f2e259]: ↗
+    - group [ref=f2e260]:
+      - generic "反馈" [ref=f2e261] [cursor=pointer]
+  - status

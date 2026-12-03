@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a59b0bd4-5d70-4b12-85e8-c73d2c511876",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "D:\\SHIXING\\人智基\\final_project\\.archify\\dataflow-transformer-model-20261203-152838\\candidate.json",
+  "output": "D:\\SHIXING\\人智基\\final_project\\.archify\\dataflow-transformer-model-20261203-152838\\transformer-model-dataflow.html",
+  "specification": {
+    "sha256": "166e093f486ba80d01bbaaf96b269e6da1eb7c0318a7a0b99904af01b68df812",
+    "bytes": 5201
+  },
+  "artifact": {
+    "sha256": "9f18891a245af998e0ea94f7d1c29840717669b301d6ac5640ef77a600698f6a",
+    "bytes": 939856
+  }
+}

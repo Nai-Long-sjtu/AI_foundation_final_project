@@ -48,3 +48,6 @@ bulk_result/
 *.log
 .env
 configs/local.yaml
+
+# 本地实验输出
+local_runs/

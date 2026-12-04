@@ -51,3 +51,7 @@ configs/local.yaml
 
 # 本地实验输出
 local_runs/
+
+# 本地图表/浏览器检查产物
+.archify/
+.playwright-mcp/

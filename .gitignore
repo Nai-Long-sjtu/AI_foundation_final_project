@@ -55,3 +55,6 @@ local_runs/
 # 本地图表/浏览器检查产物
 .archify/
 .playwright-mcp/
+# 需要共享的模型参数（队友评估/复现用）
+!code/projection_attention/results/checkpoints/
+!code/projection_attention/results/checkpoints/**/*.pt

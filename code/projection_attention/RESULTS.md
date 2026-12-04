@@ -41,4 +41,14 @@ python run_local.py --encoder-layers 1 --bulk-layers 2 --threads 3
 python run_local.py --encoder-layers 2 --bulk-layers 1 --threads 3
 ```
 
-原始产物在 `local_runs/`（已被 `.gitignore` 排除，包含约 22 MB 的最佳检查点）。本目录只提交小的 `summary_*.json`、`history_*.json` 和本文件；检查点如需共享，请用网盘或 Git LFS，不要直接提交进普通 git。
+原始产物在 `local_runs/`（已被 `.gitignore` 排除）。最佳权重已复制到 `results/checkpoints/`，可直接下载用于评估：
+
+| 文件 | 大小 |
+|---|---:|
+| `checkpoints/compact_enc1_bulk2/stage2_best.pt` | 22 MB |
+| `checkpoints/compact_enc2_bulk1/stage2_best.pt` | 22 MB |
+
+每个检查点目录同时带 `run_config.json`，因此可以直接用 `run_local.load_local_model(...)` 加载：
+`load_local_model("results/checkpoints/compact_enc1_bulk2/stage2_best.pt")`。
+
+`stage2_latest.pt`（约 67 MB，含优化器状态，用于断点续训）仍留在本地 `local_runs/`，没有提交；需要续训或完整恢复点的话再单独共享。

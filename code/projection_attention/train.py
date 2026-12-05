@@ -37,6 +37,16 @@ class Sample(NamedTuple):
     nnls: torch.Tensor
 
 
+class Batch(NamedTuple):
+    profiles: torch.Tensor
+    references: torch.Tensor
+    pairs: torch.Tensor
+    bulk: torch.Tensor
+    expression: torch.Tensor
+    proportions: torch.Tensor
+    nnls: torch.Tensor
+
+
 def move_sample(sample, device):
     """Return the sample with every tensor on device (no-op if already there)."""
     device = torch.device(device)
@@ -190,8 +200,91 @@ def train_epoch(model, optimizer, samples, epoch, status, *, device=None):
     return total_loss / len(samples)
 
 
-def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, device=None):
+def collate_batch(samples):
+    """Stack same-K samples into [B,K,800] tensors, padding references to R_max."""
+    profiles = torch.stack([sample.inputs[0] for sample in samples])
+    batch, n = profiles.shape[:2]
+    r_max = max(sample.inputs[1].shape[0] for sample in samples)
+    references = torch.zeros(batch, r_max, profiles.shape[-1], device=profiles.device, dtype=profiles.dtype)
+    pairs = torch.zeros(batch, n, r_max, device=profiles.device, dtype=profiles.dtype)
+    for index, sample in enumerate(samples):
+        r = sample.inputs[1].shape[0]
+        references[index, :r] = sample.inputs[1]
+        pairs[index, :, :r] = sample.inputs[2]
+    return Batch(
+        profiles,
+        references,
+        pairs,
+        torch.stack([sample.inputs[3] for sample in samples]),
+        torch.stack([sample.expression for sample in samples]),
+        torch.stack([sample.proportions for sample in samples]),
+        torch.stack([sample.nnls for sample in samples]),
+    )
+
+
+def batched_loss(model, output, batch):
+    if model.stage == 1:
+        return mse_loss(output.proportions, batch.nnls) + ORTHOGONAL_WEIGHT * output.orthogonal_error.mean()
+    return mse_loss(output.proportions, batch.proportions) + base.EXPRESSION_WEIGHT * mse_loss(
+        output.refined_profiles, batch.expression,
+    )
+
+
+def train_epoch_batched(model, optimizer, samples, epoch, status, *, device=None, batch_size=8):
+    """Batch samples with the same K and run one epoch through forward_batch."""
+    model.train()
     device = next(model.parameters()).device if device is None else torch.device(device)
+    groups = {}
+    for index, sample in enumerate(samples):
+        groups.setdefault(sample.inputs[0].shape[0], []).append(index)
+    order_rng = torch.Generator().manual_seed(SEED + epoch)
+    genes_rng = torch.Generator(device=device).manual_seed(SEED * 100003 + epoch)
+    group_rng = torch.Generator(device=device).manual_seed(SEED * 100019 + epoch)
+    total, count = 0.0, 0
+    for k in sorted(groups):
+        indices = groups[k]
+        order = torch.randperm(len(indices), generator=order_rng).tolist()
+        ordered = [indices[position] for position in order]
+        for start in range(0, len(ordered), batch_size):
+            chunk = ordered[start:start + batch_size]
+            batch = collate_batch([move_sample(samples[index], device) for index in chunk])
+            if model.stage == 2:
+                genes = torch.argsort(
+                    torch.rand(len(chunk), base.GENES, device=device, generator=genes_rng), dim=1,
+                )
+                batch = batch._replace(
+                    profiles=torch.gather(
+                        batch.profiles, 2, genes[:, None, :].expand(len(chunk), k, base.GENES),
+                    ),
+                    references=torch.gather(
+                        batch.references, 2,
+                        genes[:, None, :].expand(len(chunk), batch.references.shape[1], base.GENES),
+                    ),
+                    bulk=torch.gather(
+                        batch.bulk, 2, genes[:, None, :].expand(len(chunk), base.BULKS, base.GENES),
+                    ),
+                    expression=torch.gather(
+                        batch.expression, 2, genes[:, None, :].expand(len(chunk), k, base.GENES),
+                    ),
+                )
+            output = model.forward_batch(
+                batch.profiles, batch.references, batch.pairs, batch.bulk, generator=group_rng,
+            )
+            loss = batched_loss(model, output, batch)
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
+            optimizer.step()
+            total += loss.detach().item() * len(chunk)
+            count += len(chunk)
+            if count % 80 == 0 or count == len(samples):
+                status(count)
+    return total / max(count, 1)
+
+
+def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, device=None, train_fn=None):
+    device = next(model.parameters()).device if device is None else torch.device(device)
+    train_fn = train_epoch if train_fn is None else train_fn
     model.set_stage(stage)
     optimizer = make_optimizer(model)
     policy = POLICY[stage]
@@ -242,7 +335,7 @@ def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, d
         epoch += 1
         began = time.perf_counter()
         status(0)
-        loss = train_epoch(model, optimizer, splits["Train"], epoch, status, device=device)
+        loss = train_fn(model, optimizer, splits["Train"], epoch, status, device=device)
         validation = evaluate(model, splits["Validation"])
         value = validation["loss"]
         if not np.isfinite(value):

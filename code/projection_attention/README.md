@@ -62,6 +62,37 @@ python run_local.py --device cuda --encoder-layers 2 --bulk-layers 1 --threads 3
 - GPU 和 CPU 的浮点结果可能有极小差异；做深度对比时，四组变体最好统一用同一种设备。
 - 查看 GPU 占用：另开终端运行 `nvidia-smi`。如果显存不足（本模型和数据合计远小于 8 GB，一般不会），先关掉其他占用显存的程序。
 
+## 批处理（真正利用 GPU）
+
+`--batched` 会把相同 K 的样本拼成 `[B,100,800]` 的 batch，走批量前向；这是目前 GPU 上真正提速的方案（仅支持 `--space compact`）。
+
+```powershell
+# 冒烟
+python run_local.py --smoke --device cuda --batched --batch-size 2 --encoder-layers 1 --bulk-layers 2
+
+# 正式训练
+python run_local.py --device cuda --batched --batch-size 8 --encoder-layers 1 --bulk-layers 2 --threads 3
+python run_local.py --device cuda --batched --batch-size 8 --encoder-layers 2 --bulk-layers 1 --threads 3
+```
+
+输出目录会带 `_gpu_batched`，例如 `local_runs\compact_enc1_bulk2_gpu_batched\`。
+
+RTX 5070 上实测（324 个训练样本 + 28 个验证样本，单轮第二阶段）：
+
+| 方案 | 单轮耗时 |
+|---|---:|
+| 逐样本 CPU（正常） | 约 10 秒 |
+| 逐样本 CPU（降速时） | 约 37 秒 |
+| 逐样本 GPU | 约 19 秒 |
+| **批处理 GPU（batch 8）** | **约 3.8 秒** |
+
+注意：
+
+- 批处理把有效 batch 从“逐样本累积 4”改成了 `--batch-size`；比较不同变体时请使用相同的 batch size。
+- 批量前向与逐样本前向做过等价测试，同一样本的最大差异约 `1e-6`；但训练时随机数序列不同，最终结果不会与逐样本训练完全一致。
+- 显存不足时降低 `--batch-size`；8 GB 下 batch 8 和 batch 16 都远不会占满。
+- 验证和测试仍按逐样本评估，指标口径不变。
+
 ## 参数
 
 | 参数 | 含义 |
@@ -70,6 +101,8 @@ python run_local.py --device cuda --encoder-layers 2 --bulk-layers 1 --threads 3
 | `--bulk-layers` | Decoder bulk 自注意力层数，0 表示关闭 |
 | `--space` | `compact`（n 维投影）或 `wide`（800 维直接投影），默认 `compact` |
 | `--device` | `auto`（默认，CUDA 可用时用 GPU）、`cpu` 或 `cuda` |
+| `--batched` | 按 K 分组批量训练（仅 compact） |
+| `--batch-size` | 批量训练时每步的样本数，默认 8 |
 | `--threads` | CPU 线程数，默认 3；GPU 训练时主要影响数据读取 |
 | `--data` | 数据根目录，默认仓库根的 `train_sample_splitted` |
 | `--output` | 输出目录；默认按模型配置命名 |

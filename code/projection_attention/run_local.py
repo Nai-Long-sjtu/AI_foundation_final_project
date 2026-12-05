@@ -8,7 +8,7 @@ import torch
 from torch import nn
 
 from model import ProjectionAttention, base
-from train import DATA, ROOT, SEED, evaluate, fit, read_splits, timestamp, write_json
+from train import DATA, ROOT, SEED, evaluate, fit, read_splits, timestamp, train_epoch_batched, write_json
 
 
 DEFAULT_OUTPUT = ROOT / "local_runs"
@@ -44,16 +44,25 @@ def load_local_model(checkpoint_path, *, device="cpu"):
     return model.eval()
 
 
-def run(config, output, splits, *, smoke=False, device="cpu"):
+def run(config, output, splits, *, smoke=False, device="cpu", batched=False, batch_size=8):
     device = torch.device(device)
     torch.manual_seed(config["seed"])
     model = LocalModel(**config["model"]).to(device)
     minimum = 1 if smoke else None
     maximum = 1 if smoke else None
-    first = fit(model, splits, output, 1, minimum_epochs=minimum, max_epochs=maximum, device=device)
+    if batched:
+        def train_fn(model, optimizer, samples, epoch, status, device=None):
+            return train_epoch_batched(
+                model, optimizer, samples, epoch, status, device=device, batch_size=batch_size,
+            )
+    else:
+        train_fn = None
+    first = fit(model, splits, output, 1, minimum_epochs=minimum, max_epochs=maximum,
+                device=device, train_fn=train_fn)
     start = torch.load(output / "stage1_best.pt", weights_only=True, map_location=device)
     model.load_state_dict(start["model"])
-    second = fit(model, splits, output, 2, minimum_epochs=minimum, max_epochs=maximum, device=device)
+    second = fit(model, splits, output, 2, minimum_epochs=minimum, max_epochs=maximum,
+                 device=device, train_fn=train_fn)
     test = evaluate(load_local_model(output / "stage2_best.pt", device=device), splits["Test"])
     summary = {
         **config,
@@ -86,9 +95,17 @@ def main():
                         help="Run one epoch on a small subset to verify the whole pipeline.")
     parser.add_argument("--limit", type=int, default=0,
                         help="Use at most this many samples per split (0 = all; smoke defaults to 4).")
+    parser.add_argument("--batched", action="store_true",
+                        help="Group samples by K and train in batches (compact space only).")
+    parser.add_argument("--batch-size", type=int, default=8,
+                        help="Samples per batched step when --batched is set.")
     args = parser.parse_args()
     if args.encoder_layers < 1 or args.bulk_layers < 0 or args.threads < 1 or args.limit < 0:
         parser.error("Use encoder-layers >= 1, bulk-layers >= 0, threads >= 1, and limit >= 0.")
+    if args.batch_size < 1:
+        parser.error("batch-size must be positive.")
+    if args.batched and args.space != "compact":
+        parser.error("Batched training currently supports --space compact only.")
 
     limit = args.limit
     if args.smoke and limit == 0:
@@ -103,6 +120,7 @@ def main():
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.set_float32_matmul_precision("high")
     suffix = ("_smoke" if args.smoke else "") + ("_gpu" if device.type == "cuda" else "")
+    suffix += "_batched" if args.batched else ""
     output = (args.output or DEFAULT_OUTPUT / (
         f"{args.space}_enc{args.encoder_layers}_bulk{args.bulk_layers}{suffix}")).resolve()
     data = args.data.resolve()
@@ -111,7 +129,7 @@ def main():
     }
     config = {
         "model": model_config, "data": str(data), "seed": SEED, "threads": args.threads,
-        "smoke": args.smoke, "limit": limit,
+        "smoke": args.smoke, "limit": limit, "batched": args.batched, "batch_size": args.batch_size,
     }
     config_path = output / "run_config.json"
     if output.exists() and not output.is_dir():
@@ -132,9 +150,11 @@ def main():
     write_json(config_path, config)
     write_json(output / "status.json", {
         "state": "loading_data", "updated": timestamp(), "model": model_config, "device": str(device),
+        "batched": args.batched, "batch_size": args.batch_size,
     })
     splits = read_splits(data, limit=limit or None, device=device)
-    run(config, output, splits, smoke=args.smoke, device=device)
+    run(config, output, splits, smoke=args.smoke, device=device,
+        batched=args.batched, batch_size=args.batch_size)
 
 
 if __name__ == "__main__":

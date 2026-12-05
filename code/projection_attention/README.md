@@ -28,7 +28,7 @@ python run_local.py --smoke --encoder-layers 2 --bulk-layers 1 --threads 3
 成功标志：
 
 - 终端最后打印 `SMOKE OK`；
-- `local_runs\compact_enc1_bulk2_smoke\status.json` 里 `state` 为 `complete`；
+- `local_runs\compact_enc1_bulk2_smoke\status.json`（GPU 冒烟是 `..._smoke_gpu\`）里 `state` 为 `complete`；
 - 同目录下生成 `summary.json`、`stage1_best.pt`、`stage2_best.pt`。
 
 ## 正式训练
@@ -38,7 +38,29 @@ python run_local.py --encoder-layers 1 --bulk-layers 2 --threads 3
 python run_local.py --encoder-layers 2 --bulk-layers 1 --threads 3
 ```
 
-输出默认在 `local_runs\compact_enc1_bulk2\` 和 `local_runs\compact_enc2_bulk1\`。完整训练按记录里的平台期策略运行（第一阶段至少 100 轮，第二阶段至少 160 轮），CPU 上可能需要数小时。
+CPU 运行输出默认在 `local_runs\compact_enc1_bulk2\` 和 `local_runs\compact_enc2_bulk1\`；GPU 运行会带 `_gpu` 后缀。完整训练按记录里的平台期策略运行（第一阶段至少 100 轮，第二阶段至少 160 轮），CPU 上可能需要数小时；GPU 的耗时取决于逐样本循环和显卡占用。
+
+## 用 GPU 训练
+
+当前环境里的 PyTorch 已经是 CUDA 版本（`torch 2.11.0+cu128`，RTX 5070 可用），**不需要另外安装 CUDA**。脚本已经支持把模型和数据搬到 GPU：
+
+```powershell
+# 先用小样本确认 GPU 链路
+python run_local.py --smoke --device cuda --encoder-layers 1 --bulk-layers 2
+
+# 正式训练（默认 --device auto 会自动选 CUDA）
+python run_local.py --device cuda --encoder-layers 1 --bulk-layers 2 --threads 3
+python run_local.py --device cuda --encoder-layers 2 --bulk-layers 1 --threads 3
+```
+
+注意：
+
+- `--device auto`（默认）会在 CUDA 可用时自动用 GPU；想强制 CPU 就加 `--device cpu`。
+- GPU 运行的默认输出目录会多一个 `_gpu` 后缀，例如 `local_runs\compact_enc1_bulk2_gpu`，不会覆盖之前的 CPU 结果。
+- 想接着已有的 CPU 运行继续训练，可以显式指定原输出目录，例如  
+  `python run_local.py --device cuda --output local_runs\compact_enc1_bulk2 ...`；检查点本身与设备无关，`torch.load` 会按 `map_location` 转换。
+- GPU 和 CPU 的浮点结果可能有极小差异；做深度对比时，四组变体最好统一用同一种设备。
+- 查看 GPU 占用：另开终端运行 `nvidia-smi`。如果显存不足（本模型和数据合计远小于 8 GB，一般不会），先关掉其他占用显存的程序。
 
 ## 参数
 
@@ -47,7 +69,8 @@ python run_local.py --encoder-layers 2 --bulk-layers 1 --threads 3
 | `--encoder-layers` | Encoder 自注意力层数，至少 1 |
 | `--bulk-layers` | Decoder bulk 自注意力层数，0 表示关闭 |
 | `--space` | `compact`（n 维投影）或 `wide`（800 维直接投影），默认 `compact` |
-| `--threads` | CPU 线程数，默认 3 |
+| `--device` | `auto`（默认，CUDA 可用时用 GPU）、`cpu` 或 `cuda` |
+| `--threads` | CPU 线程数，默认 3；GPU 训练时主要影响数据读取 |
 | `--data` | 数据根目录，默认仓库根的 `train_sample_splitted` |
 | `--output` | 输出目录；默认按模型配置命名 |
 | `--smoke` | 冒烟测试：小样本、每阶段 1 轮 |
@@ -57,4 +80,5 @@ python run_local.py --encoder-layers 2 --bulk-layers 1 --threads 3
 
 - 训练协议、超参、数据划分和随机种子都沿用 `训练复现记录.md`：seed 42，AdamW，梯度累积 4，梯度裁剪 1，第二阶段基因重排 + 组分重排。
 - 同一个输出目录只能对应同一份 `run_config.json`；换参数或重跑冒烟测试时，请换一个输出目录，或先删除旧目录。
-- 当前脚本按记录在 CPU 上运行；如果后续要上 GPU，需要把模型和数据显式搬到 `cuda`，并检查 `torch.Generator` 的设备一致性。
+- 默认 `--device auto`：CUDA 可用时自动上 GPU，否则回退 CPU；GPU 运行的默认输出目录带 `_gpu` 后缀。
+- GPU 训练时模型、数据、优化器和随机数生成器都会放在 CUDA 上；CPU 只负责读文件和 NNLS 预处理。

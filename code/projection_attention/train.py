@@ -37,6 +37,17 @@ class Sample(NamedTuple):
     nnls: torch.Tensor
 
 
+def move_sample(sample, device):
+    """Return the sample with every tensor on device (no-op if already there)."""
+    device = torch.device(device)
+    return Sample(
+        tuple(tensor.to(device) for tensor in sample.inputs),
+        sample.expression.to(device),
+        sample.proportions.to(device),
+        sample.nnls.to(device),
+    )
+
+
 def timestamp():
     return datetime.now().astimezone().isoformat(timespec="seconds")
 
@@ -95,13 +106,16 @@ def read_sample(folder):
                   torch.from_numpy((coefficients / totals).astype(np.float32)))
 
 
-def read_splits(data, limit=None):
+def read_splits(data, limit=None, device=None):
     splits = {}
     for name in ("Train", "Validation", "Test"):
         paths = [path for path in sorted((data / name).glob("T*")) if path.is_dir()]
         if limit:
             paths = paths[:limit]
-        splits[name] = [read_sample(path) for path in paths]
+        rows = [read_sample(path) for path in paths]
+        if device is not None:
+            rows = [move_sample(sample, device) for sample in rows]
+        splits[name] = rows
     if not all(splits.values()):
         raise ValueError("Every split must contain samples.")
     return splits
@@ -116,8 +130,10 @@ def training_loss(model, output, sample):
 @torch.inference_mode()
 def evaluate(model, samples):
     model.eval()
+    device = next(model.parameters()).device
     rows = []
     for sample in samples:
+        sample = move_sample(sample, device)
         output = model(*sample.inputs)
         expression_mse = (output.refined_profiles - sample.expression).square().mean(dim=1)
         proportions = output.proportions - sample.proportions
@@ -145,20 +161,21 @@ def make_optimizer(model):
     return torch.optim.AdamW(groups, weight_decay=0., foreach=True)
 
 
-def train_epoch(model, optimizer, samples, epoch, status):
+def train_epoch(model, optimizer, samples, epoch, status, *, device=None):
     model.train()
+    device = next(model.parameters()).device if device is None else torch.device(device)
     order = torch.randperm(len(samples), generator=torch.Generator().manual_seed(SEED + epoch)).tolist()
-    genes_rng = torch.Generator().manual_seed(SEED * 100003 + epoch)
-    group_rng = torch.Generator().manual_seed(SEED * 100019 + epoch)
+    genes_rng = torch.Generator(device=device).manual_seed(SEED * 100003 + epoch)
+    group_rng = torch.Generator(device=device).manual_seed(SEED * 100019 + epoch)
     total_loss = 0.
     for start in range(0, len(order), ACCUMULATION):
         batch = order[start:start + ACCUMULATION]
         optimizer.zero_grad(set_to_none=True)
         for index in batch:
-            sample = samples[index]
+            sample = move_sample(samples[index], device)
             profiles, references, pairs, bulk = sample.inputs
             if model.stage == 2:
-                genes = torch.randperm(profiles.shape[1], generator=genes_rng)
+                genes = torch.randperm(profiles.shape[1], generator=genes_rng, device=device)
                 sample = sample._replace(inputs=(profiles[:, genes], references[:, genes], pairs, bulk[:, genes]),
                                          expression=sample.expression[:, genes])
             output = model(*sample.inputs, generator=group_rng)
@@ -173,7 +190,8 @@ def train_epoch(model, optimizer, samples, epoch, status):
     return total_loss / len(samples)
 
 
-def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None):
+def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, device=None):
+    device = next(model.parameters()).device if device is None else torch.device(device)
     model.set_stage(stage)
     optimizer = make_optimizer(model)
     policy = POLICY[stage]
@@ -183,7 +201,7 @@ def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None):
     started = timestamp()
     epoch = last_improvement = last_decay = 0
     if latest.exists():
-        snapshot = torch.load(latest, weights_only=True, map_location="cpu")
+        snapshot = torch.load(latest, weights_only=True, map_location=device)
         model.load_state_dict(snapshot["model"])
         optimizer.load_state_dict(snapshot["optimizer"])
         history = snapshot["history"]
@@ -200,7 +218,7 @@ def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None):
             "model": model.state_dict(), "space": model.space, "stage": stage, "epoch": 0, "validation": initial,
         }, path))
     # The best checkpoint may be newer than the last resumable optimizer snapshot.
-    saved_best = torch.load(best, weights_only=True, map_location="cpu")
+    saved_best = torch.load(best, weights_only=True, map_location=device)
     if saved_best["validation"]["loss"] < history["best"]["loss"]:
         history.update(best_epoch=saved_best["epoch"], best=saved_best["validation"])
     del saved_best
@@ -224,7 +242,7 @@ def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None):
         epoch += 1
         began = time.perf_counter()
         status(0)
-        loss = train_epoch(model, optimizer, splits["Train"], epoch, status)
+        loss = train_epoch(model, optimizer, splits["Train"], epoch, status, device=device)
         validation = evaluate(model, splits["Validation"])
         value = validation["loss"]
         if not np.isfinite(value):

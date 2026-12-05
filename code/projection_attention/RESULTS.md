@@ -2,7 +2,7 @@
 
 数据划分：Train 324 / Validation 28 / Test 30（`train_sample_splitted`，seed 42）。
 模型：`ProjectionAttention(space="compact")`，两阶段训练，AdamW，梯度累积 4，梯度裁剪 1。
-以下指标均由 `stage2_best.pt` 在同一测试集上评估得到；比例 MAE 单位为百分点（pp），越低越好。
+以下指标均由 `stage2_best.pt` 在同一测试集上评估得到；比例 MAE 单位为百分点（pp），越低越好。这些结果是 CPU 训练得到的；GPU 重跑可能因浮点差异有极小不同。
 
 ## 结果对比
 

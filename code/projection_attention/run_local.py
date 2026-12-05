@@ -44,18 +44,20 @@ def load_local_model(checkpoint_path, *, device="cpu"):
     return model.eval()
 
 
-def run(config, output, splits, *, smoke=False):
+def run(config, output, splits, *, smoke=False, device="cpu"):
+    device = torch.device(device)
     torch.manual_seed(config["seed"])
-    model = LocalModel(**config["model"])
+    model = LocalModel(**config["model"]).to(device)
     minimum = 1 if smoke else None
     maximum = 1 if smoke else None
-    first = fit(model, splits, output, 1, minimum_epochs=minimum, max_epochs=maximum)
-    start = torch.load(output / "stage1_best.pt", weights_only=True, map_location="cpu")
+    first = fit(model, splits, output, 1, minimum_epochs=minimum, max_epochs=maximum, device=device)
+    start = torch.load(output / "stage1_best.pt", weights_only=True, map_location=device)
     model.load_state_dict(start["model"])
-    second = fit(model, splits, output, 2, minimum_epochs=minimum, max_epochs=maximum)
-    test = evaluate(load_local_model(output / "stage2_best.pt"), splits["Test"])
+    second = fit(model, splits, output, 2, minimum_epochs=minimum, max_epochs=maximum, device=device)
+    test = evaluate(load_local_model(output / "stage2_best.pt", device=device), splits["Test"])
     summary = {
         **config,
+        "device": str(device),
         "stage1": {key: value for key, value in first.items() if key != "epochs"},
         "stage2": {key: value for key, value in second.items() if key != "epochs"},
         "test": test,
@@ -63,7 +65,7 @@ def run(config, output, splits, *, smoke=False):
     write_json(output / "summary.json", summary)
     write_json(output / "status.json", {
         "state": "complete", "updated": timestamp(), "model": config["model"],
-        "smoke": smoke, "limit": config.get("limit", 0),
+        "device": str(device), "smoke": smoke, "limit": config.get("limit", 0),
     })
     print(json.dumps(test, indent=2), flush=True)
     if smoke:
@@ -76,6 +78,8 @@ def main():
     parser.add_argument("--bulk-layers", type=int, default=1, help="Decoder bulk self-attention depth (zero disables it).")
     parser.add_argument("--space", choices=("compact", "wide"), default="compact")
     parser.add_argument("--threads", type=int, default=3)
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto",
+                        help="auto uses CUDA when available; cpu/cuda force a device.")
     parser.add_argument("--data", type=Path, default=DATA)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--smoke", action="store_true",
@@ -89,7 +93,16 @@ def main():
     limit = args.limit
     if args.smoke and limit == 0:
         limit = 4
-    suffix = "_smoke" if args.smoke else ""
+    if args.device == "auto":
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    else:
+        device = torch.device(args.device)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA is not available in this Python environment.")
+    if device.type == "cuda":
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.set_float32_matmul_precision("high")
+    suffix = ("_smoke" if args.smoke else "") + ("_gpu" if device.type == "cuda" else "")
     output = (args.output or DEFAULT_OUTPUT / (
         f"{args.space}_enc{args.encoder_layers}_bulk{args.bulk_layers}{suffix}")).resolve()
     data = args.data.resolve()
@@ -112,11 +125,16 @@ def main():
 
     torch.set_num_threads(args.threads)
     torch.set_num_interop_threads(1)
+    print(f"device={device}  cuda_available={torch.cuda.is_available()}", flush=True)
+    if device.type == "cuda":
+        print(f"gpu={torch.cuda.get_device_name(0)}", flush=True)
     output.mkdir(parents=True, exist_ok=True)
     write_json(config_path, config)
-    write_json(output / "status.json", {"state": "loading_data", "updated": timestamp(), "model": model_config})
-    splits = read_splits(data, limit=limit or None)
-    run(config, output, splits, smoke=args.smoke)
+    write_json(output / "status.json", {
+        "state": "loading_data", "updated": timestamp(), "model": model_config, "device": str(device),
+    })
+    splits = read_splits(data, limit=limit or None, device=device)
+    run(config, output, splits, smoke=args.smoke, device=device)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+component	endothelial_cell	fibroblast	macrophage	mural_cell
+Component1	1	0	0	0
+Component2	0	0	1	0
+Component3	0	0	0	1
+Component4	0	0	0	0

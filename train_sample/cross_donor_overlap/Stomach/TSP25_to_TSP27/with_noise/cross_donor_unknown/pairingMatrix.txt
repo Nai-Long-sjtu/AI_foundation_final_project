@@ -1,0 +1,7 @@
+component	endothelial_cell_of_lymphatic_vessel	epithelial_cell	fibroblast	myeloid	neutrophil
+Component1	0	1	0	0	0
+Component2	0	0	0	0	1
+Component3	0	0	1	0	0
+Component4	0	0	0	1	0
+Component5	0	0	0	0	0
+Component6	1	0	0	0	0

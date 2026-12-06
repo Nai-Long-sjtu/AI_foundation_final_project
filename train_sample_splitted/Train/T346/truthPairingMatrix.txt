@@ -1,0 +1,7 @@
+component	B_lineage	T_cell	bladder_urothelial_cell	fibroblast	mast_cell	myeloid
+Component1	1	0	0	0	0	0
+Component2	0	0	0	1	0	0
+Component3	0	0	0	0	0	1
+Component4	0	0	0	0	1	0
+Component5	0	0	1	0	0	0
+Component6	0	1	0	0	0	0

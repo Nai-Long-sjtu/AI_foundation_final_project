@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "grouping": "donor components joined through cross-donor pairs",
+  "counts": {
+    "Train": 758,
+    "Validation": 28,
+    "Test": 30
+  },
+  "cross_split_batches_catalogued_only": 83
+}

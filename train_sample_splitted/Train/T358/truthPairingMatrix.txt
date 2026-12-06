@@ -1,0 +1,7 @@
+component	T_cell	bladder_urothelial_cell	fibroblast	mast_cell	myeloid	pericyte
+Component1	0	0	0	1	0	0
+Component2	0	0	0	0	0	1
+Component3	0	1	0	0	0	0
+Component4	0	0	0	0	1	0
+Component5	0	0	1	0	0	0
+Component6	1	0	0	0	0	0

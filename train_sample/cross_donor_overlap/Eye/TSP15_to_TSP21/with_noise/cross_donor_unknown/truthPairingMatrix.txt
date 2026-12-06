@@ -1,0 +1,8 @@
+component	Schwann_cell	T_cell	acinar_cell	ocular_surface	retinal_blood_vessel_endothelial_cell	smooth_muscle_cell	stromal_cell
+Component1	0	0	1	0	0	0	0
+Component2	0	0	0	1	0	0	0
+Component3	0	0	0	0	0	0	1
+Component4	0	0	0	0	0	1	0
+Component5	1	0	0	0	0	0	0
+Component6	0	0	0	0	1	0	0
+Component7	0	1	0	0	0	0	0

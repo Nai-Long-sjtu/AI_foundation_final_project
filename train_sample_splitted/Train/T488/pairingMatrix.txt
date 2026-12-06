@@ -1,0 +1,6 @@
+component	basophil	endothelial_cell	myeloid	pulmonary_alveolar_type_2_cell
+Component1	0	0	0	1
+Component2	0	0	1	0
+Component3	0	0	0	0
+Component4	1	0	0	0
+Component5	0	1	0	0

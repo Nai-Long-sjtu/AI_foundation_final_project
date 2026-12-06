@@ -1,0 +1,5 @@
+component	CD8_positive_alpha_beta_T_cell	bladder_urothelial_cell	fibroblast	myeloid
+Component1	1	0	0	0
+Component2	0	0	1	0
+Component3	0	1	0	0
+Component4	0	0	0	1

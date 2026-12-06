@@ -7,6 +7,7 @@
 | `model.py` | `ProjectionAttention` 及其投影模块；从 `code/Transformer/model.py` 加载基础模型与工具函数 |
 | `train.py` | 数据读取、NNLS 目标、两阶段训练、验证与检查点 |
 | `run_local.py` | 命令行入口：指定深度、线程、数据路径和输出目录 |
+| `run_suite.py` | 顺序运行 `(1,0)`、`(1,1)`、`(2,0)`、`(2,1)` 四组 GPU 批处理任务 |
 
 ## 环境
 
@@ -92,6 +93,33 @@ RTX 5070 上实测（324 个训练样本 + 28 个验证样本，单轮第二阶�
 - 批量前向与逐样本前向做过等价测试，同一样本的最大差异约 `1e-6`；但训练时随机数序列不同，最终结果不会与逐样本训练完全一致。
 - 显存不足时降低 `--batch-size`；8 GB 下 batch 8 和 batch 16 都远不会占满。
 - 验证和测试仍按逐样本评估，指标口径不变。
+
+## 更新数据后的四组任务
+
+`main` 更新后的数据是 **Train 758 / Validation 28 / Test 30**（旧数据是 324 / 28 / 30）。旧 `local_runs\compact_*` 都是旧数据训练出来的，不要和新结果混在一起。
+
+`run_suite.py` 会按顺序运行你的四组配置：
+
+```powershell
+# 先看命令，不实际训练
+python run_suite.py --tag newdata --device cuda --batch-size 8 --dry-run
+
+# 正式跑四组
+python run_suite.py --tag newdata --device cuda --batch-size 8
+```
+
+- 输出：`local_runs\newdata\compact_enc{encoder}_bulk{bulk}_gpu_batched\`
+- 日志：`local_runs\newdata\logs\enc{encoder}_bulk{bulk}.log`
+- 已完成的组会自动跳过；中断的组用同一命令重跑会从 `stage2_latest.pt` 继续。
+- 每组使用 `--device cuda --batched --batch-size 8`。
+- 结束时脚本会打印四组的 `best_epoch / test_loss / proportion_mae_pp / expression_rmse` 汇总表。
+- 每组开始时会打印数据指纹（`run_config.json` 里也会保存）；如果数据再变，旧输出目录会因为指纹不一致而拒绝续跑，需要换 `--tag`。
+
+四组是顺序运行的；如果只想跑其中几组：
+
+```powershell
+python run_suite.py --tag newdata --only 1,0 2,0
+```
 
 ## 参数
 

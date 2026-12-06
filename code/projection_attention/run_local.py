@@ -1,6 +1,7 @@
 """Run one local two-stage experiment with configurable self-attention depth."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -12,6 +13,21 @@ from train import DATA, ROOT, SEED, evaluate, fit, read_splits, timestamp, train
 
 
 DEFAULT_OUTPUT = ROOT / "local_runs"
+
+
+def data_fingerprint(data):
+    """Stable short hash of the split files, to avoid resuming a run on different data."""
+    digest = hashlib.sha256()
+    for split in ("Train", "Validation", "Test"):
+        for sample in sorted((data / split).glob("T*")):
+            if not sample.is_dir():
+                continue
+            for path in sorted(sample.glob("*.txt")):
+                digest.update(str(path.relative_to(data)).encode("utf-8"))
+                with path.open("rb") as handle:
+                    for chunk in iter(lambda: handle.read(1 << 20), b""):
+                        digest.update(chunk)
+    return digest.hexdigest()[:16]
 
 
 class BulkAttentionStack(nn.ModuleList):
@@ -124,11 +140,13 @@ def main():
     output = (args.output or DEFAULT_OUTPUT / (
         f"{args.space}_enc{args.encoder_layers}_bulk{args.bulk_layers}{suffix}")).resolve()
     data = args.data.resolve()
+    fingerprint = data_fingerprint(data)
     model_config = {
         "space": args.space, "encoder_layers": args.encoder_layers, "bulk_layers": args.bulk_layers,
     }
     config = {
-        "model": model_config, "data": str(data), "seed": SEED, "threads": args.threads,
+        "model": model_config, "data": str(data), "data_fingerprint": fingerprint,
+        "seed": SEED, "threads": args.threads,
         "smoke": args.smoke, "limit": limit, "batched": args.batched, "batch_size": args.batch_size,
     }
     config_path = output / "run_config.json"
@@ -146,11 +164,12 @@ def main():
     print(f"device={device}  cuda_available={torch.cuda.is_available()}", flush=True)
     if device.type == "cuda":
         print(f"gpu={torch.cuda.get_device_name(0)}", flush=True)
+    print(f"data={data}  fingerprint={fingerprint}", flush=True)
     output.mkdir(parents=True, exist_ok=True)
     write_json(config_path, config)
     write_json(output / "status.json", {
         "state": "loading_data", "updated": timestamp(), "model": model_config, "device": str(device),
-        "batched": args.batched, "batch_size": args.batch_size,
+        "batched": args.batched, "batch_size": args.batch_size, "data_fingerprint": fingerprint,
     })
     splits = read_splits(data, limit=limit or None, device=device)
     run(config, output, splits, smoke=args.smoke, device=device,

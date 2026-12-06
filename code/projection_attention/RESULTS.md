@@ -1,5 +1,9 @@
 # 投影注意力深度实验：本地结果
 
+> **注意：本页结果基于旧数据（Train 324 / Validation 28 / Test 30）。**
+> `main` 已更新为 Train 758 / Validation 28 / Test 30，所有模型需要按 `README.md` 的
+> “更新数据后的四组任务”重新训练；新结果请放在新的 `local_runs/newdata/` 下，不要和本页混用。
+
 数据划分：Train 324 / Validation 28 / Test 30（`train_sample_splitted`，seed 42）。
 模型：`ProjectionAttention(space="compact")`，两阶段训练，AdamW，梯度累积 4，梯度裁剪 1。
 以下指标均由 `stage2_best.pt` 在同一测试集上评估得到；比例 MAE 单位为百分点（pp），越低越好。这些结果是 CPU 训练得到的；GPU 重跑可能因浮点差异有极小不同。

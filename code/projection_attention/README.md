@@ -114,6 +114,7 @@ python run_suite.py --tag newdata --device cuda --batch-size 8
 - 每组使用 `--device cuda --batched --batch-size 8`。
 - 结束时脚本会打印四组的 `best_epoch / test_loss / proportion_mae_pp / expression_rmse` 汇总表。
 - 每组开始时会打印数据指纹（`run_config.json` 里也会保存）；如果数据再变，旧输出目录会因为指纹不一致而拒绝续跑，需要换 `--tag`。
+- 本次四组的结果、逐轮曲线和最佳权重已整理到 `results/newdata/`，详见 `RESULTS.md`；旧数据结果只在 `Shi` 分支保留。
 
 四组是顺序运行的；如果只想跑其中几组：
 

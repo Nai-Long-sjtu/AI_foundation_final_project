@@ -1,0 +1,16 @@
+{
+  "model": {
+    "space": "compact",
+    "encoder_layers": 1,
+    "bulk_layers": 0
+  },
+  "data": "D:\\SHIXING\\\u4eba\u667a\u57fa\\final_project\\train_sample_splitted",
+  "data_fingerprint": "5072a0f253833527",
+  "seed": 42,
+  "threads": 3,
+  "smoke": false,
+  "limit": 0,
+  "batched": true,
+  "batch_size": 8,
+  "expression_weight": 0.1
+}

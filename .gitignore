@@ -58,3 +58,5 @@ local_runs/
 # 需要共享的模型参数（队友评估/复现用）
 !code/projection_attention/results/newdata/checkpoints/
 !code/projection_attention/results/newdata/checkpoints/**/*.pt
+!code/projection_attention/results/lambda/checkpoints/
+!code/projection_attention/results/lambda/checkpoints/**/*.pt

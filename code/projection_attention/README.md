@@ -6,8 +6,9 @@
 |---|---|
 | `model.py` | `ProjectionAttention` 及其投影模块；从 `code/Transformer/model.py` 加载基础模型与工具函数 |
 | `train.py` | 数据读取、NNLS 目标、两阶段训练、验证与检查点 |
-| `run_local.py` | 命令行入口：指定深度、线程、数据路径和输出目录 |
+| `run_local.py` | 命令行入口：指定深度、线程、数据路径、lambda 和输出目录 |
 | `run_suite.py` | 顺序运行 `(1,0)`、`(1,1)`、`(2,0)`、`(2,1)` 四组 GPU 批处理任务 |
+| `run_lambda_suite.py` | 在 `(1,0)` 上运行 lambda=0.05 / 0.1 两组 GPU 批处理任务 |
 
 ## 环境
 
@@ -122,6 +123,33 @@ python run_suite.py --tag newdata --device cuda --batch-size 8
 python run_suite.py --tag newdata --only 1,0 2,0
 ```
 
+## lambda（表达谱权重）变体
+
+在 `(encoder=1, bulk=0)` 的基础上，把第二阶段的表达谱 MSE 权重从默认 0.01 分别改成 **0.05** 和 **0.1**；其他设置不变。
+
+```powershell
+# 先看命令
+python run_lambda_suite.py --tag lambda --device cuda --batch-size 8 --dry-run
+
+# 正式跑两组
+python run_lambda_suite.py --tag lambda --device cuda --batch-size 8
+```
+
+输出：
+
+```
+local_runs\lambda\compact_enc1_bulk0_lam0.05_gpu_batched\
+local_runs\lambda\compact_enc1_bulk0_lam0.1_gpu_batched\
+local_runs\lambda\logs\enc1_bulk0_lam*.log
+```
+
+注意：
+
+- lambda 只影响**第二阶段**的损失 `比例 MSE + lambda × 表达谱 MSE`；第一阶段不变。
+- 不同 lambda 的 `test loss` 权重不同，**不能直接横比**；应比较 `proportion_mae_pp` 和 `expression_rmse`。
+- 输出目录自带 `_lam0.05` / `_lam0.1`，不会和之前的 0.01 运行冲突。
+- 两组结果、曲线和最佳权重已整理到 `results/lambda/`；对比表和结论见 `RESULTS.md` 的“λ（表达谱权重）变体”一节。
+
 ## 参数
 
 | 参数 | 含义 |
@@ -132,6 +160,7 @@ python run_suite.py --tag newdata --only 1,0 2,0
 | `--device` | `auto`（默认，CUDA 可用时用 GPU）、`cpu` 或 `cuda` |
 | `--batched` | 按 K 分组批量训练（仅 compact） |
 | `--batch-size` | 批量训练时每步的样本数，默认 8 |
+| `--expression-weight` | 第二阶段表达谱 MSE 权重 lambda，默认 0.01 |
 | `--threads` | CPU 线程数，默认 3；GPU 训练时主要影响数据读取 |
 | `--data` | 数据根目录，默认仓库根的 `train_sample_splitted` |
 | `--output` | 输出目录；默认按模型配置命名 |

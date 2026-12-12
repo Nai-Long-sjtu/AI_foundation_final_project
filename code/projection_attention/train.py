@@ -131,14 +131,17 @@ def read_splits(data, limit=None, device=None):
     return splits
 
 
-def training_loss(model, output, sample):
+def training_loss(model, output, sample, *, expression_weight=None):
     if model.stage == 1:
         return mse_loss(output.proportions, sample.nnls) + ORTHOGONAL_WEIGHT * output.orthogonal_error
-    return base.deconvolution_loss(output, sample.expression, sample.proportions)
+    weight = base.EXPRESSION_WEIGHT if expression_weight is None else expression_weight
+    return base.deconvolution_loss(
+        output, sample.expression, sample.proportions, expression_weight=weight,
+    )
 
 
 @torch.inference_mode()
-def evaluate(model, samples):
+def evaluate(model, samples, *, expression_weight=None):
     model.eval()
     device = next(model.parameters()).device
     rows = []
@@ -149,7 +152,7 @@ def evaluate(model, samples):
         proportions = output.proportions - sample.proportions
         nnls_error = output.proportions - sample.nnls
         rows.append({
-            "loss": training_loss(model, output, sample).item(),
+            "loss": training_loss(model, output, sample, expression_weight=expression_weight).item(),
             "proportion_mae_pp": proportions.abs().mean().item() * 100,
             "proportion_mse": proportions.square().mean().item(),
             "expression_mse": expression_mse.mean().item(),
@@ -171,7 +174,7 @@ def make_optimizer(model):
     return torch.optim.AdamW(groups, weight_decay=0., foreach=True)
 
 
-def train_epoch(model, optimizer, samples, epoch, status, *, device=None):
+def train_epoch(model, optimizer, samples, epoch, status, *, device=None, expression_weight=None):
     model.train()
     device = next(model.parameters()).device if device is None else torch.device(device)
     order = torch.randperm(len(samples), generator=torch.Generator().manual_seed(SEED + epoch)).tolist()
@@ -189,7 +192,7 @@ def train_epoch(model, optimizer, samples, epoch, status, *, device=None):
                 sample = sample._replace(inputs=(profiles[:, genes], references[:, genes], pairs, bulk[:, genes]),
                                          expression=sample.expression[:, genes])
             output = model(*sample.inputs, generator=group_rng)
-            loss = training_loss(model, output, sample)
+            loss = training_loss(model, output, sample, expression_weight=expression_weight)
             (loss / len(batch)).backward()
             total_loss += loss.detach().item()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
@@ -222,15 +225,16 @@ def collate_batch(samples):
     )
 
 
-def batched_loss(model, output, batch):
+def batched_loss(model, output, batch, *, expression_weight=None):
     if model.stage == 1:
         return mse_loss(output.proportions, batch.nnls) + ORTHOGONAL_WEIGHT * output.orthogonal_error.mean()
-    return mse_loss(output.proportions, batch.proportions) + base.EXPRESSION_WEIGHT * mse_loss(
+    weight = base.EXPRESSION_WEIGHT if expression_weight is None else expression_weight
+    return mse_loss(output.proportions, batch.proportions) + weight * mse_loss(
         output.refined_profiles, batch.expression,
     )
 
 
-def train_epoch_batched(model, optimizer, samples, epoch, status, *, device=None, batch_size=8):
+def train_epoch_batched(model, optimizer, samples, epoch, status, *, device=None, batch_size=8, expression_weight=None):
     """Batch samples with the same K and run one epoch through forward_batch."""
     model.train()
     device = next(model.parameters()).device if device is None else torch.device(device)
@@ -270,7 +274,7 @@ def train_epoch_batched(model, optimizer, samples, epoch, status, *, device=None
             output = model.forward_batch(
                 batch.profiles, batch.references, batch.pairs, batch.bulk, generator=group_rng,
             )
-            loss = batched_loss(model, output, batch)
+            loss = batched_loss(model, output, batch, expression_weight=expression_weight)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1., error_if_nonfinite=True)
@@ -282,9 +286,11 @@ def train_epoch_batched(model, optimizer, samples, epoch, status, *, device=None
     return total / max(count, 1)
 
 
-def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, device=None, train_fn=None):
+def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, device=None,
+        train_fn=None, expression_weight=None):
     device = next(model.parameters()).device if device is None else torch.device(device)
     train_fn = train_epoch if train_fn is None else train_fn
+    weight = base.EXPRESSION_WEIGHT if expression_weight is None else expression_weight
     model.set_stage(stage)
     optimizer = make_optimizer(model)
     policy = POLICY[stage]
@@ -303,7 +309,7 @@ def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, d
         if history.get("stop_reason") in ("validation_plateau", "max_epochs"):
             return history
     else:
-        initial = evaluate(model, splits["Validation"])
+        initial = evaluate(model, splits["Validation"], expression_weight=weight)
         history = {"started": started, "initial": initial, "best_epoch": 0, "best": initial,
                    "epochs": [], "lr_reductions": []}
         threshold = initial["loss"]
@@ -335,8 +341,9 @@ def fit(model, splits, folder, stage, *, minimum_epochs=None, max_epochs=None, d
         epoch += 1
         began = time.perf_counter()
         status(0)
-        loss = train_fn(model, optimizer, splits["Train"], epoch, status, device=device)
-        validation = evaluate(model, splits["Validation"])
+        loss = train_fn(model, optimizer, splits["Train"], epoch, status, device=device,
+                        expression_weight=weight)
+        validation = evaluate(model, splits["Validation"], expression_weight=weight)
         value = validation["loss"]
         if not np.isfinite(value):
             raise RuntimeError(f"Nonfinite {model.space} stage {stage} validation at epoch {epoch}")

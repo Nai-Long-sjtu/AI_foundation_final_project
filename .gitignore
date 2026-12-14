@@ -60,3 +60,12 @@ local_runs/
 !code/projection_attention/results/newdata/checkpoints/**/*.pt
 !code/projection_attention/results/lambda/checkpoints/
 !code/projection_attention/results/lambda/checkpoints/**/*.pt
+
+# LaTeX build artifacts
+report_writing/*.aux
+report_writing/*.log
+report_writing/*.out
+report_writing/*.synctex.gz
+report_writing/*.fls
+report_writing/*.fdb_latexmk
+report_writing/*.pdf

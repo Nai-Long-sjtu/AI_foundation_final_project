@@ -1,0 +1,60 @@
+% Compile with pdflatex unmatched_component.tex before building the report.
+% T001: train_sample/Pancreas/TSP9/with_noise/masked/pairingMatrix.txt
+% Reference labels are abbreviated and ordered by the matched component.
+\documentclass[tikz,border=1bp]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{202736}
+\definecolor{linegray}{HTML}{667486}
+\definecolor{lightgray}{HTML}{F2F5F8}
+\definecolor{component}{HTML}{E4F3EC}
+\definecolor{highlight}{HTML}{FFF1C8}
+\definecolor{accent}{HTML}{805107}
+\definecolor{solver}{HTML}{CCE9F8}
+\definecolor{attention}{HTML}{FFE2B8}
+\newcommand{\bodyfont}{\sffamily\fontsize{8.9}{10.6}\selectfont}
+\begin{document}
+\begin{tikzpicture}[
+ x=1bp,y=-1bp,line join=round,line cap=round,
+ every node/.style={inner sep=0pt,outer sep=0pt,align=center,text=ink,font=\bodyfont},
+ heading/.style={font=\sffamily\bfseries\fontsize{9.4}{11}\selectfont},
+ flow/.style={draw=ink,line width=.9bp,rounded corners=3bp,
+              -{Stealth[length=4.4bp,width=4.4bp]}},
+ lane/.style={draw=ink,line width=.8bp,rounded corners=3.5bp}
+]
+\node[heading] at (35,6) {NMF profile};
+\node[heading] at (131,6) {Matched reference};
+\node[heading] at (300,6) {Estimating component 3};
+% Rows show actual assignments, not inferred cell-type labels.
+\foreach \i/\name in {1/Acinar cell,2/Ductal cell,3/Unmatched,4/Endothelial cell,5/Myeloid,6/CD8+ T cell}{
+  \pgfmathsetmacro{\y}{23+17*(\i-1)}
+  \begin{scope}[shift={(0,\y)}]
+    \ifnum\i=3
+      \draw[fill=highlight,draw=accent,line width=.85bp,rounded corners=3bp]
+        (0,-7.3) rectangle (180,7.3);
+      \node[text=accent] at (35,0) {\textbf{Component \i}};
+      \draw[accent,dashed,line width=.7bp] (70,0) -- (84,0);
+      \node[text=accent] at (131,0) {\textbf{\name}};
+    \else
+      \fill[component,rounded corners=2bp] (0,-7) rectangle (70,7);
+      \node at (35,0) {Component \i};
+      \draw[linegray,line width=.75bp] (70,0) -- (84,0);
+      \fill[lightgray,rounded corners=2bp] (84,-7) rectangle (180,7);
+      \node at (132,0) {\name};
+    \fi
+  \end{scope}
+}
+% Both routes retain the unmatched profile; the branches are independent.
+\draw[ink,line width=.9bp] (180,57) -- (194,57);
+\fill[ink] (194,57) circle (1.55bp);
+\draw[flow] (194,57) |- (207,38.5);
+\draw[flow] (194,57) |- (207,92.5);
+\draw[lane,fill=attention] (207,16) rectangle (393,61);
+\node[heading] at (300,26.5) {Attention model};
+\node at (300,44.5) {Component 3 attends to all six profiles.\\All reference profiles are masked for it.};
+\draw[lane,fill=solver] (207,70) rectangle (393,115);
+\node[heading] at (300,80.5) {Alternating solver};
+\node at (300,98.5) {The solver fits the remaining signal\\without a reference penalty.};
+\end{tikzpicture}
+\end{document}

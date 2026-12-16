@@ -11,7 +11,7 @@
 \definecolor{attentiongold}{HTML}{FFE2B8}
 \definecolor{maplilac}{HTML}{E0DDF7}
 \definecolor{outputgreen}{HTML}{D4F0DB}
-\definecolor{divider}{HTML}{B2B9C4}
+\definecolor{zoomedge}{HTML}{A35B11}
 \newcommand{\bodyfont}{\sffamily\fontsize{9}{10.4}\selectfont}
 \newcommand{\headfont}{\sffamily\bfseries\fontsize{10.2}{11.5}\selectfont}
 
@@ -26,11 +26,16 @@
   input/.style={box=inputrose,minimum height=24bp},
   result/.style={box=outputgreen},
   wide/.style={minimum width=148bp},
-  heading/.style={font=\headfont,anchor=west}
+  heading/.style={font=\sffamily\bfseries\fontsize{9.35}{11}\selectfont,anchor=west}
 ]
 % (a) Method choices, with an independent pair of outputs for each.
-\node[heading] at (0,6) {(a)\enspace Semi-reference deconvolution};
-\draw[divider,line width=.65bp] (195,1) -- (195,189);
+\node[heading] at (0,6) {(a)\enspace Overall deconvolution framework};
+% The unheaded dashed lines bound a detail view, not a data path.
+\fill[attentiongold!35] (183,114) -- (200,17) -- (200,187) -- (183,138) -- cycle;
+\draw[zoomedge,line width=.86bp,dash pattern=on 3bp off 2bp]
+  (183,114) -- (200,17) (183,138) -- (200,187);
+\draw[draw=zoomedge,line width=.95bp,rounded corners=6bp,fill=attentiongold!9]
+  (200,-4) rectangle (399,195);
 \node[input] (bulk) at (43,28) {Bulk mixtures \(X\)};
 \node[input] (ref) at (140,28) {Reference\\profiles \(R\)};
 \node[box=processblue] (nmf) at (43,58) {Weighted NMF};
@@ -42,21 +47,21 @@
 
 \node[box=processblue,minimum height=29bp] (solver) at (43,126)
   {\textbf{Alternating}\\\textbf{solver}};
-\node[box=attentiongold,minimum height=29bp] (attention) at (140,126)
+\node[box=attentiongold,draw=zoomedge,line width=1.35bp,minimum height=29bp] (attention) at (140,126)
   {\textbf{Attention}\\\textbf{model}};
 \draw[ink,line width=.93bp] (pairs.south) -- (91.5,105);
 \fill[ink] (91.5,105) circle (1.5bp);
 \draw[flow] (91.5,105) -| (solver.north);
 \draw[flow] (91.5,105) -| (attention.north);
 \node[result,minimum height=34bp] (solverout) at (43,172)
-  {Profiles \(E\)\\[2bp]Proportions \(P\)};
+  {Profiles \(\widehat E\)\\[2bp]Proportions \(\widehat P\)};
 \node[result,minimum height=34bp] (modelout) at (140,172)
   {Profiles \(\widehat E\)\\[2bp]Proportions \(\widehat P\)};
 \draw[flow] (solver.south) -- (solverout.north);
 \draw[flow] (attention.south) -- (modelout.north);
 
 % (b) Refined profiles are both an output and the basis of the shared map.
-\node[heading] at (207,6) {(b)\enspace Attention model};
+\node[heading] at (207,6) {(b)\enspace Attention model architecture};
 \node[input,minimum width=94bp] (sources) at (254,28)
   {NMF profiles and\\matched references};
 \node[input,minimum width=81bp] (mixtures) at (351.5,28) {Bulk mixtures \(X\)};

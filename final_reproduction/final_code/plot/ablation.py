@@ -10,7 +10,7 @@ from matplotlib.patches import Patch
 from final_code.paths import FINAL_CODE, MODEL_DIR, PROJECT
 from final_code.preparation.balanced_split import OUTPUT as DATA
 from .common import (ARCH_COLORS, ATTENTION_LABEL, COMPARISON_SCENES, METRICS,
-                     SCENES, boxes, colors, error_scale, plt, save, setup)
+                     SCENES, boxes, colors, format_error_axis, plt, save, setup)
 
 
 INPUT = FINAL_CODE / "plot/inputs/ablation.json"
@@ -79,8 +79,8 @@ def draw(snapshot, output):
                frameon=False, fontsize=9, handlelength=1.15, handletextpad=.4, columnspacing=1.1)
     data = [metrics[scene][name][0] for scene in SCENES for name in MODELS]
     boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=.18)
-    error_scale([panel], data, 0, horizontal=False)
-    panel.tick_params(axis="y", which="minor", length=0)
+    panel.set_yscale("symlog", linthresh=1, linscale=.85)
+    format_error_axis(panel, [0, .5, 1, 2, 5, 10, 20, 40], headroom=True)
     panel.set_xlim(-.5, len(SCENES) - .5)
     panel.set_ylabel(METRICS[0])
     panel.set_xticks(groups, tick_labels, fontsize=9)

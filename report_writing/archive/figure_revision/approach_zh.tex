@@ -1,0 +1,258 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=80bp,right=58bp,top=62bp,bottom=60bp,headheight=30pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage[UTF8,scheme=plain,fontset=none]{ctex}
+\setCJKmainfont[BoldFont=msyhbd.ttc]{simsun.ttc}
+\setCJKsansfont[BoldFont=msyhbd.ttc]{msyh.ttc}
+\usepackage{amsmath,amssymb,graphicx,tikz,fancyhdr}
+\usetikzlibrary{arrows.meta}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={基于非负矩阵分解与注意力机制的半参考细胞反卷积 — 方法（中文审阅版）},pdfsubject={Approach}}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\definecolor{ink}{HTML}{172A3C}
+\definecolor{teal}{HTML}{126661}
+\definecolor{muted}{HTML}{516678}
+\definecolor{rulegray}{HTML}{B3C6CF}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{{\sffamily\bfseries\color{teal}\small 方法\enspace / \enspace APPROACH}}
+\fancyhead[R]{{\sffamily\small\color{muted}中文审阅版\quad 左侧数字对应英文原稿行号}}
+\fancyfoot[L]{{\sffamily\footnotesize\color{muted}基于非负矩阵分解与注意力机制的半参考细胞反卷积}}
+\fancyfoot[R]{{\sffamily\bfseries\small\color{teal}\thepage\enspace / \enspace 3}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .5pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlength{\abovedisplayshortskip}{4pt}
+\setlength{\belowdisplayshortskip}{6pt}
+\newcommand{\lnref}[1]{\leavevmode\llap{\normalfont\sffamily\fontsize{8.2}{9}\selectfont\color{muted}#1\hspace{12pt}}}
+\newcommand{\topic}[3]{\par\addvspace{9pt}\pdfbookmark[1]{#2\space #3}{s#2}{\sffamily\bfseries\fontsize{14.3}{20}\selectfont\lnref{#1}\textcolor{teal}{#2}\enspace #3\par}\nobreak}
+\newcommand{\lead}[2]{\par\lnref{#1}{\sffamily\bfseries\color{teal}#2}\enspace}
+\newcommand{\figcap}[2]{\par\nobreak{\fontsize{10}{14.5}\selectfont\textcolor{teal}{\sffamily\bfseries 图 #1}\enspace #2\par}}
+\newcommand{\bodyfont}{\sffamily\fontsize{8.9}{10.6}\selectfont}
+\newcommand{\headfont}{\sffamily\bfseries\fontsize{10}{11.2}\selectfont}
+\begin{document}
+\color{ink}\raggedbottom
+\fontsize{11}{17.4}\selectfont
+\pdfbookmark[0]{1 方法}{s1}
+{\centering\sffamily\bfseries\fontsize{19.3}{28}\selectfont
+基于非负矩阵分解与注意力机制的\\半参考细胞反卷积\par}
+\vspace{18pt}
+{\sffamily\bfseries\fontsize{16}{21}\selectfont\lnref{1}\textcolor{teal}{1}\enspace 方法\par}
+
+\lnref{2--5}即使参考库中缺少某种细胞的表达谱，这种细胞仍可能对混合样本的表达信号有所贡献。我们先从混合表达数据（bulk）中分解出各成分，再将它们与可用的参考谱配对（图~1）。\textbf{交替求解器}（alternating solver）对每一批样本分别拟合表达谱和细胞比例。\textbf{基于注意力机制的反卷积模型}（attention-based deconvolution model，简称 attention model，下文称注意力模型）则从多个批次中学习如何估计这两个量。
+
+\topic{6}{1.1}{问题定义}
+\lnref{7--9}混合表达矩阵 \(X\) 记录 \(M\) 份混合样本中 \(G\) 个基因的表达量。各样本共享 \(K\) 条非负表达谱。\(X\) 的每一行近似为矩阵 \(E\) 中各条表达谱的加权平均，权重由矩阵 \(P\) 对应行的细胞比例给出。两种方法输出的表达谱和细胞比例估计值分别记为 \(\widehat E\) 和 \(\widehat P\)。
+\begin{equation}
+  X \approx PE,\qquad
+  X_{mg}\approx\sum_{i=1}^{K}P_{mi}E_{ig},\qquad
+  P_{mi}\geq 0,\quad \sum_i P_{mi}=1 .
+  \label{eq:mixture}
+\end{equation}
+\lnref{10--11}在模拟混合表达（pseudo-bulk）实验中，每批包含 100 份混合样本，测量 800 个基因，细胞类型总数已知。参考谱 \(R\) 可能缺少某些细胞类型，也可能来自另一位供体。
+
+\vspace{15pt}
+\noindent\makebox[\linewidth][c]{\resizebox{.98\linewidth}{!}{\begingroup\definecolor{ink}{HTML}{202736}
+\definecolor{inputrose}{HTML}{FCE2DF}
+\definecolor{processblue}{HTML}{CCE9F8}
+\definecolor{attentiongold}{HTML}{FFE2B8}
+\definecolor{maplilac}{HTML}{E0DDF7}
+\definecolor{outputgreen}{HTML}{D4F0DB}
+\definecolor{zoomedge}{HTML}{A35B11}
+\begin{tikzpicture}[
+  x=1bp,y=-1bp,line cap=round,line join=round,
+  every node/.style={font=\bodyfont,text=ink,align=center,inner sep=0pt,outer sep=0pt},
+  flow/.style={draw=ink,line width=.93bp,rounded corners=3bp,
+               -{Stealth[length=4.3bp,width=4.3bp]}},
+  box/.style={draw=ink,rounded corners=3.2bp,line width=.95bp,
+              minimum height=16bp,minimum width=86bp,fill=#1},
+  input/.style={box=inputrose,minimum height=24bp},
+  result/.style={box=outputgreen},
+  wide/.style={minimum width=148bp},
+  heading/.style={font=\sffamily\bfseries\fontsize{9.35}{11}\selectfont,anchor=west}
+]
+% (a) Method choices, with an independent pair of outputs for each.
+\node[heading] at (0,6) {(a)\enspace 反卷积总体流程};
+% The unheaded dashed lines bound a detail view, not a data path.
+\fill[attentiongold!35] (183,114) -- (200,17) -- (200,187) -- (183,138) -- cycle;
+\draw[zoomedge,line width=.86bp,dash pattern=on 3bp off 2bp]
+  (183,114) -- (200,17) (183,138) -- (200,187);
+\draw[draw=zoomedge,line width=.95bp,rounded corners=6bp,fill=attentiongold!9]
+  (200,-4) rectangle (399,195);
+\node[input] (bulk) at (43,28) {混合样本 \(X\)};
+\node[input] (ref) at (140,28) {参考谱 \(R\)};
+\node[box=processblue] (nmf) at (43,58) {加权 NMF};
+\node[box=processblue,minimum width=152bp,minimum height=20bp] (pairs)
+  at (91.5,85) {参考谱部分配对};
+\draw[flow] (bulk.south) -- (nmf.north);
+\draw[flow] (nmf.south) -- (43,75);
+\draw[flow] (ref.south) -- (140,75);
+
+\node[box=processblue,minimum height=29bp] (solver) at (43,126)
+  {\textbf{交替求解器}};
+\node[box=attentiongold,draw=zoomedge,line width=1.35bp,minimum height=29bp] (attention) at (140,126)
+  {\textbf{注意力模型}};
+\draw[ink,line width=.93bp] (pairs.south) -- (91.5,105);
+\fill[ink] (91.5,105) circle (1.5bp);
+\draw[flow] (91.5,105) -| (solver.north);
+\draw[flow] (91.5,105) -| (attention.north);
+\node[result,minimum height=34bp] (solverout) at (43,172)
+  {表达谱 \(\widehat E\)\\[2bp]细胞比例 \(\widehat P\)};
+\node[result,minimum height=34bp] (modelout) at (140,172)
+  {表达谱 \(\widehat E\)\\[2bp]细胞比例 \(\widehat P\)};
+\draw[flow] (solver.south) -- (solverout.north);
+\draw[flow] (attention.south) -- (modelout.north);
+
+% (b) 修正后的表达谱 are both an output and the basis of the shared map.
+\node[heading] at (207,6) {(b)\enspace 注意力模型的内部结构};
+\node[input,minimum width=94bp] (sources) at (254,28)
+  {NMF 初始谱与\\已配对参考谱};
+\node[input,minimum width=81bp] (mixtures) at (351.5,28) {混合样本 \(X\)};
+\node[box=attentiongold,minimum width=94bp,minimum height=22bp] (encoder)
+  at (254,58) {利用参考谱的\\注意力机制};
+\node[box=attentiongold,minimum width=81bp,minimum height=22bp,
+      dash pattern=on 3bp off 1.8bp] (self) at (351.5,58)
+  {混合样本自注意力\\（可选）};
+\node[result,minimum width=94bp] (profiles) at (254,85) {修正后的表达谱 \(\widehat E\)};
+\draw[flow] (sources.south) -- (encoder.north);
+\draw[flow] (mixtures.south) -- (self.north);
+\draw[flow] (encoder.south) -- (profiles.north);
+
+\node[box=maplilac,wide] (map) at (302.75,109) {共享投影};
+\node[box=attentiongold,wide] (scores) at (302.75,133) {交叉注意力打分};
+\node[box=maplilac,wide] (normalization) at (302.75,157) {归一化};
+\node[result,wide] (props) at (302.75,181) {细胞比例 \(\widehat P\)};
+\draw[flow] (profiles.south) -- (254,101);
+\draw[flow] (self.south) -- (351.5,101);
+\foreach \x in {254,351.5} \draw[flow] (\x,117) -- (\x,125);
+\draw[flow] (scores.south) -- (normalization.north);
+\draw[flow] (normalization.south) -- (props.north);
+\end{tikzpicture}\endgroup}}
+\figcap{1}{（a）两种方法使用相同的初始表达谱和参考配对结果。（b）展开左图中的注意力模型，展示如何利用修正后的表达谱估计细胞比例。}
+
+\newpage
+\fontsize{10.5}{15.1}\selectfont
+\topic{12}{1.2}{非负矩阵分解初始化与参考谱配对}
+\lead{13--16}{估计初始表达谱}我们利用各混合样本之间的表达差异，通过非负矩阵分解（NMF）提取 \(K\) 个成分。为减小高表达基因的影响，我们将每个基因的表达量除以其平均表达量的四次方根。计算前，先将所有正均值的下四分位数设为基因均值的下限。
+
+\lnref{17--21}NMF 无法唯一确定每个成分的尺度。例如，将某个成分的权重加倍，同时将它的表达谱减半，重建结果保持不变。我们为权重矩阵的每一列拟合一个正的缩放系数，使各行之和接近 1，再逐行归一化，得到初始比例 \(P_0\)。固定这些比例后，我们在原始数据上用非负最小二乘法（NNLS）逐个基因重新拟合，得到与参考谱处于相同表达尺度的初始表达谱 \(E_0\)。
+
+\lead{22--25}{与可用参考谱配对}我们根据所有基因上的均方根误差，比较每条初始谱和每条参考谱。先处理双方互为最近邻的候选对，再考虑只有一方将另一方视为最近邻的候选对。每轮均按误差从小到大的顺序处理，每条谱最多配对一次。二值矩阵 \(A\) 记录最终接受的配对。
+
+\noindent\makebox[\linewidth][c]{\resizebox{.985\linewidth}{!}{\begingroup\definecolor{ink}{HTML}{202736}
+\definecolor{processblue}{HTML}{D6EBF8}
+\definecolor{attentiongold}{HTML}{FFE7C5}
+\definecolor{low}{HTML}{F6FAFF}
+\definecolor{high}{HTML}{163C83}
+\definecolor{accent}{HTML}{995609}
+\begin{tikzpicture}[
+  x=1bp,y=-1bp,line cap=round,line join=round,
+  every node/.style={font=\bodyfont,text=ink,align=center,inner sep=0pt,outer sep=0pt},
+  card/.style={draw=ink,fill=#1,rounded corners=4bp,line width=.82bp},
+  axis/.style={font=\sffamily\fontsize{8.5}{10}\selectfont}
+]
+\node[font=\headfont] at (158,6) {参考细胞类型};
+\node[font=\headfont,text=accent] at (373,6) {成分 1 未配对};
+\node[axis] at (14,22) {NMF\\成分};
+\fill[attentiongold,rounded corners=2bp] (246,13) rectangle (289,35);
+\foreach \name [count=\j from 0] in {T 细胞,内皮细胞,成纤维细胞,巨噬细胞,平滑肌细胞,前列腺\\上皮细胞}
+  \node[font=\sffamily\fontsize{7.6}{8.7}\selectfont] at (52.5+43*\j,24) {\name};
+\foreach \id/\row/\matched [count=\i from 1] in {
+  4/{1.72,4.28,5.64,6.66,8.17,5.22}/1,
+  5/{3.48,1.85,5.15,6.50,7.67,4.62}/2,
+  6/{3.78,3.89,2.87,6.16,7.69,4.92}/3,
+  2/{5.29,5.64,6.27,3.39,8.88,6.45}/4,
+  3/{5.45,5.41,6.09,7.75,4.01,6.23}/5,
+  1/{27.23,27.24,27.46,27.74,28.04,27.36}/0}{
+  \pgfmathsetmacro{\yc}{27.5+15*\i}
+  \ifnum\matched=0
+    \fill[attentiongold,rounded corners=2bp] (0,\yc-7.5) rectangle (31,\yc+7.5);
+    \node[text=accent] at (15,\yc) {\textbf{\id}};
+  \else
+    \node at (15,\yc) {\id};
+  \fi
+  \foreach \v [count=\j from 1] in \row {
+    \pgfmathsetmacro{\xc}{9.5+43*\j}
+    \pgfmathsetmacro{\pct}{100*\v/30}
+    \fill[high!\pct!low] (\xc-21.25,\yc-7.25) rectangle (\xc+21.25,\yc+7.25);
+    \ifnum\matched=\j
+      \draw[ink,line width=1.05bp] (\xc-20.3,\yc-6.4) rectangle (\xc+20.3,\yc+6.4);
+      \node at (\xc,\yc) {\textbf{\v}};
+    \else
+      \pgfmathparse{\v>17}
+      \ifnum\pgfmathresult=1 \node[text=white] at (\xc,\yc) {\v};
+      \else \node at (\xc,\yc) {\v};\fi
+    \fi
+  }
+}
+\draw[accent,line width=1bp,rounded corners=2bp] (0,110) rectangle (289,125);
+\draw[accent,line width=1bp,rounded corners=2bp] (246,13) rectangle (289,125);
+\node[axis] at (14,136) {RMSE};
+\node[axis] at (42,136) {0};
+\shade[left color=low,right color=high,draw=ink!45,line width=.35bp]
+  (52,133) rectangle (270,139);
+\node[axis] at (282,136) {30};
+\draw[accent,line width=1bp,rounded corners=2bp] (289,117.5) -- (297,117.5) |- (305,44);
+\draw[accent,line width=1bp] (297,107) -- (305,107);
+\fill[accent] (297,107) circle (1.5bp);
+\draw[card=attentiongold] (305,16) rectangle (441,74);
+\node[font=\headfont] at (373,29) {注意力模型};
+\node at (373,53) {可关注全部六个成分，\\不直接关注参考谱。};
+\draw[card=processblue] (305,79) rectangle (441,139);
+\node[font=\headfont] at (373,92) {交替求解器};
+\node at (373,116) {拟合剩余表达信号，\\不施加参考谱惩罚。};
+\end{tikzpicture}\endgroup}}
+\figcap{2}{前列腺跨供体案例（TSP8 至 TSP25）。每格显示在 800 个基因上计算的均方根误差。黑框标出已接受的配对，橙框标出未配对的成分和参考谱。}
+
+\lnref{26--28}图~2 中，成分 1 和 4 都最接近 T 细胞参考谱。成分 4 的均方根误差更低（1.72 对 27.23），因此获得该配对。前列腺上皮参考谱最接近成分 5，而成分 5 已配给内皮细胞。成分 1 因此未配对。
+
+\lead{29--33}{真值对齐}NMF 给出的成分编号是任意的。为了进行监督训练和评价，我们在所有排列中寻找均方根误差总和最小的一一对应关系，将全部真实表达谱与 \(E_0\) 对齐。按同一排列重排真实表达谱的行和真实比例矩阵的列，得到 \(E^*\) 和 \(P^*\)。成分 1 虽未配到参考谱，真值对齐却将其对应到前列腺上皮细胞。推理时使用配对矩阵 \(A\)，无需真值对齐。评分衡量对齐后的估计误差，不考察细胞类型识别能力。
+
+\topic{34}{1.3}{以参考谱为约束的交替优化}
+\lnref{35--37}所有成分都参与重建。仅对已配对的表达谱施加偏离参考谱的惩罚。设 \(\mathcal C\) 为这些成分的索引集合，并按相同顺序排列对应的参考谱。交替求解器从 \(P_0\) 和 \(E_0\) 出发，力求最小化以下目标函数。
+\begin{equation}
+  \mathcal L_{\mathrm{AS}}(E,P)=
+  \frac{1}{M}\|(X-PE)D_{\mathrm{var}}^{1/2}\|_F^2
+  +\lambda_{\mathrm{ref}}\|(E_{\mathcal C}-R_{\mathcal C})D_{\mathrm{var}}^{1/2}\|_F^2 .
+  \label{eq:alternating}
+\end{equation}
+\lnref{38--40}我们将参考谱惩罚系数 \(\lambda_{\mathrm{ref}}\) 设为 0.005。对同一类型的参考细胞中表达波动较大的基因，对角矩阵 \(D_{\mathrm{var}}\) 赋予较低的权重。汇总已配对类型的类内方差时，各类型的权重与其在 \(P_0\) 中的平均占比的平方成正比。
+
+\lnref{41--44}固定 \(P\) 后，我们更新已配对的表达谱，用未配对的表达谱拟合剩余信号，并用惩罚项限制 \(E\) 的变化。随后固定 \(E\)，在式（1）的约束下用加权最小二乘法更新 \(P\)。当目标函数值和比例均趋于稳定或迭代达到 1,000 次时，求解器将最后一轮的 \(E\) 和 \(P\) 作为估计值 \(\widehat E\) 和 \(\widehat P\) 输出。
+
+\newpage
+\fontsize{10.5}{14.8}\selectfont
+\topic{45}{1.4}{基于注意力机制的反卷积模型}
+\lead{46--49}{利用部分参考谱修正表达谱}编码器从 NMF 得到的表达谱出发，每一层都以当前表达谱作为查询。每个成分都可以关注全部成分，已配对的成分还可以关注自己的参考谱。我们用 \(A\) 屏蔽其他参考谱。图~2 中的成分 1 无法直接访问参考谱，仍能利用全部六条成分谱的信息。
+
+\lnref{50--54}每层均采用单头注意力。我们对查询（query）和键（key）映射的输入进行归一化，值（value）映射的输入则保留原始尺度。先将查询与键的点积乘以 4，再给已配对参考谱的得分加 2，随后应用 softmax。我们把得到的更新量加回各条表达谱，并将负值截为零。修正后的表达谱 \(\widehat E\) 既是模型的输出，也是估计细胞比例的依据。
+
+\lead{55--58}{共享坐标系}当两类细胞表达许多相同基因时，即使只有一类占比较高，混合样本也可能与另一类的表达谱相似。我们利用修正后各条谱之间的重叠关系，构建从基因空间到成分空间的共享映射。投影前，可选的自注意力层允许不同混合样本交换信息。若关闭该层，则直接使用原始混合样本。
+
+\lnref{59--63}第一个网络根据每个基因在修正谱中的表达丰度和特异性确定缩放系数。我们对表达谱和混合样本采用相同的基因缩放系数，得到 \(E_w\) 和 \(X_w\)。第二个网络根据表达谱之间的重叠程度及各谱向量长度的差异，选取正的岭正则化参数 \(\gamma\)，以提高相似表达谱投影时的数值稳定性。两个网络的参数统记为 \(\theta\)，输入都只来自修正后的表达谱。
+
+\lnref{64--65}以 \(E_w\) 各行的向量长度为对角元构造对角矩阵 \(L\)，长度下限设为 \(10^{-6}\)。将各行除以相应的长度，得到 \(U\)。共享映射 \(F_\theta\) 将两路输入都投影到 \(K\) 维空间。
+\begin{equation}
+  F_\theta=U^\top(UU^\top+\gamma I_K)^{-1}L^{-1},\qquad
+  Z_E=E_w F_\theta,\qquad Z_X=X_w F_\theta .
+  \label{eq:projection}
+\end{equation}
+\lnref{66--68}如果输入满足精确的线性混合关系，投影后这一关系仍然成立。具体而言，若 \(X_w=PE_w\)，则 \(Z_X=PZ_E\)。理想情况下，每条投影后的谱都沿着各自的坐标轴，且长度为 1，此时混合样本的坐标直接给出各成分的比例。表达谱之间的重叠和正则化都可能使这种理想分离无法实现。
+
+\lead{69--72}{估计细胞比例}我们用两个独立的线性映射，将投影后的混合样本转换为查询，将投影后的表达谱转换为键。两者的点积给出各成分的得分。我们逐样本归一化得分，得到 \(\widehat P\) 的对应行。对每份样本，我们从各项得分中减去同一阈值，并将负值截为零。阈值的选取使各成分的比例之和为 1。在满足比例约束的所有向量中，所得向量与原得分向量的欧氏距离最小。
+
+\topic{73}{1.5}{两阶段训练}
+\lead{74--78}{投影预训练}我们只训练两个投影网络，跳过编码器和混合样本自注意力层，并将打分所用的映射固定为恒等映射。用初始表达谱对每份混合样本进行 NNLS 拟合，将所得系数归一化，得到用作代理目标的比例。损失函数包含两项，分别是预测比例与代理比例之间的均方误差（MSE），以及投影后表达谱的格拉姆矩阵与单位矩阵之间的均方误差。后一项鼓励投影后的各条谱具有单位长度且相互正交。
+
+\lead{79--81}{联合监督训练}我们加载第一阶段验证损失最低的模型权重，用对齐后的真值替换代理目标，联合训练所有启用的模块。新的目标函数去掉了正交性惩罚，同时衡量比例和表达谱的估计误差。
+\begin{equation}
+  \mathcal L_2 =
+  \mathrm{MSE}(\widehat P,P^*)+
+  \lambda_{\mathrm{expr}}\,\mathrm{MSE}(\widehat E,E^*).
+  \label{eq:training_losses}
+\end{equation}
+\lnref{82--86}第一阶段的正交性惩罚和第二阶段的表达谱损失权重 \(\lambda_{\mathrm{expr}}\) 均为 0.01。联合训练时，我们为每个样本随机生成一种基因排列，并将它同步应用于混合表达、成分谱、参考谱和表达谱真值。我们还将成分与对应的配对关系一同打乱，在计算损失前恢复成分顺序。最终选取第二阶段验证损失最低的模型权重。
+
+\lead{87--89}{模型变体}E1D0、E1D1、E2D0 和 E2D1 均采用上述两个训练阶段。E 和 D 后的数字分别表示编码器层数和混合样本自注意力层数。另有两种变体，分别向编码器加入单个参考细胞或选取的混合样本，并从同一份基础模型权重开始联合训练。
+\end{document}

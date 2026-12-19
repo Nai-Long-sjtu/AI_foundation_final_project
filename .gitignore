@@ -69,3 +69,12 @@ report_writing/*.synctex.gz
 report_writing/*.fls
 report_writing/*.fdb_latexmk
 report_writing/*.pdf
+# Report assets and local deliveries
+!report_writing/figures/data/
+!report_writing/tables/data/
+report_writing/*.bbl
+report_writing/*.blg
+report_writing/archive/figure_revision/*.patch
+report_writing/archive/figure_revision/approach_zh.pdf
+report_writing/incoming/*/v*/*
+!report_writing/incoming/*/v1/.gitkeep

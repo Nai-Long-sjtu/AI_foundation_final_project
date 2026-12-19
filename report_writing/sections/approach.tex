@@ -26,7 +26,7 @@ Reference profiles \(R\) may omit types or come from another donor.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/approach_overview.pdf}
+  \includegraphics[width=\linewidth]{figures/approach/approach_overview.pdf}
   \caption{(a) The two methods share the same initial profiles and reference matches.
   (b) An expanded view of the attention model shows how refined profiles guide proportion estimation.}
   \label{fig:approach_overview}
@@ -58,7 +58,7 @@ profile at most once. The binary matrix \(A\) records the accepted pairs.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\linewidth]{figures/unmatched_component.pdf}
+  \includegraphics[width=\linewidth]{figures/approach/unmatched_component.pdf}
   \caption{Cross-donor prostate example (TSP8 to TSP25). Entries show RMSE across 800 genes.
   Black boxes mark matches. Orange outlines mark the unmatched component and reference.}
   \label{fig:unmatched_component}
@@ -146,11 +146,13 @@ proportions directly. Overlapping profiles and regularization can prevent
 this separation.
 
 \paragraph{Estimating proportions.}
-Separate linear maps turn the projected mixtures into queries and the
-projected profiles into keys. Their dot products give one score per
-component. We project each mixture's scores onto the probability simplex
-to obtain \(\widehat P\). This selects the closest nonnegative vector that
-sums to one and allows a cell type to have zero estimated abundance.
+Separate linear maps turn projected mixtures into queries and projected
+profiles into keys. Their dot products give one score per component.
+For each mixture, we normalize these scores to obtain a row of \(\widehat P\).
+We subtract the same threshold from all scores for that mixture and clip
+negative values to zero, choosing the threshold so the proportions sum to one.
+Of all vectors satisfying the proportion constraints in Eq.~\ref{eq:mixture},
+this one is closest to the scores in Euclidean distance.
 
 \subsection{Two-stage training}
 \label{sec:training}

@@ -58,7 +58,7 @@ def architecture_comparison(metrics, scenes, output):
     for metric, panel in enumerate(panels):
         data = [metrics[scene][name][metric] for scene in SCENES for name in names]
         boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=.107)
-        linear_error_scale(panel, *((2, .5), (.5, .1))[metric], headroom=True)
+        linear_error_scale(panel, *((2.5, .5), (.5, .1))[metric], headroom=True)
         panel.set_xlim(-.5, len(SCENES) - .5)
         panel.set_ylabel(METRICS[metric])
         panel.set_xticks(groups, tick_labels, fontsize=9)

@@ -101,7 +101,7 @@ def method_comparison(metrics, scenes, output):
     fig.subplots_adjust(left=0.085, right=0.97, top=0.89, bottom=0.115, wspace=0.26, hspace=0.36)
     method_legend(fig, METHOD_COLORS)
     panels = grid.ravel()
-    scales = ((2, .5), (15, 3), (15, 3), (20, 5))
+    scales = ((2, .5), (15, 3), (15, 3), (25, 5))
     for (scene, names), panel, scale in zip(proportion.items(), panels, scales, strict=True):
         data = [metrics[scene][name][0] for name in names]
         method_boxes(panel, names, data, METHOD_COLORS, len(full_match))

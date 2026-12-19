@@ -147,6 +147,16 @@ def error_scale(axes, values, metric, *, horizontal):
         ax.tick_params(axis="both", length=0, pad=5)
 
 
+def linear_error_scale(ax, maximum, tick_step):
+    ax.set_yscale("linear")
+    ticks = np.linspace(0, maximum, round(maximum / tick_step) + 1)
+    ax.set_yticks(ticks)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
+    ax.set_ylim(0, maximum)
+    ax.grid(axis="y", color=GRID, linewidth=0.8)
+    ax.tick_params(axis="both", length=0, pad=5)
+
+
 def label_panels(fig, panels, letters, *, top_offset=2, fontsize=14, align_left=False):
     """Right-align each panel letter to the left of all its axis content."""
     fig.canvas.draw()

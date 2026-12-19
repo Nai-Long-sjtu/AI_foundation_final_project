@@ -5,7 +5,7 @@ import numpy as np
 
 from .common import (
     ARCH_COLORS, ATTENTION_LABEL, COMPARISON_SCENES, GRID, METHOD_COLORS, METHOD_LABELS,
-    METRICS, MISSING_PROPORTION_METHODS, ONE_UNKNOWN_TYPE, SCENES, boxes, colors, error_scale, label_panels, plt,
+    METRICS, MISSING_PROPORTION_METHODS, ONE_UNKNOWN_TYPE, SCENES, boxes, colors, label_panels, linear_error_scale, plt,
     save,
 )
 
@@ -20,21 +20,17 @@ def diptych(metrics, scenes, output):
     display = {"Alternating solver": "Alternating Solver", "E1D0": ATTENTION_LABEL}
     palette = [METHOD_COLORS[name] for name in names]
     fig, panels = plt.subplots(1, 2, figsize=(13.7, 5.8))
-    fig.subplots_adjust(left=0.08, right=0.965, top=0.925, bottom=0.15, wspace=0.20)
+    fig.subplots_adjust(left=0.08, right=0.965, top=0.90, bottom=0.15, wspace=0.20)
     handles = [Patch(facecolor=colors.to_rgba(color, 0.24), edgecolor=color,
                      label=display.get(name, name)) for name, color in zip(names, palette)]
     for metric, panel in enumerate(panels):
-        panel.legend(handles=handles, ncol=3, frameon=False, loc="upper left",
-                     bbox_to_anchor=(.012, .986), fontsize=9, handlelength=1.15,
+        panel.legend(handles=handles, ncol=3, frameon=False, loc="lower left",
+                     bbox_to_anchor=(.012, 1.012), fontsize=9, handlelength=1.15,
                      handletextpad=.4, columnspacing=.9, borderaxespad=.15)
         data = [metrics[scene][name][metric] for scene in SCENES for name in names]
         positions = [group + offset for group in range(len(SCENES)) for offset in (-0.22, 0, 0.22)]
         boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=0.18)
-        error_scale([panel], data, metric, horizontal=False)
-        if metric == 1:
-            panel.set_ylim(0, 5)
-            ticks = panel.get_yticks()
-            panel.set_yticks(ticks[(ticks >= 0) & (ticks < 5)])
+        linear_error_scale(panel, *((10, 2), (1, .2))[metric])
         panel.set_xlim(-0.5, len(SCENES) - 0.5)
         panel.set_ylabel(METRICS[metric])
         panel.set_xticks(range(len(SCENES)), [label.replace(", ", "\n") + f"\n(n={scenes[scene]})"
@@ -58,8 +54,7 @@ def architecture_comparison(metrics, scenes, output):
     for metric, panel in enumerate(panels):
         data = [metrics[scene][name][metric] for scene in SCENES for name in names]
         boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=.107)
-        error_scale([panel], data, metric, horizontal=False)
-        panel.tick_params(axis="y", which="minor", length=0)
+        linear_error_scale(panel, *((2, .5), (.5, .1))[metric])
         panel.set_xlim(-.5, len(SCENES) - .5)
         panel.set_ylabel(METRICS[metric])
         panel.set_xticks(groups, tick_labels, fontsize=9)
@@ -102,14 +97,13 @@ def method_comparison(metrics, scenes, output):
     fig.subplots_adjust(left=0.085, right=0.97, top=0.89, bottom=0.115, wspace=0.26, hspace=0.36)
     method_legend(fig, METHOD_COLORS)
     panels = grid.ravel()
-    all_values = []
-    for (scene, names), panel in zip(proportion.items(), panels, strict=True):
+    scales = ((2, .5), (15, 3), (15, 3), (20, 5))
+    for (scene, names), panel, scale in zip(proportion.items(), panels, scales, strict=True):
         data = [metrics[scene][name][0] for name in names]
-        all_values.extend(data)
         method_boxes(panel, names, data, METHOD_COLORS, len(full_match))
         panel.set_title(f"{COMPARISON_SCENES[scene]} (n={scenes[scene]})", loc="left", fontsize=11, pad=9)
         panel.set_ylabel(METRICS[0], labelpad=7)
-    error_scale(panels, all_values, 0, horizontal=False)
+        linear_error_scale(panel, *scale)
     label_panels(fig, panels, "ABCD", top_offset=9)
     save(fig, output / "4.compare_method_proportion.png")
 
@@ -133,16 +127,13 @@ def expression_comparison(metrics, scenes, original, errors, output):
     fig, panels = plt.subplots(1, 3, figsize=(19.5, 4.6))
     fig.subplots_adjust(left=0.062, right=0.978, top=0.81, bottom=0.17, wspace=0.29)
     method_legend(fig, palette)
-    all_values = []
-    for (title, names, data), panel in zip(comparisons, panels, strict=True):
-        all_values.extend(data)
+    scales = ((2, .5), (1, .2), (5, 1))
+    for (title, names, data), panel, scale in zip(comparisons, panels, scales, strict=True):
         method_boxes(panel, names, data, palette, len(missing_names))
         panel.set_title(title, loc="left", fontsize=11, pad=9)
         panel.set_ylabel(METRICS[1], labelpad=7)
+        linear_error_scale(panel, *scale)
     panels[2].set_ylabel(f"Expression MAE ({ONE_UNKNOWN_TYPE} only)", labelpad=7)
-    error_scale(panels, all_values, 1, horizontal=False)
-    for panel in panels:
-        panel.tick_params(axis="y", which="minor", length=0)
     label_panels(fig, panels, "ABC", top_offset=9)
     save(fig, output / "5.compare_method_expression.png")
 

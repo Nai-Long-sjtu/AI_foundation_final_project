@@ -1,0 +1,6 @@
+component	T_cell	mesenchymal_stem_cell	myeloid	skeletal_muscle_satellite_stem_cell	vascular_cell
+Component1	0	1	0	0	0
+Component2	0	0	1	0	0
+Component3	0	0	0	0	1
+Component4	1	0	0	0	0
+Component5	0	0	0	1	0

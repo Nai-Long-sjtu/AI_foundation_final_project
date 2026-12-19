@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+<head><title>R: Projective dual simplex based gene expression deconvolution</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<link rel="stylesheet" type="text/css" href="R.css">
+</head><body><div class="container">
+<h1> Projective dual simplex based gene expression deconvolution
+<img class="toplogo" src="../../../doc/html/Rlogo.svg" alt="[R logo]">
+</h1>
+<hr>
+<div style="text-align: center;">
+<a href="../../../doc/html/packages.html"><img class="arrow" src="../../../doc/html/left.jpg" alt="[Up]"></a>
+<a href="../../../doc/html/index.html"><img class="arrow" src="../../../doc/html/up.jpg" alt="[Top]"></a>
+</div><h2>Documentation for package &lsquo;DualSimplex&rsquo; version 1.2</h2>
+
+<ul><li><a href="../DESCRIPTION" type="text/plain">DESCRIPTION file</a>.</li>
+</ul>
+
+<h2>Help Pages</h2>
+
+
+<p style="text-align: center;">
+<a href="#A">A</a>
+<a href="#B">B</a>
+<a href="#C">C</a>
+<a href="#D">D</a>
+<a href="#E">E</a>
+<a href="#F">F</a>
+<a href="#G">G</a>
+<a href="#H">H</a>
+<a href="#I">I</a>
+<a href="#J">J</a>
+<a href="#L">L</a>
+<a href="#M">M</a>
+<a href="#N">N</a>
+<a href="#O">O</a>
+<a href="#P">P</a>
+<a href="#Q">Q</a>
+<a href="#R">R</a>
+<a href="#S">S</a>
+<a href="#T">T</a>
+<a href="#U">U</a>
+<a href="#W">W</a>
+</p>
+
+
+<h2><a id="A">-- A --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="add_basis_samples.html">add_basis_samples</a></td>
+<td>Add samples, which are pure basis (without noise) to the simulation</td></tr>
+<tr><td style="width: 25%;"><a href="add_data_stats_anno.html">add_data_stats_anno</a></td>
+<td>Annotate the data with statistics for rows and columns</td></tr>
+<tr><td style="width: 25%;"><a href="add_default_anno.html">add_default_anno</a></td>
+<td>Add annotations for rows (genes) and columns (samples) of the matrix</td></tr>
+<tr><td style="width: 25%;"><a href="add_distances_anno.html">add_distances_anno</a></td>
+<td>Distances annotation</td></tr>
+<tr><td style="width: 25%;"><a href="add_gene_names_regex_anno.html">add_gene_names_regex_anno</a></td>
+<td>Annotate gene names in rows according to selected regex filters</td></tr>
+<tr><td style="width: 25%;"><a href="add_list_markers.html">add_list_markers</a></td>
+<td>Add markers to Seurat object</td></tr>
+<tr><td style="width: 25%;"><a href="add_noise.html">add_noise</a></td>
+<td>Add noise to the simulation's data</td></tr>
+<tr><td style="width: 25%;"><a href="add_proj_umap.html">add_proj_umap</a></td>
+<td>Adds UMAP representation to dso$st$proj object</td></tr>
+<tr><td style="width: 25%;"><a href="add_pure_samples.html">add_pure_samples</a></td>
+<td>Add N pure samples (basis + noise) per cell type to the simulation</td></tr>
+<tr><td style="width: 25%;"><a href="add_solution.html">add_solution</a></td>
+<td>Add solution points (X, Omega) to the plot</td></tr>
+<tr><td style="width: 25%;"><a href="add_solution_history.html">add_solution_history</a></td>
+<td>Add solution history lines/points to the plot</td></tr>
+<tr><td style="width: 25%;"><a href="apply_default_filters.html">apply_default_filters</a></td>
+<td>Simple default filters for genes and mad</td></tr>
+</table>
+
+<h2><a id="B">-- B --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="bool_filter.html">bool_filter</a></td>
+<td>Simple filter based on annotation values</td></tr>
+</table>
+
+<h2><a id="C">-- C --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="calcErrors.html">calcErrors</a></td>
+<td>Main function to calculate error terms</td></tr>
+<tr><td style="width: 25%;"><a href="calc_dist_from_truncated_svd.html">calc_dist_from_truncated_svd</a></td>
+<td>Calculate zero_distance and plane_distance with truncated SVD</td></tr>
+<tr><td style="width: 25%;"><a href="calc_svd_ops.html">calc_svd_ops</a></td>
+<td>Calculate SVD for the matrix</td></tr>
+<tr><td style="width: 25%;"><a href="cat_markers.html">cat_markers</a></td>
+<td>Convert marker list to string</td></tr>
+<tr><td style="width: 25%;"><a href="clean_reverse_sinkhorn.html">clean_reverse_sinkhorn</a></td>
+<td>reverse Sinkhorn transform scaled matrix</td></tr>
+<tr><td style="width: 25%;"><a href="clean_reverse_sinkhorn_c.html">clean_reverse_sinkhorn_c</a></td>
+<td>Reverse Sinkhorn scaling method without any nnls usage.</td></tr>
+<tr><td style="width: 25%;"><a href="clean_reverse_solution_sinkhorn.html">clean_reverse_solution_sinkhorn</a></td>
+<td>Wrapper to call reverse sinkhorn on dso object</td></tr>
+<tr><td style="width: 25%;"><a href="coerce_pred_true_basis.html">coerce_pred_true_basis</a></td>
+<td>Generate (prediction,true) pairs for each basis vector</td></tr>
+<tr><td style="width: 25%;"><a href="coerce_pred_true_props.html">coerce_pred_true_props</a></td>
+<td>Generate (prediction,true) pairs for each coefficients vector</td></tr>
+<tr><td style="width: 25%;"><a href="col_dist_from_mean.html">col_dist_from_mean</a></td>
+<td>Calculate Euclidean distance around the mean for each column</td></tr>
+<tr><td style="width: 25%;"><a href="concat_data.html">concat_data</a></td>
+<td>Util function to merge list of dataframes to a single one with column to separate original dataframes</td></tr>
+<tr><td style="width: 25%;"><a href="convert_sc_markers.html">convert_sc_markers</a></td>
+<td>Transform seurat marker genes to our genes</td></tr>
+<tr><td style="width: 25%;"><a href="cosine_between_rows.html">cosine_between_rows</a></td>
+<td>Get cosine distance between columns</td></tr>
+<tr><td style="width: 25%;"><a href="cosine_loss_function.html">cosine_loss_function</a></td>
+<td>Calculate 1 - cosine metric value.  From 0 to 1. Lower values are better.</td></tr>
+<tr><td style="width: 25%;"><a href="cosine_similarity.html">cosine_similarity</a></td>
+<td>Get cosine similarity between columns</td></tr>
+<tr><td style="width: 25%;"><a href="cosine_similarity_function.html">cosine_similarity_function</a></td>
+<td>Calculate cosine similarity function.  From 0 to 1. Higher is better</td></tr>
+</table>
+
+<h2><a id="D">-- D --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="describe_cat_features.html">describe_cat_features</a></td>
+<td>Plot description of categorical annotation features</td></tr>
+<tr><td style="width: 25%;"><a href="DualSimplexObject.html">DualSimplexObject</a></td>
+<td>DualSimplex Object.</td></tr>
+<tr><td style="width: 25%;"><a href="DualSimplexObject.html">DualSimplexSolver</a></td>
+<td>DualSimplex Object.</td></tr>
+<tr><td style="width: 25%;"><a href="DualSimplexSolver-cash-from_state.html">DualSimplexSolver$from_state</a></td>
+<td>DualSimplexSolver$from_state</td></tr>
+</table>
+
+<h2><a id="E">-- E --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="efficient_sinkhorn.html">efficient_sinkhorn</a></td>
+<td>More efficient forward Sinkhorn scaling algorithm which check the convergence</td></tr>
+<tr><td style="width: 25%;"><a href="efficient_svd_project.html">efficient_svd_project</a></td>
+<td>Prepare projection object</td></tr>
+<tr><td style="width: 25%;"><a href="ensure_D_integrity.html">ensure_D_integrity</a></td>
+<td>Transform X and Omega points enforcing the desired equality for first coordinates This is done by moving magnitude from i-th point of X to respective i-th point of the Omega and vice versa.</td></tr>
+<tr><td style="width: 25%;"><a href="extended_sinkhorn.html">extended_sinkhorn</a></td>
+<td>Extended version of sinkhorn transformation, returning all matrices produced. (time/memory consuming) Matrices include V_ss, W_ss, H_ss, V_gs, W_gs, H_gs, D_v_col, D_v_row, D_h_row, D_h_col</td></tr>
+<tr><td style="width: 25%;"><a href="extended_sinkhorn_scale.html">extended_sinkhorn_scale</a></td>
+<td>Extended sinkhorn scaling to track all the matrices produced. This is extremely usefull if you want to track back the results and find "true" coordinates of W and H in sinkhorned space.</td></tr>
+</table>
+
+<h2><a id="F">-- F --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="filter_str.html">filter_str</a></td>
+<td>Remove zero rows</td></tr>
+</table>
+
+<h2><a id="G">-- G --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="generate_proportions.html">generate_proportions</a></td>
+<td>Generate proportions matrix H</td></tr>
+<tr><td style="width: 25%;"><a href="geometrical_reverse_sinkhorn.html">geometrical_reverse_sinkhorn</a></td>
+<td>reverse Sinkhorn transform scaled matrix</td></tr>
+<tr><td style="width: 25%;"><a href="geometrical_reverse_sinkhorn_c.html">geometrical_reverse_sinkhorn_c</a></td>
+<td>Reverse Sinkhorn scaling method without any nnls usage.</td></tr>
+<tr><td style="width: 25%;"><a href="geometrical_reverse_solution_sinkhorn.html">geometrical_reverse_solution_sinkhorn</a></td>
+<td>Wrapper to call geometrical sinkhorn on dso object</td></tr>
+<tr><td style="width: 25%;"><a href="getNonnegativeLowRankApproximationWithGN.html">getNonnegativeLowRankApproximationWithGN</a></td>
+<td>Get low rank approximation with GN method.</td></tr>
+<tr><td style="width: 25%;"><a href="getNonnegativeLowRankApproximationWithHMT.html">getNonnegativeLowRankApproximationWithHMT</a></td>
+<td>Get low rank approximation with SVD method.</td></tr>
+<tr><td style="width: 25%;"><a href="getNonnegativeLowRankApproximationWithSVD.html">getNonnegativeLowRankApproximationWithSVD</a></td>
+<td>Get low rank approximation with SVD method.</td></tr>
+<tr><td style="width: 25%;"><a href="getNonnegativeLowRankApproximationWithTangentMethod.html">getNonnegativeLowRankApproximationWithTangentMethod</a></td>
+<td>Get low rank approximation with Tangent method.</td></tr>
+<tr><td style="width: 25%;"><a href="get_2d_subset.html">get_2d_subset</a></td>
+<td>Get required two-dimensional subset of the data</td></tr>
+<tr><td style="width: 25%;"><a href="get_anno.html">get_anno</a></td>
+<td>Get annotations for the data</td></tr>
+<tr><td style="width: 25%;"><a href="get_color_params.html">get_color_params</a></td>
+<td>Prepare a list of color values for points we want to plot</td></tr>
+<tr><td style="width: 25%;"><a href="get_coordinates_from_scaled_matrices.html">get_coordinates_from_scaled_matrices</a></td>
+<td>Go from H_ss, W_gs to X and Omega coordinates. Used get coordinates for external W, H matrices.</td></tr>
+<tr><td style="width: 25%;"><a href="get_Dwh_from_XOmega.html">get_Dwh_from_XOmega</a></td>
+<td>Infer solution matrices D from predefined matrices X and Omega</td></tr>
+<tr><td style="width: 25%;"><a href="get_fold_change.html">get_fold_change</a></td>
+<td>Get fold change values for genes</td></tr>
+<tr><td style="width: 25%;"><a href="get_metric_matrix_for_matching_rows.html">get_metric_matrix_for_matching_rows</a></td>
+<td>Get matrix with metric values for two matrices using specified metric and comparing rows. Calculations only done for matching rows If row has sd 0 it will add some random value to the row avoiding NaNs</td></tr>
+<tr><td style="width: 25%;"><a href="get_metric_matrix_for_rows.html">get_metric_matrix_for_rows</a></td>
+<td>Get matrix with metric values for two matrices using specified metric and comparing rows. If row has sd 0 it will add some random value to the row avoiding NaNs</td></tr>
+<tr><td style="width: 25%;"><a href="get_metric_values.html">get_metric_values</a></td>
+<td>Get table containing best combination of metric values. By best we mean maximum summary correlation between predicted component and true component</td></tr>
+<tr><td style="width: 25%;"><a href="get_metric_values_for_list.html">get_metric_values_for_list</a></td>
+<td>Get table containing best combination of metric values. for a list By best we mean maximum summary correlation between predicted component and true component</td></tr>
+<tr><td style="width: 25%;"><a href="get_relative_coordinates_closest.html">get_relative_coordinates_closest</a></td>
+<td>Get relative coordinates with respect to vertices. This is calculated as a determinant rations of the respective simplexes. Negative values will be set to zero.</td></tr>
+<tr><td style="width: 25%;"><a href="get_signature_markers.html">get_signature_markers</a></td>
+<td>Get signature markers based on basis matrix.</td></tr>
+<tr><td style="width: 25%;"><a href="get_solution_history.html">get_solution_history</a></td>
+<td>Get history of values for X and Omega from optimization logs</td></tr>
+<tr><td style="width: 25%;"><a href="guess_order.html">guess_order</a></td>
+<td>Function to gess order of rows for the predicted markers to have the highest sum correlation with true matrix. If the number of true matrix rows is smaller, will mark some rows as "extra rows" to keep predicted rows. Implemented using lp.assign method. Ensure your columns are in the matching order!</td></tr>
+</table>
+
+<h2><a id="H">-- H --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="hinge_C__.html">hinge_C__</a></td>
+<td>Hinge function value for input matrix X</td></tr>
+</table>
+
+<h2><a id="I">-- I --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="initialize_solution.html">initialize_solution</a></td>
+<td>Initialize solution with selected initialization method</td></tr>
+<tr><td style="width: 25%;"><a href="is_logscale.html">is_logscale</a></td>
+<td>Check if log scale</td></tr>
+</table>
+
+<h2><a id="J">-- J --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="jump_norm.html">jump_norm</a></td>
+<td>Experimental jump norm calculation. legacy</td></tr>
+</table>
+
+<h2><a id="L">-- L --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="l1_hinge_der_basis_C__.html">l1_hinge_der_basis_C__</a></td>
+<td>Hinge loss derivative for basis matrix (W)</td></tr>
+<tr><td style="width: 25%;"><a href="l1_hinge_der_proportions_C__.html">l1_hinge_der_proportions_C__</a></td>
+<td>Hinge loss derivative for proportion matrix (H)</td></tr>
+<tr><td style="width: 25%;"><a href="linearize_dataset.html">linearize_dataset</a></td>
+<td>Linearize log transformed gene expression data</td></tr>
+<tr><td style="width: 25%;"><a href="log_dataset.html">log_dataset</a></td>
+<td>Log scale data</td></tr>
+</table>
+
+<h2><a id="M">-- M --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="mahalanobis_n_sigma_filter.html">mahalanobis_n_sigma_filter</a></td>
+<td>Simple n_sigma filter based on annotation values</td></tr>
+</table>
+
+<h2><a id="N">-- N --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="names_filter.html">names_filter</a></td>
+<td>Simple filter by row name</td></tr>
+<tr><td style="width: 25%;"><a href="nnls_C__.html">nnls_C__</a></td>
+<td>Get nnls solution</td></tr>
+<tr><td style="width: 25%;"><a href="nnls_nonzero_C__.html">nnls_nonzero_C__</a></td>
+<td>Get nnls solution</td></tr>
+<tr><td style="width: 25%;"><a href="normalized_rmse_loss_function.html">normalized_rmse_loss_function</a></td>
+<td>Calculate normalized RMSE metric value.  From 0 to 1. Lower values are better.</td></tr>
+<tr><td style="width: 25%;"><a href="n_sigma_filter.html">n_sigma_filter</a></td>
+<td>Simple n_sigma filter based on annotation values</td></tr>
+</table>
+
+<h2><a id="O">-- O --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="optimize_coordinate_descent.html">optimize_coordinate_descent</a></td>
+<td>Main training loop with all gradient steps. This is naive algorithm from version 1.0. It optimizes 3 terms (5 in experimental version). Gradient steps performed in X and Omega spaces separatelly with NNLS used to merge them together into deconvolution term.</td></tr>
+<tr><td style="width: 25%;"><a href="optimize_positivity.html">optimize_positivity</a></td>
+<td>Main training loop with all gradient steps. This is the main algorithm for now.  It optimizes two positivity terms ensuring invertability of both X and Omega.  Gradient steps performed in X space.</td></tr>
+<tr><td style="width: 25%;"><a href="optimize_solution.html">optimize_solution</a></td>
+<td>Main optimization entry point</td></tr>
+<tr><td style="width: 25%;"><a href="optimize_theta.html">optimize_theta</a></td>
+<td>Main training loop with all gradient steps. This implementation tries to move points within the specified angle theta only.</td></tr>
+<tr><td style="width: 25%;"><a href="optim_config.html">optim_config</a></td>
+<td>Make optimization config object for the training method</td></tr>
+</table>
+
+<h2><a id="P">-- P --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="pearson_correlation_function.html">pearson_correlation_function</a></td>
+<td>Calculate pearson correlation. From -1 to 1. Further away from zero is better.</td></tr>
+<tr><td style="width: 25%;"><a href="pearson_loss_function.html">pearson_loss_function</a></td>
+<td>Calculate 1 - squared(pearson) metric value.  From 0 to 1. Lower values are better.</td></tr>
+<tr><td style="width: 25%;"><a href="plotProportions.html">plotProportions</a></td>
+<td>Draw a plot of estimated proportions</td></tr>
+<tr><td style="width: 25%;"><a href="plot_annotation_feature.html">plot_annotation_feature</a></td>
+<td>Plot distribution of specific feature from annotation</td></tr>
+<tr><td style="width: 25%;"><a href="plot_annotation_feature_pair.html">plot_annotation_feature_pair</a></td>
+<td>Plot scatterplot for a pair of annotation features</td></tr>
+<tr><td style="width: 25%;"><a href="plot_basis_distribution.html">plot_basis_distribution</a></td>
+<td>Plot distribution of values for given matix W</td></tr>
+<tr><td style="width: 25%;"><a href="plot_correlation_matrix.html">plot_correlation_matrix</a></td>
+<td>Plot correlation heatmap for two matrices. Plots correlation of rows.</td></tr>
+<tr><td style="width: 25%;"><a href="plot_errors.html">plot_errors</a></td>
+<td>Plot errors after optimization</td></tr>
+<tr><td style="width: 25%;"><a href="plot_marker_enrichment.html">plot_marker_enrichment</a></td>
+<td>Plot enrichement for markers</td></tr>
+<tr><td style="width: 25%;"><a href="plot_negative_basis_change.html">plot_negative_basis_change</a></td>
+<td>Plot changes in negativity of matrix W</td></tr>
+<tr><td style="width: 25%;"><a href="plot_negative_proportions_change.html">plot_negative_proportions_change</a></td>
+<td>Plot changes in negativity of matrix H</td></tr>
+<tr><td style="width: 25%;"><a href="plot_numeric_features.html">plot_numeric_features</a></td>
+<td>Plot distribution for multiple annotation features from annotation</td></tr>
+<tr><td style="width: 25%;"><a href="plot_points_2d.html">plot_points_2d</a></td>
+<td>Intermediate step of plotting This function deals with color and arguments cleaning</td></tr>
+<tr><td style="width: 25%;"><a href="plot_points_2d_clean.html">plot_points_2d_clean</a></td>
+<td>Final step of plotting This function just does ggplot object You can add any geom_point params after main arguments</td></tr>
+<tr><td style="width: 25%;"><a href="plot_projection_points.html">plot_projection_points</a></td>
+<td>The starting point of plotting projected points.</td></tr>
+<tr><td style="width: 25%;"><a href="plot_proportions_distribution.html">plot_proportions_distribution</a></td>
+<td>Plot distribution of values for given matix H</td></tr>
+<tr><td style="width: 25%;"><a href="plot_ptb_scatter.html">plot_ptb_scatter</a></td>
+<td>Plot predicted/true scatter plot for basis (matrix W)</td></tr>
+<tr><td style="width: 25%;"><a href="plot_ptp_lines.html">plot_ptp_lines</a></td>
+<td>Plot predicted/true lines plot for proportions/coefficients (matrix H)</td></tr>
+<tr><td style="width: 25%;"><a href="plot_ptp_scatter.html">plot_ptp_scatter</a></td>
+<td>Plot predicted/true scatter plot for proportions/coefficients (matrix H)</td></tr>
+<tr><td style="width: 25%;"><a href="plot_solution_history_anim.html">plot_solution_history_anim</a></td>
+<td>Produce animation gif of optimization with gganimate (you need to install it)</td></tr>
+<tr><td style="width: 25%;"><a href="plot_svd_ds_matrix.html">plot_svd_ds_matrix</a></td>
+<td>Util function to plot svd</td></tr>
+<tr><td style="width: 25%;"><a href="predicate_filter.html">predicate_filter</a></td>
+<td>Simple filter by predicate applied to annotation</td></tr>
+</table>
+
+<h2><a id="Q">-- Q --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="quantile_filter.html">quantile_filter</a></td>
+<td>Simple quantile filter based on annotation values</td></tr>
+</table>
+
+<h2><a id="R">-- R --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="range_filter.html">range_filter</a></td>
+<td>Simple range filter based on annotation values</td></tr>
+<tr><td style="width: 25%;"><a href="read_gene_list.html">read_gene_list</a></td>
+<td>Reade genes form a list</td></tr>
+<tr><td style="width: 25%;"><a href="remove_zero_cols.html">remove_zero_cols</a></td>
+<td>Remove zero cols</td></tr>
+<tr><td style="width: 25%;"><a href="remove_zero_rows.html">remove_zero_rows</a></td>
+<td>Remove zero rows</td></tr>
+<tr><td style="width: 25%;"><a href="reorder_and_plot_correlation.html">reorder_and_plot_correlation</a></td>
+<td>Reorder rows to match each other and plot correlation matrix</td></tr>
+<tr><td style="width: 25%;"><a href="replace_duplicate_genes.html">replace_duplicate_genes</a></td>
+<td>Remove duplicated genes</td></tr>
+<tr><td style="width: 25%;"><a href="reverse_sinkhorn.html">reverse_sinkhorn</a></td>
+<td>reverse Sinkhorn transform scaled matrix</td></tr>
+<tr><td style="width: 25%;"><a href="reverse_sinkhorn_c.html">reverse_sinkhorn_c</a></td>
+<td>Reverse Sinkhorn scaling method</td></tr>
+<tr><td style="width: 25%;"><a href="reverse_solution_projection.html">reverse_solution_projection</a></td>
+<td>Transform solution back from projected space to original space</td></tr>
+<tr><td style="width: 25%;"><a href="reverse_solution_projection_geometrical.html">reverse_solution_projection_geometrical</a></td>
+<td>Transform solution back from projected space to original space. Obtains paired matrices Remember result matrices are paired not the same as for reverse_solution_projection.</td></tr>
+<tr><td style="width: 25%;"><a href="reverse_solution_sinkhorn.html">reverse_solution_sinkhorn</a></td>
+<td>Wrapper to call reverse sinkhorn on dso object</td></tr>
+<tr><td style="width: 25%;"><a href="reverse_svd_projection.html">reverse_svd_projection</a></td>
+<td>Unproject points. Go from projected X coordinates to original row normalized matrix H_ss and from projected Omega points to original column normalized matrix W_gs</td></tr>
+<tr><td style="width: 25%;"><a href="revert_marker_list.html">revert_marker_list</a></td>
+<td>Convert cell_type:gene list to gene:cell_type list</td></tr>
+<tr><td style="width: 25%;"><a href="rmse_loss_function.html">rmse_loss_function</a></td>
+<td>Calculate RMSE metric value.  From 0 to 1. Lower values are better.</td></tr>
+<tr><td style="width: 25%;"><a href="row_dist_from_mean.html">row_dist_from_mean</a></td>
+<td>Calculate Euclidean distance around the mean for each row</td></tr>
+<tr><td style="width: 25%;"><a href="run_svd.html">run_svd</a></td>
+<td>SVD wrapper function</td></tr>
+</table>
+
+<h2><a id="S">-- S --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="sample_from_dirichlet.html">sample_from_dirichlet</a></td>
+<td>Sample n points, Dirichlet-distributed on a k-dimensional standard simplex with means from 0 to 1, proportional to the numbers from the 'alpha' argument. Number of cell types is derived from 'alpha''s length. The 'spread' argument defines the deviation of generated values from one and zero.</td></tr>
+<tr><td style="width: 25%;"><a href="sample_from_simplex_uniformly.html">sample_from_simplex_uniformly</a></td>
+<td>Generate n points, uniformly distributed on a k-dimensional standard simplex</td></tr>
+<tr><td style="width: 25%;"><a href="set_anno.html">set_anno</a></td>
+<td>Set custom annotations for the data</td></tr>
+<tr><td style="width: 25%;"><a href="set_solution_from_x.html">set_solution_from_x</a></td>
+<td>Infer solution matrices Omega and D from predefined matrix X</td></tr>
+<tr><td style="width: 25%;"><a href="simulation_gene_expression.html">simulation_gene_expression</a></td>
+<td>Create initial data simulation for gene expression</td></tr>
+<tr><td style="width: 25%;"><a href="simulation_mixtures_of_basis.html">simulation_mixtures_of_basis</a></td>
+<td>Create initial data simulation for outside basis matrix</td></tr>
+<tr><td style="width: 25%;"><a href="simulation_uniform_basis.html">simulation_uniform_basis</a></td>
+<td>Create initial data simulation for uniform basis</td></tr>
+<tr><td style="width: 25%;"><a href="sinkhorn_scale.html">sinkhorn_scale</a></td>
+<td>Sinkhorn transform matrix</td></tr>
+<tr><td style="width: 25%;"><a href="sinkhorn_scale_c.html">sinkhorn_scale_c</a></td>
+<td>Forward Sinkhorn scaling method</td></tr>
+<tr><td style="width: 25%;"><a href="sinkhorn_sweep_c.html">sinkhorn_sweep_c</a></td>
+<td>Helper function to perfrom iteration scaling</td></tr>
+<tr><td style="width: 25%;"><a href="spearman_correlation_function.html">spearman_correlation_function</a></td>
+<td>Calculate spearman correlation. From -1 to 1. Further away from zero is better.</td></tr>
+<tr><td style="width: 25%;"><a href="spearman_loss_function.html">spearman_loss_function</a></td>
+<td>Calculate 1 - squared(spearman) metric value.  From 0 to 1. Lower values are better.</td></tr>
+<tr><td style="width: 25%;"><a href="squared_hinge_C__.html">squared_hinge_C__</a></td>
+<td>Squared hinge function value for input matrix X</td></tr>
+<tr><td style="width: 25%;"><a href="squared_hinge_der_basis_C__.html">squared_hinge_der_basis_C__</a></td>
+<td>Squared Hinge loss derivative for basis matrix (W)</td></tr>
+<tr><td style="width: 25%;"><a href="squared_hinge_der_proportions_C__.html">squared_hinge_der_proportions_C__</a></td>
+<td>Squared Hinge loss derivative for proportion matrix (H)</td></tr>
+<tr><td style="width: 25%;"><a href="svd_project.html">svd_project</a></td>
+<td>Prepare projection object</td></tr>
+<tr><td style="width: 25%;"><a href="svd_project_with_ops.html">svd_project_with_ops</a></td>
+<td>Project sinkhorn scaled matrix to SVD space</td></tr>
+</table>
+
+<h2><a id="T">-- T --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="threshold_filter.html">threshold_filter</a></td>
+<td>Simple threshold filter based on annotation values</td></tr>
+<tr><td style="width: 25%;"><a href="top_filter.html">top_filter</a></td>
+<td>Simple top_filter filter based on annotation values</td></tr>
+<tr><td style="width: 25%;"><a href="transform_proj_umap.html">transform_proj_umap</a></td>
+<td>Transform additional poitns to the same UMAP</td></tr>
+</table>
+
+<h2><a id="U">-- U --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="update_annotation.html">update_annotation</a></td>
+<td>Annotate the data with statistics for rows and columns</td></tr>
+<tr><td style="width: 25%;"><a href="update_idx.html">update_idx</a></td>
+<td>Experimental: Update X in the direction of new X with predefined threshold</td></tr>
+</table>
+
+<h2><a id="W">-- W --</a></h2>
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="which_marker.html">which_marker</a></td>
+<td>Assign cell types to marker genes</td></tr>
+</table>
+</div></body></html>

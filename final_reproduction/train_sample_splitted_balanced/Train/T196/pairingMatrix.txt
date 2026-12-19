@@ -1,0 +1,5 @@
+component	cardiac_endothelial_cell	cardiomyocyte	fibroblast_of_cardiac_tissue
+Component1	0	0	0
+Component2	0	0	1
+Component3	0	1	0
+Component4	1	0	0

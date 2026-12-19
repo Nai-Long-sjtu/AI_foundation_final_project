@@ -1,0 +1,8 @@
+component	B_cell	T_cell	acinar_cell_of_salivary_gland	endothelial_cell	fibroblast	gland_epithelium
+Component1	0	0	1	0	0	0
+Component2	0	0	0	0	0	1
+Component3	0	0	0	0	1	0
+Component4	1	0	0	0	0	0
+Component5	0	0	0	1	0	0
+Component6	0	0	0	0	0	0
+Component7	0	1	0	0	0	0

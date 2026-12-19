@@ -1,0 +1,11 @@
+component	B_cell	T_cell	alveolar_adventitial_fibroblast	basophil	endothelial_cell	lung_multiciliated_epithelial_cell	myeloid	pulmonary_alveolar_type_1_cell	pulmonary_alveolar_type_2_cell	respiratory_tract_goblet_cell
+Component1	0	0	0	0	0	0	0	0	0	1
+Component2	0	0	0	0	0	0	0	0	1	0
+Component3	0	0	0	0	0	0	1	0	0	0
+Component4	0	0	1	0	0	0	0	0	0	0
+Component5	0	0	0	0	0	0	0	1	0	0
+Component6	0	0	0	1	0	0	0	0	0	0
+Component7	0	0	0	0	1	0	0	0	0	0
+Component8	0	0	0	0	0	1	0	0	0	0
+Component9	0	1	0	0	0	0	0	0	0	0
+Component10	1	0	0	0	0	0	0	0	0	0

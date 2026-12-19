@@ -1,0 +1,320 @@
+<!doctype html>
+<html>
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <meta name="generator" content="r-universe/pandoc">
+      <meta name="author" content="Davide Risso and Aaron Lun">
+      
+      <title>Developing around the SingleCellExperiment class</title>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" data-external="1">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" data-external="1">
+      <link rel="stylesheet" href="https://r-universe.dev/static/article-styles.css?nocache=1" data-external="1">
+   </head>
+   <body>
+      <div class="container" id="topcontainer">
+         <script>if (window.self != window.top) try {document.getElementById('topcontainer').className = "container-fluid article-in-iframe"; } catch(e) {}</script>
+
+         <div class="frontmatter">
+         <h1 class="title">Developing around the SingleCellExperiment
+class</h1>
+         </div>
+
+                  <div class="row">
+            <div class="col-xl-10"><div id="introduction" class="section level1">
+<h1>Introduction</h1>
+<p>By design, the scope of this package is limited to defining the
+<code>SingleCellExperiment</code> class and some minimal getter and
+setter methods. For this reason, we leave it to developers of
+specialized packages to provide more advanced methods for the
+<code>SingleCellExperiment</code> class. If packages define their own
+data structure, it is their responsibility to provide coercion methods
+to/from their classes to <code>SingleCellExperiment</code>.</p>
+<p>For developers, the use of <code>SingleCellExperiment</code> objects
+within package functions is mostly the same as the use of instances of
+the base <code>SummarizedExperiment</code> class. The only exceptions
+involve direct access to the internal fields of the
+<code>SingleCellExperiment</code> definition. Manipulation of these
+internal fields in other packages is possible but requires some caution,
+as we shall discuss below.</p>
+</div>
+<div id="using-the-internal-fields" class="section level1">
+<h1>Using the internal fields</h1>
+<div id="rationale" class="section level2">
+<h2>Rationale</h2>
+<p>We use an internal storage mechanism to protect certain fields from
+direct manipulation by the user. This ensures that only a call to the
+provided setter methods can change the size factors. The same effect
+could be achieved by reserving a subset of columns (or column names) as
+“private” in <code>colData()</code> and <code>rowData()</code>, though
+this is not easily implemented.</p>
+<p>The internal storage avoids situations where users or functions can
+silently overwrite these important metadata fields during manipulations
+of <code>rowData</code> or <code>colData</code>. This can result in bugs
+that are difficult to track down, particularly in long workflows
+involving many functions. It also allows us to add new methods and
+metadata types to <code>SingleCellExperiment</code> without worrying
+about overwriting user-supplied metadata in existing objects.</p>
+<p>Methods to get or set the internal fields are exported for use by
+developers of packages that depend on <em><a href="https://bioconductor.org/packages/3.22/SingleCellExperiment">SingleCellExperiment</a></em>.
+This allows dependent packages to store their own custom fields that are
+not meant to be directly accessible by the user. However, this requires
+some care to avoid conflicts between packages.</p>
+</div>
+<div id="conflicts-between-packages" class="section level2">
+<h2>Conflicts between packages</h2>
+<p>The concern is that package <strong>A</strong> and <strong>B</strong>
+both define methods that get/set an internal field <code>X</code> in a
+<code>SingleCellExperiment</code> instance. Consider the following
+example object:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(SingleCellExperiment)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rpois</span>(<span class="dv">100</span>, <span class="at">lambda =</span> <span class="dv">10</span>), <span class="at">ncol=</span><span class="dv">10</span>, <span class="at">nrow=</span><span class="dv">10</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(<span class="at">assays =</span> <span class="fu">list</span>(<span class="at">counts =</span> counts))</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 10 10 
+## metadata(0):
+## assays(1): counts
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>Assume that we have functions that set an internal field
+<code>X</code> in packages <strong>A</strong> and
+<strong>B</strong>.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Function in package A:</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>AsetX <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>    <span class="fu">int_colData</span>(sce)<span class="sc">$</span>X <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="fu">ncol</span>(sce))</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>    sce</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>}</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co"># Function in package B:</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>BsetX <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>    <span class="fu">int_colData</span>(sce)<span class="sc">$</span>X <span class="ot">&lt;-</span> <span class="fu">sample</span>(LETTERS, <span class="fu">ncol</span>(sce), <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>    sce</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>}</span></code></pre></div>
+<p>If both of these functions are called, one will clobber the output of
+the other. This may lead to nonsensical results in downstream
+procedures.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">AsetX</span>(sce)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">int_colData</span>(sce2)<span class="sc">$</span>X</span></code></pre></div>
+<pre><code>##  [1] 0.6904929 0.1856242 0.5164513 0.3638436 0.9263670 0.2536275 0.1981866
+##  [8] 0.3184038 0.7744647 0.6567210</code></pre>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">BsetX</span>(sce2)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">int_colData</span>(sce2)<span class="sc">$</span>X</span></code></pre></div>
+<pre><code>##  [1] &quot;W&quot; &quot;J&quot; &quot;H&quot; &quot;P&quot; &quot;C&quot; &quot;N&quot; &quot;N&quot; &quot;K&quot; &quot;B&quot; &quot;M&quot;</code></pre>
+</div>
+<div id="using-inception-style-nesting" class="section level2">
+<h2>Using “Inception-style” nesting</h2>
+<p>We recommend using nested <code>DataFrame</code>s to store internal
+fields in the column-level metadata. The name of the nested element
+should be set to the package name, thus avoiding clashes between fields
+with the same name from different packages.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>AsetX_better <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>    <span class="fu">int_colData</span>(sce)<span class="sc">$</span>A <span class="ot">&lt;-</span> <span class="fu">DataFrame</span>(<span class="at">X=</span><span class="fu">runif</span>(<span class="fu">ncol</span>(sce)))</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    sce</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>}</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>BsetX_better <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>    choice <span class="ot">&lt;-</span> <span class="fu">sample</span>(LETTERS, <span class="fu">ncol</span>(sce), <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>    <span class="fu">int_colData</span>(sce)<span class="sc">$</span>B <span class="ot">&lt;-</span> <span class="fu">DataFrame</span>(<span class="at">X=</span>choice)</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a>    sce</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>}</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">AsetX_better</span>(sce)</span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">BsetX_better</span>(sce2)</span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="fu">int_colData</span>(sce2)<span class="sc">$</span>A<span class="sc">$</span>X </span></code></pre></div>
+<pre><code>##  [1] 0.728851832 0.972018280 0.067361132 0.113948269 0.663411169 0.627860532
+##  [7] 0.371941030 0.008915287 0.677955890 0.335314067</code></pre>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">int_colData</span>(sce2)<span class="sc">$</span>B<span class="sc">$</span>X </span></code></pre></div>
+<pre><code>##  [1] &quot;P&quot; &quot;P&quot; &quot;K&quot; &quot;D&quot; &quot;U&quot; &quot;A&quot; &quot;Z&quot; &quot;L&quot; &quot;N&quot; &quot;W&quot;</code></pre>
+<p>The same approach can be applied to the row-level metadata, e.g., for
+some per-row field <code>Y</code>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>AsetY_better <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>    <span class="fu">int_elementMetadata</span>(sce)<span class="sc">$</span>A <span class="ot">&lt;-</span> <span class="fu">DataFrame</span>(<span class="at">Y=</span><span class="fu">runif</span>(<span class="fu">nrow</span>(sce)))</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>    sce</span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>}</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>BsetY_better <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>    choice <span class="ot">&lt;-</span> <span class="fu">sample</span>(LETTERS, <span class="fu">nrow</span>(sce), <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>    <span class="fu">int_elementMetadata</span>(sce)<span class="sc">$</span>B <span class="ot">&lt;-</span> <span class="fu">DataFrame</span>(<span class="at">Y=</span>choice)</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>    sce</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>}</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">AsetY_better</span>(sce)</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">BsetY_better</span>(sce2)</span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="fu">int_elementMetadata</span>(sce2)<span class="sc">$</span>A<span class="sc">$</span>Y </span></code></pre></div>
+<pre><code>##  [1] 0.966336879 0.693511725 0.003518082 0.269348518 0.613631996 0.912433644
+##  [7] 0.610681886 0.504357118 0.932432773 0.333937618</code></pre>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">int_elementMetadata</span>(sce2)<span class="sc">$</span>B<span class="sc">$</span>Y</span></code></pre></div>
+<pre><code>##  [1] &quot;G&quot; &quot;E&quot; &quot;Z&quot; &quot;H&quot; &quot;T&quot; &quot;O&quot; &quot;M&quot; &quot;A&quot; &quot;Q&quot; &quot;G&quot;</code></pre>
+<p>For the object-wide metadata, a nested list is usually
+sufficient.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a>AsetZ_better <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>    <span class="fu">int_metadata</span>(sce)<span class="sc">$</span>A <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Z =</span> <span class="st">&quot;Aaron&quot;</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a>    sce</span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>}</span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a>BsetZ_better <span class="ot">&lt;-</span> <span class="cf">function</span>(sce) {</span>
+<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a>    <span class="fu">int_metadata</span>(sce)<span class="sc">$</span>B <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">Z =</span> <span class="st">&quot;Davide&quot;</span>)</span>
+<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>    sce</span>
+<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>}</span>
+<span id="cb16-10"><a href="#cb16-10" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">AsetZ_better</span>(sce)</span>
+<span id="cb16-12"><a href="#cb16-12" tabindex="-1"></a>sce2 <span class="ot">&lt;-</span> <span class="fu">BsetZ_better</span>(sce2)</span>
+<span id="cb16-13"><a href="#cb16-13" tabindex="-1"></a><span class="fu">int_metadata</span>(sce2)<span class="sc">$</span>A<span class="sc">$</span>Z</span></code></pre></div>
+<pre><code>## [1] &quot;Aaron&quot;</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">int_metadata</span>(sce2)<span class="sc">$</span>B<span class="sc">$</span>Z</span></code></pre></div>
+<pre><code>## [1] &quot;Davide&quot;</code></pre>
+<p>In this manner, both <strong>A</strong> and <strong>B</strong> can
+set their internal <code>X</code>, <code>Y</code> and <code>Z</code>
+without interfering with each other. Of course, this strategy assumes
+that packages do not have the same names as some of the in-built
+internal fields (which would be very unfortunate).</p>
+</div>
+</div>
+<div id="contacting-us" class="section level1">
+<h1>Contacting us</h1>
+<p>If your package accesses the internal fields of the
+<code>SingleCellExperiment</code> class, we suggest you get into contact
+with us on <a href="https://github.com/drisso/SingleCellExperiment">GitHub</a>. This
+will help us in planning changes to the internal organization of the
+class. It will also allow us to contact you with respect to changes or
+to get feedback.</p>
+<p>We are particularly interested in scenarios where multiple packages
+are defining internal fields with the same scientific meaning. In such
+cases, it may be valuable to provide getters and setters for this field
+in <em><a href="https://bioconductor.org/packages/3.22/SingleCellExperiment">SingleCellExperiment</a></em>
+directly. This reduces redundancy in the definitions across packages and
+promotes interoperability. For example, methods from one package can set
+the field, which can then be used by methods of another package.</p>
+</div>
+<div id="other-design-decisions" class="section level1">
+<h1>Other design decisions</h1>
+<div id="whats-up-with-reduceddims" class="section level2">
+<h2>What’s up with <code>reducedDims</code>?</h2>
+<p>We use a <code>SimpleList</code> as the <code>reducedDims</code> slot
+to allow for multiple dimensionality reduction results. One can imagine
+that different dimensionality reduction techniques will be useful for
+different aspects of the analysis, e.g., t-SNE for visualization, PCA
+for pseudo-time inference. We see <code>reducedDims</code> as a similar
+slot to <code>assays()</code> in that multiple matrices can be stored,
+though the dimensionality reduction results need not have the same
+number of dimensions.</p>
+</div>
+<div id="why-derive-from-a-rangedsummarizedexperiment" class="section level2">
+<h2>Why derive from a <code>RangedSummarizedExperiment</code>?</h2>
+<p>We decided to extend <code>RangedSummarizedExperiment</code> rather
+than <code>SummarizedExperiment</code> because for certain assays it
+will be essential to have <code>rowRanges()</code>. Even for RNA-seq, it
+is sometimes useful to have <code>rowRanges()</code> and other classes
+to define the genomic coordinates, e.g., <code>DESeqDataSet</code> in
+the <em><a href="https://bioconductor.org/packages/3.22/DESeq2">DESeq2</a></em>
+package. An alternative would have been to have two classes,
+<code>SingleCellExperiment</code> and
+<code>RangedSingleCellExperiment</code>. However, this seems like an
+unnecessary duplication as having a class with default empty
+<code>rowRanges</code> seems good enough when one does not need
+<code>rowRanges</code>.</p>
+</div>
+<div id="why-not-use-a-multiassayexperiment" class="section level2">
+<h2>Why not use a <code>MultiAssayExperiment</code>?</h2>
+<p>Another approach to storing alternative Experiments would be to use a
+<code>MultiAssayExperiment</code>. We do not do so as the vast majority
+of scRNA-seq data analyses operate on the endogenous genes. Switching to
+a <code>MultiAssayExperiment</code> introduces an additional layer of
+indirection with no benefit in most cases. Indeed, the methods of this
+class are largely unnecessary when the alternative Experiments contain
+data for the same samples. By storing nested Experiments, we maintain
+the familiar <code>SummarizedExperiment</code> interface for better
+compatibility and ease of use.</p>
+</div>
+</div>
+<div id="session-information" class="section level1 unnumbered">
+<h1 class="unnumbered">Session information</h1>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<pre><code>## R version 4.5.2 (2025-10-31)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.4 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=C              
+##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+## 
+## time zone: Etc/UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+## [8] base     
+## 
+## other attached packages:
+##  [1] SingleCellExperiment_1.32.0 SummarizedExperiment_1.40.0
+##  [3] Biobase_2.70.0              GenomicRanges_1.62.1       
+##  [5] Seqinfo_1.0.0               IRanges_2.44.0             
+##  [7] S4Vectors_0.48.0            BiocGenerics_0.56.0        
+##  [9] generics_0.1.4              MatrixGenerics_1.22.0      
+## [11] matrixStats_1.5.0           BiocStyle_2.38.0           
+## 
+## loaded via a namespace (and not attached):
+##  [1] Matrix_1.7-4        jsonlite_2.0.0      compiler_4.5.2     
+##  [4] BiocManager_1.30.27 jquerylib_0.1.4     yaml_2.3.12        
+##  [7] fastmap_1.2.0       lattice_0.22-9      R6_2.6.1           
+## [10] XVector_0.50.0      S4Arrays_1.10.1     knitr_1.51         
+## [13] DelayedArray_0.36.0 maketools_1.3.2     bslib_0.10.0       
+## [16] rlang_1.1.7         cachem_1.1.0        xfun_0.56          
+## [19] sass_0.4.10         sys_3.4.3           SparseArray_1.10.8 
+## [22] cli_3.6.5           digest_0.6.39       grid_4.5.2         
+## [25] lifecycle_1.0.5     evaluate_1.0.5      buildtools_1.0.0   
+## [28] abind_1.4-8         rmarkdown_2.30      tools_4.5.2        
+## [31] htmltools_0.5.9</code></pre>
+</div></div>
+            <div class="d-none d-xl-block col-xl-2 bd-toc">
+               <ul class="section-nav">
+                  <li class="toc-entry"><ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#using-the-internal-fields" id="toc-using-the-internal-fields">Using the internal fields</a>
+<ul>
+<li><a href="#rationale" id="toc-rationale">Rationale</a></li>
+<li><a href="#conflicts-between-packages" id="toc-conflicts-between-packages">Conflicts between packages</a></li>
+<li><a href="#using-inception-style-nesting" id="toc-using-inception-style-nesting">Using “Inception-style”
+nesting</a></li>
+</ul></li>
+<li><a href="#contacting-us" id="toc-contacting-us">Contacting
+us</a></li>
+<li><a href="#other-design-decisions" id="toc-other-design-decisions">Other design decisions</a>
+<ul>
+<li><a href="#whats-up-with-reduceddims" id="toc-whats-up-with-reduceddims">What’s up with
+<code>reducedDims</code>?</a></li>
+<li><a href="#why-derive-from-a-rangedsummarizedexperiment" id="toc-why-derive-from-a-rangedsummarizedexperiment">Why derive from a
+<code>RangedSummarizedExperiment</code>?</a></li>
+<li><a href="#why-not-use-a-multiassayexperiment" id="toc-why-not-use-a-multiassayexperiment">Why not use a
+<code>MultiAssayExperiment</code>?</a></li>
+</ul></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul></li>
+               </ul>
+            </div>
+         </div>
+               </div>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.slim.js" data-external="1"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js" data-external="1"></script>
+      <script src="https://r-universe.dev/static/article.js" data-external="1"></script>
+
+      <!-- Mathjax -->
+      <!-- <script src="https://polyfill.io/v3/polyfill.min.js?features=es6" data-external="1"></script> -->
+      <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.0.0/tex-mml-chtml.min.js" data-external="1"></script>
+   </body>
+</html>

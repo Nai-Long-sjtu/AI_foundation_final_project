@@ -1,0 +1,18 @@
+adapGridProf            Profile log-likelihood of Dirichlet-multinomial
+                        model
+dirmult                 Parameter estimation in Dirichlet-multinomial
+                        distribution
+dirmult.summary         Summary table of parameter estimates from
+                        dirmult
+equalTheta              Test whether theta is equal for several tables
+estProfLogLik           Profile log-likelihood of Dirichlet-multinomial
+                        model
+gridProf                Profile log-likelihood of Dirichlet-multinomial
+                        model
+nullTest                Simulation based test for null-hypothesis,
+                        H0:theta=0
+rdirichlet              Simulate from Dirichlet distribution
+simPop                  Simulate data from Dirichlet-multinomial
+                        distribution
+us                      Allele counts for six US subpopulations.
+weirMoM                 Method of moment estimator of theta

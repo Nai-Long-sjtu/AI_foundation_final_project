@@ -1,0 +1,12 @@
+BRef                    Reference profiles from circulating immune
+                        cells.
+EPIC                    Estimate the proportion of immune and cancer
+                        cells.
+EPIC.package            EPIC: a package to Estimate the Proportion of
+                        Immune and Cancer cells from tumor gene
+                        expression data.
+TRef                    Reference profiles obtained from single cell
+                        data of tumor infiltrating cells.
+mRNA_cell_default       Values of mRNA / cell for the main cell types.
+melanoma_data           Example dataset containing data from lymph
+                        nodes from patients with metastatic melanoma.

@@ -1,0 +1,86 @@
+{
+  "seed": 42,
+  "target": {
+    "Train": 0.7,
+    "Validation": 0.15,
+    "Test": 0.15
+  },
+  "tolerance": 0.05,
+  "grouping": "donor-disjoint, excluding cross-split pairs",
+  "source_batch_count": 899,
+  "min_cross_pairs_per_scenario_and_split": 2,
+  "counts": {
+    "Train": 382,
+    "Validation": 76,
+    "Test": 104
+  },
+  "scenario_counts": {
+    "Train": {
+      "cross_donor": 86,
+      "masked": 112,
+      "cross_donor_unknown": 72,
+      "regular": 112
+    },
+    "Validation": {
+      "masked": 26,
+      "cross_donor_unknown": 12,
+      "cross_donor": 12,
+      "regular": 26
+    },
+    "Test": {
+      "regular": 34,
+      "masked": 34,
+      "cross_donor": 20,
+      "cross_donor_unknown": 16
+    }
+  },
+  "noise_counts": {
+    "Train": {
+      "with_noise": 191,
+      "without_noise": 191
+    },
+    "Validation": {
+      "without_noise": 38,
+      "with_noise": 38
+    },
+    "Test": {
+      "with_noise": 52,
+      "without_noise": 52
+    }
+  },
+  "donors": {
+    "Train": [
+      "TSP10",
+      "TSP12",
+      "TSP14",
+      "TSP19",
+      "TSP25",
+      "TSP26",
+      "TSP27",
+      "TSP28",
+      "TSP30",
+      "TSP6",
+      "TSP7",
+      "TSP8",
+      "TSP9"
+    ],
+    "Validation": [
+      "TSP15",
+      "TSP21",
+      "TSP5"
+    ],
+    "Test": [
+      "TSP1",
+      "TSP2",
+      "TSP4"
+    ]
+  },
+  "excluded_counts": {
+    "cross_donor": 184,
+    "cross_donor_unknown": 153
+  },
+  "optimization": {
+    "status": 0,
+    "gap": 0.0
+  }
+}

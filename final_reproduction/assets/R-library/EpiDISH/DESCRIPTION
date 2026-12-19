@@ -1,0 +1,39 @@
+Package: EpiDISH
+Title: Epigenetic Dissection of Intra-Sample-Heterogeneity
+Version: 2.26.0
+Description: EpiDISH is a R package to infer the proportions of a
+        priori known cell-types present in a sample representing a
+        mixture of such cell-types. Right now, the package can be used
+        on DNAm data of blood-tissue of any age, from birth to old-age,
+        generic epithelial tissue and breast tissue. Besides, the
+        package provides a function that allows the identification of
+        differentially methylated cell-types and their directionality
+        of change in Epigenome-Wide Association Studies.
+Date: 2024-11-11
+Authors@R: c(person("Andrew E.", "Teschendorff", role=c("aut"), email="andrew@picb.ac.cn"),
+        person("Shijie C.", "Zheng", role=c("aut", "cre"), email="shijieczheng@gmail.com"))
+Depends: R (>= 4.1)
+Imports: MASS, e1071, quadprog, parallel, stats, matrixStats, stringr,
+        locfdr, Matrix
+Suggests: roxygen2, GEOquery, BiocStyle, knitr, rmarkdown, Biobase,
+        testthat
+VignetteBuilder: knitr
+License: GPL-2
+LazyData: true
+RoxygenNote: 7.1.2
+URL: https://github.com/sjczheng/EpiDISH
+BugReports: https://github.com/sjczheng/EpiDISH/issues
+biocViews: DNAMethylation, MethylationArray, Epigenetics,
+        DifferentialMethylation, ImmunoOncology
+Config/pak/sysreqs: libicu-dev
+Repository: https://bioc-release.r-universe.dev
+Date/Publication: 2025-10-29 14:39:42 UTC
+RemoteUrl: https://github.com/bioc/EpiDISH
+RemoteRef: RELEASE_3_22
+RemoteSha: 4f83a1f63b0ba91babdaa0ac3a092fefda139db2
+NeedsCompilation: no
+Packaged: 2026-02-28 07:37:37 UTC; root
+Author: Andrew E. Teschendorff [aut],
+  Shijie C. Zheng [aut, cre]
+Maintainer: Shijie C. Zheng <shijieczheng@gmail.com>
+Built: R 4.5.2; ; 2026-02-28 07:38:55 UTC; windows

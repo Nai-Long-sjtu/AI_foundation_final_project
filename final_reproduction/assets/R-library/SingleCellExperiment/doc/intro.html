@@ -1,0 +1,566 @@
+<!doctype html>
+<html>
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <meta name="generator" content="r-universe/pandoc">
+      <meta name="author" content>
+      
+      <title>An introduction to the SingleCellExperiment class</title>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" data-external="1">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" data-external="1">
+      <link rel="stylesheet" href="https://r-universe.dev/static/article-styles.css?nocache=1" data-external="1">
+   </head>
+   <body>
+      <div class="container" id="topcontainer">
+         <script>if (window.self != window.top) try {document.getElementById('topcontainer').className = "container-fluid article-in-iframe"; } catch(e) {}</script>
+
+         <div class="frontmatter">
+         <h1 class="title">An introduction to the SingleCellExperiment
+class</h1>
+         </div>
+
+                  <div class="row">
+            <div class="col-xl-10"><div id="motivation" class="section level1">
+<h1>Motivation</h1>
+<p>The <code>SingleCellExperiment</code> class is a lightweight
+Bioconductor container for storing and manipulating single-cell genomics
+data. It extends the <code>RangedSummarizedExperiment</code> class and
+follows similar conventions, i.e., rows should represent features
+(genes, transcripts, genomic regions) and columns should represent
+cells. It provides methods for storing dimensionality reduction results
+and data for alternative feature sets (e.g., synthetic spike-in
+transcripts, antibody-derived tags). It is the central data structure
+for Bioconductor single-cell packages like <em><a href="https://bioconductor.org/packages/3.22/scater">scater</a></em> and
+<em><a href="https://bioconductor.org/packages/3.22/scran">scran</a></em>.</p>
+</div>
+<div id="creating-singlecellexperiment-instances" class="section level1">
+<h1>Creating SingleCellExperiment instances</h1>
+<p><code>SingleCellExperiment</code> objects can be created via the
+constructor of the same name. For example, if we have a count matrix in
+<code>counts</code>, we can simply call:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(SingleCellExperiment)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rpois</span>(<span class="dv">100</span>, <span class="at">lambda =</span> <span class="dv">10</span>), <span class="at">ncol=</span><span class="dv">10</span>, <span class="at">nrow=</span><span class="dv">10</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(counts)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 10 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>In practice, it is often more useful to name the assay by passing in
+a named list:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(<span class="fu">list</span>(<span class="at">counts=</span>counts))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 10 10 
+## metadata(0):
+## assays(1): counts
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>It is similarly easy to set the column and row metadata by passing
+values to the appropriate arguments. We will not go into much detail
+here as most of this is covered by the <em><a href="https://bioconductor.org/packages/3.22/SummarizedExperiment">SummarizedExperiment</a></em>
+documentation, but to give an example:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>pretend.cell.labels <span class="ot">&lt;-</span> <span class="fu">sample</span>(letters, <span class="fu">ncol</span>(counts), <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>pretend.gene.lengths <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">10000</span>, <span class="fu">nrow</span>(counts))</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(<span class="fu">list</span>(<span class="at">counts=</span>counts),</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    <span class="at">colData=</span><span class="fu">DataFrame</span>(<span class="at">label=</span>pretend.cell.labels),</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    <span class="at">rowData=</span><span class="fu">DataFrame</span>(<span class="at">length=</span>pretend.gene.lengths),</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>    <span class="at">metadata=</span><span class="fu">list</span>(<span class="at">study=</span><span class="st">&quot;GSE111111&quot;</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 10 10 
+## metadata(1): study
+## assays(1): counts
+## rownames: NULL
+## rowData names(1): length
+## colnames: NULL
+## colData names(1): label
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>Alternatively, we can construct a <code>SingleCellExperiment</code>
+by coercing an existing <code>(Ranged)SummarizedExperiment</code>
+object:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>se <span class="ot">&lt;-</span> <span class="fu">SummarizedExperiment</span>(<span class="fu">list</span>(<span class="at">counts=</span>counts))</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">as</span>(se, <span class="st">&quot;SingleCellExperiment&quot;</span>)</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 10 10 
+## metadata(0):
+## assays(1): counts
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>Any operation that can be applied to a
+<code>RangedSummarizedExperiment</code> is also applicable to any
+instance of a <code>SingleCellExperiment</code>. This includes access to
+assay data via <code>assay()</code>, column metadata with
+<code>colData()</code>, and so on. Again, without going into too much
+detail:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">dim</span>(<span class="fu">assay</span>(sce))</span></code></pre></div>
+<pre><code>## [1] 10 10</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">colnames</span>(<span class="fu">colData</span>(sce))</span></code></pre></div>
+<pre><code>## [1] &quot;label&quot;</code></pre>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="fu">colnames</span>(<span class="fu">rowData</span>(sce))</span></code></pre></div>
+<pre><code>## [1] &quot;length&quot;</code></pre>
+<p>To demonstrate the use of the class in the rest of the vignette, we
+will use the Allen data set from the <em><a href="https://bioconductor.org/packages/3.22/scRNAseq">scRNAseq</a></em>
+package.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="fu">library</span>(scRNAseq)</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">ReprocessedAllenData</span>(<span class="st">&quot;tophat_counts&quot;</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 20816 379 
+## metadata(2): SuppInfo which_qc
+## assays(1): tophat_counts
+## rownames(20816): 0610007P14Rik 0610009B22Rik ... Zzef1 Zzz3
+## rowData names(0):
+## colnames(379): SRR2140028 SRR2140022 ... SRR2139341 SRR2139336
+## colData names(22): NREADS NALIGNED ... Animal.ID passes_qc_checks_s
+## reducedDimNames(0):
+## mainExpName: endogenous
+## altExpNames(1): ERCC</code></pre>
+</div>
+<div id="adding-low-dimensional-representations" class="section level1">
+<h1>Adding low-dimensional representations</h1>
+<p>We compute log-transformed normalized expression values from the
+count matrix. (We note that many of these steps can be performed as
+one-liners from the <em><a href="https://bioconductor.org/packages/3.22/scater">scater</a></em>
+package, but we will show them here in full to demonstrate the
+capabilities of the <code>SingleCellExperiment</code> class.)</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">assay</span>(sce, <span class="st">&quot;tophat_counts&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>libsizes <span class="ot">&lt;-</span> <span class="fu">colSums</span>(counts)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>size.factors <span class="ot">&lt;-</span> libsizes<span class="sc">/</span><span class="fu">mean</span>(libsizes)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="fu">logcounts</span>(sce) <span class="ot">&lt;-</span> <span class="fu">log2</span>(<span class="fu">t</span>(<span class="fu">t</span>(counts)<span class="sc">/</span>size.factors) <span class="sc">+</span> <span class="dv">1</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a><span class="fu">assayNames</span>(sce)</span></code></pre></div>
+<pre><code>## [1] &quot;tophat_counts&quot; &quot;logcounts&quot;</code></pre>
+<p>We obtain the PCA and t-SNE representations of the data and add them
+to the object with the <code>reducedDims()&lt;-</code> method.
+Alternatively, we can representations one at a time with the
+<code>reducedDim()&lt;-</code> method (note the missing
+<code>s</code>).</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>pca_data <span class="ot">&lt;-</span> <span class="fu">prcomp</span>(<span class="fu">t</span>(<span class="fu">logcounts</span>(sce)), <span class="at">rank=</span><span class="dv">50</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="fu">library</span>(Rtsne)</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">5252</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a>tsne_data <span class="ot">&lt;-</span> <span class="fu">Rtsne</span>(pca_data<span class="sc">$</span>x[,<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>], <span class="at">pca =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="fu">reducedDims</span>(sce) <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">PCA=</span>pca_data<span class="sc">$</span>x, <span class="at">TSNE=</span>tsne_data<span class="sc">$</span>Y)</span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 20816 379 
+## metadata(2): SuppInfo which_qc
+## assays(2): tophat_counts logcounts
+## rownames(20816): 0610007P14Rik 0610009B22Rik ... Zzef1 Zzz3
+## rowData names(0):
+## colnames(379): SRR2140028 SRR2140022 ... SRR2139341 SRR2139336
+## colData names(22): NREADS NALIGNED ... Animal.ID passes_qc_checks_s
+## reducedDimNames(2): PCA TSNE
+## mainExpName: endogenous
+## altExpNames(1): ERCC</code></pre>
+<p>The coordinates for all representations can be retrieved from a
+<code>SingleCellExperiment</code> <em>en masse</em> with
+<code>reducedDims()</code> or one at a time by name/index with
+<code>reducedDim()</code>. Each row of the coordinate matrix is assumed
+to correspond to a cell while each column represents a dimension.</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">reducedDims</span>(sce)</span></code></pre></div>
+<pre><code>## List of length 2
+## names(2): PCA TSNE</code></pre>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">reducedDimNames</span>(sce)</span></code></pre></div>
+<pre><code>## [1] &quot;PCA&quot;  &quot;TSNE&quot;</code></pre>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">reducedDim</span>(sce, <span class="st">&quot;PCA&quot;</span>)[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
+<pre><code>##                   PC1       PC2
+## SRR2140028  -70.23670  33.78880
+## SRR2140022  -41.00366  49.76633
+## SRR2140055 -133.70763   7.68870
+## SRR2140083  -36.26099 113.18806
+## SRR2139991 -100.86439  15.94740
+## SRR2140067  -97.71210  35.77881</code></pre>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="fu">head</span>(<span class="fu">reducedDim</span>(sce, <span class="st">&quot;TSNE&quot;</span>)[,<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>])</span></code></pre></div>
+<pre><code>##                 [,1]       [,2]
+## SRR2140028 -7.518029 -0.7060692
+## SRR2140022 -7.437483  1.0151941
+## SRR2140055 -1.137628  1.1183457
+## SRR2140083 -4.981877  7.5763461
+## SRR2139991 -5.900807  1.1559410
+## SRR2140067 -7.534082 -3.8238655</code></pre>
+<p>Any subsetting by column of <code>sce_sub</code> will also lead to
+subsetting of the dimensionality reduction results by cell. This is
+convenient as it ensures our low-dimensional results are always
+synchronized with the gene expression data.</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="fu">dim</span>(<span class="fu">reducedDim</span>(sce, <span class="st">&quot;PCA&quot;</span>))</span></code></pre></div>
+<pre><code>## [1] 379  50</code></pre>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="fu">dim</span>(<span class="fu">reducedDim</span>(sce[,<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], <span class="st">&quot;PCA&quot;</span>))</span></code></pre></div>
+<pre><code>## [1] 10 50</code></pre>
+</div>
+<div id="convenient-access-to-named-assays" class="section level1">
+<h1>Convenient access to named assays</h1>
+<p>In the <code>SingleCellExperiment</code>, users can assign arbitrary
+names to entries of <code>assays</code>. To assist interoperability
+between packages, we provide some suggestions for what the names should
+be for particular types of data:</p>
+<ul>
+<li><code>counts</code>: Raw count data, e.g., number of reads or
+transcripts for a particular gene.</li>
+<li><code>normcounts</code>: Normalized values on the same scale as the
+original counts. For example, counts divided by cell-specific size
+factors that are centred at unity.</li>
+<li><code>logcounts</code>: Log-transformed counts or count-like values.
+In most cases, this will be defined as log-transformed
+<code>normcounts</code>, e.g., using log base 2 and a pseudo-count of
+1.</li>
+<li><code>cpm</code>: Counts-per-million. This is the read count for
+each gene in each cell, divided by the library size of each cell in
+millions.</li>
+<li><code>tpm</code>: Transcripts-per-million. This is the number of
+transcripts for each gene in each cell, divided by the total number of
+transcripts in that cell (in millions).</li>
+</ul>
+<p>Each of these suggested names has an appropriate getter/setter method
+for convenient manipulation of the <code>SingleCellExperiment</code>.
+For example, we can take the (very specifically named)
+<code>tophat_counts</code> name and assign it to <code>counts</code>
+instead:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" tabindex="-1"></a><span class="fu">counts</span>(sce) <span class="ot">&lt;-</span> <span class="fu">assay</span>(sce, <span class="st">&quot;tophat_counts&quot;</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 20816 379 
+## metadata(2): SuppInfo which_qc
+## assays(3): tophat_counts logcounts counts
+## rownames(20816): 0610007P14Rik 0610009B22Rik ... Zzef1 Zzz3
+## rowData names(0):
+## colnames(379): SRR2140028 SRR2140022 ... SRR2139341 SRR2139336
+## colData names(22): NREADS NALIGNED ... Animal.ID passes_qc_checks_s
+## reducedDimNames(2): PCA TSNE
+## mainExpName: endogenous
+## altExpNames(1): ERCC</code></pre>
+<div class="sourceCode" id="cb35"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" tabindex="-1"></a><span class="fu">dim</span>(<span class="fu">counts</span>(sce))</span></code></pre></div>
+<pre><code>## [1] 20816   379</code></pre>
+<p>This means that functions expecting count data can simply call
+<code>counts()</code> without worrying about package-specific naming
+conventions.</p>
+</div>
+<div id="adding-alternative-feature-sets" class="section level1">
+<h1>Adding alternative feature sets</h1>
+<p>Many scRNA-seq experiments contain sequencing data for multiple
+feature types beyond the endogenous genes:</p>
+<ul>
+<li>Externally added spike-in transcripts for plate-based
+experiments.</li>
+<li>Antibody tags for CITE-seq experiments.</li>
+<li>CRISPR tags for CRISPR-seq experiments.</li>
+<li>Allele information for experiments involving multiple
+genotypes.</li>
+</ul>
+<p>Such features can be stored inside the
+<code>SingleCellExperiment</code> via the concept of “alternative
+Experiments”. These are nested <code>SummarizedExperiment</code>
+instances that are guaranteed to have the same number and ordering of
+columns as the main <code>SingleCellExperiment</code> itself. Data for
+endogenous genes and other features can thus be kept separate - which is
+often desirable as they need to be processed differently - while still
+retaining the synchronization of operations on a single object.</p>
+<p>To illustrate, consider the case of the spike-in transcripts in the
+Allen data. The <code>altExp()</code> method returns a self-contained
+<code>SingleCellExperiment</code> instance containing only the spike-in
+transcripts.</p>
+<div class="sourceCode" id="cb37"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" tabindex="-1"></a><span class="fu">altExp</span>(sce)</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 92 379 
+## metadata(0):
+## assays(4): tophat_counts cufflinks_fpkm rsem_counts rsem_tpm
+## rownames(92): ERCC-00002 ERCC-00003 ... ERCC-00170 ERCC-00171
+## rowData names(0):
+## colnames(379): SRR2140028 SRR2140022 ... SRR2139341 SRR2139336
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>Each alternative Experiment can have a different set of assays from
+the main <code>SingleCellExperiment</code>. This is useful in cases
+where the other feature types must be normalized or transformed
+differently. Similarly, the alternative Experiments can have different
+<code>rowData()</code> from the main object.</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" tabindex="-1"></a><span class="fu">rowData</span>(<span class="fu">altExp</span>(sce))<span class="sc">$</span>concentration <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="fu">nrow</span>(<span class="fu">altExp</span>(sce)))</span>
+<span id="cb39-2"><a href="#cb39-2" tabindex="-1"></a><span class="fu">rowData</span>(<span class="fu">altExp</span>(sce))</span></code></pre></div>
+<pre><code>## DataFrame with 92 rows and 1 column
+##            concentration
+##                &lt;numeric&gt;
+## ERCC-00002      0.034970
+## ERCC-00003      0.979286
+## ERCC-00004      0.171510
+## ERCC-00009      0.577606
+## ERCC-00012      0.965111
+## ...                  ...
+## ERCC-00164     0.2945227
+## ERCC-00165     0.4449455
+## ERCC-00168     0.2821027
+## ERCC-00170     0.0817114
+## ERCC-00171     0.4178510</code></pre>
+<div class="sourceCode" id="cb41"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" tabindex="-1"></a><span class="fu">rowData</span>(sce)</span></code></pre></div>
+<pre><code>## DataFrame with 20816 rows and 0 columns</code></pre>
+<p>We provide the <code>splitAltExps()</code> utility to easily split a
+<code>SingleCellExperiment</code> into new alternative Experiments. For
+example, if we wanted to split the RIKEN transcripts into a separate
+Experiment - say, to ensure that they are not used in downstream
+analyses without explicitly throwing out the data - we would do:</p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" tabindex="-1"></a>is.riken <span class="ot">&lt;-</span> <span class="fu">grepl</span>(<span class="st">&quot;^[0-9]&quot;</span>, <span class="fu">rownames</span>(sce))</span>
+<span id="cb43-2"><a href="#cb43-2" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">splitAltExps</span>(sce, <span class="fu">ifelse</span>(is.riken, <span class="st">&quot;RIKEN&quot;</span>, <span class="st">&quot;gene&quot;</span>))</span>
+<span id="cb43-3"><a href="#cb43-3" tabindex="-1"></a><span class="fu">altExpNames</span>(sce)</span></code></pre></div>
+<pre><code>## [1] &quot;ERCC&quot;  &quot;RIKEN&quot;</code></pre>
+<p>Alternatively, if we want to swap the main and alternative
+Experiments - perhaps because the RIKEN transcripts were more
+interesting than expected, and we want to perform our analyses on them -
+we can simply use <code>swapAltExp()</code> to switch the RIKEN
+alternative Experiment with the gene expression data:</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" tabindex="-1"></a><span class="fu">swapAltExp</span>(sce, <span class="st">&quot;RIKEN&quot;</span>, <span class="at">saved=</span><span class="st">&quot;original&quot;</span>)</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 611 379 
+## metadata(2): SuppInfo which_qc
+## assays(3): tophat_counts logcounts counts
+## rownames(611): 0610007P14Rik 0610009B22Rik ... 9930111J21Rik1
+##   9930111J21Rik2
+## rowData names(0):
+## colnames(379): SRR2140028 SRR2140022 ... SRR2139341 SRR2139336
+## colData names(22): NREADS NALIGNED ... Animal.ID passes_qc_checks_s
+## reducedDimNames(2): PCA TSNE
+## mainExpName: RIKEN
+## altExpNames(2): ERCC original</code></pre>
+</div>
+<div id="storing-row-or-column-pairings" class="section level1">
+<h1>Storing row or column pairings</h1>
+<p>A common procedure in single-cell analyses is to identify
+relationships between pairs of cells, e.g., to construct a
+nearest-neighbor graph or to mark putative physical interactions between
+cells. We can capture this information in the
+<code>SingleCellExperiment</code> class with the <code>colPairs()</code>
+functionality. To demonstrate, say we have 100 relationships between the
+cells in <code>sce</code>, characterized by some distance measure:</p>
+<div class="sourceCode" id="cb47"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a>cell1 <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">ncol</span>(sce), <span class="dv">100</span>, <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb47-2"><a href="#cb47-2" tabindex="-1"></a>cell2 <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">ncol</span>(sce), <span class="dv">100</span>, <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb47-3"><a href="#cb47-3" tabindex="-1"></a>distance <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">100</span>)</span></code></pre></div>
+<p>We store this in the <code>SingleCellExperiment</code> as a
+<code>SelfHits</code> object using the <code>value</code> metadata field
+to hold our data. This is easily extracted as a <code>SelfHits</code>
+or, for logical or numeric data, as a sparse matrix from <em><a href="https://CRAN.R-project.org/package=Matrix">Matrix</a></em>.</p>
+<div class="sourceCode" id="cb48"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a><span class="fu">colPair</span>(sce, <span class="st">&quot;relationships&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">SelfHits</span>(</span>
+<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a>    cell1, cell2, <span class="at">nnode=</span><span class="fu">ncol</span>(sce), <span class="at">value=</span>distance)</span>
+<span id="cb48-3"><a href="#cb48-3" tabindex="-1"></a><span class="fu">colPair</span>(sce, <span class="st">&quot;relationships&quot;</span>)</span></code></pre></div>
+<pre><code>## SelfHits object with 100 hits and 1 metadata column:
+##              from        to |     value
+##         &lt;integer&gt; &lt;integer&gt; | &lt;numeric&gt;
+##     [1]         2       224 | 0.3155391
+##     [2]         2       311 | 0.0554668
+##     [3]        12       200 | 0.6148850
+##     [4]        16       304 | 0.0174597
+##     [5]        21       244 | 0.9801941
+##     ...       ...       ... .       ...
+##    [96]       349       369 |  0.662352
+##    [97]       349       372 |  0.839914
+##    [98]       352        10 |  0.540362
+##    [99]       360       172 |  0.392147
+##   [100]       360       237 |  0.626605
+##   -------
+##   nnode: 379</code></pre>
+<div class="sourceCode" id="cb50"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" tabindex="-1"></a><span class="fu">class</span>(<span class="fu">colPair</span>(sce, <span class="at">asSparse=</span><span class="cn">TRUE</span>))</span></code></pre></div>
+<pre><code>## [1] &quot;dgCMatrix&quot;
+## attr(,&quot;package&quot;)
+## [1] &quot;Matrix&quot;</code></pre>
+<p>A particularly useful feature is that the indices of the interacting
+cells are automatically remapped when <code>sce</code> is subsetted.
+This ensures that the pairings are always synchronized with the
+identities of the cells in <code>sce</code>.</p>
+<div class="sourceCode" id="cb52"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" tabindex="-1"></a>sub <span class="ot">&lt;-</span> sce[,<span class="dv">50</span><span class="sc">:</span><span class="dv">300</span>]</span>
+<span id="cb52-2"><a href="#cb52-2" tabindex="-1"></a><span class="fu">colPair</span>(sub) <span class="co"># grabs the first pairing, if no &#39;type&#39; is supplied.</span></span></code></pre></div>
+<pre><code>## SelfHits object with 46 hits and 1 metadata column:
+##             from        to |      value
+##        &lt;integer&gt; &lt;integer&gt; |  &lt;numeric&gt;
+##    [1]         7       157 |   0.748443
+##    [2]        11         2 |   0.260945
+##    [3]        18       203 |   0.857025
+##    [4]        19       217 |   0.967591
+##    [5]        32       249 |   0.608411
+##    ...       ...       ... .        ...
+##   [42]       236         3 | 0.17149734
+##   [43]       240       245 | 0.98800819
+##   [44]       245        52 | 0.00164622
+##   [45]       248       208 | 0.53441707
+##   [46]       250        65 | 0.31503674
+##   -------
+##   nnode: 251</code></pre>
+<p>Similar functionality is available for pairings between rows via the
+<code>rowPairs()</code> family of functions, which is potentially useful
+for representing coexpression or regulatory networks.</p>
+</div>
+<div id="additional-metadata-fields" class="section level1">
+<h1>Additional metadata fields</h1>
+<p>The <code>SingleCellExperiment</code> class provides the
+<code>sizeFactors()</code> getter and setter methods, to set and
+retrieve size factors from the <code>colData</code> of the object. Each
+size factor represents the scaling factor applied to a cell to normalize
+expression values prior to downstream comparisons, e.g., to remove the
+effects of differences in library size and other cell-specific biases.
+These methods are primarily intended for programmatic use in functions
+implementing normalization methods, but users can also directly call
+this to inspect or define the size factors for their analysis.</p>
+<div class="sourceCode" id="cb54"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" tabindex="-1"></a><span class="co"># Making up some size factors and storing them:</span></span>
+<span id="cb54-2"><a href="#cb54-2" tabindex="-1"></a><span class="fu">sizeFactors</span>(sce) <span class="ot">&lt;-</span> <span class="dv">2</span><span class="sc">^</span><span class="fu">rnorm</span>(<span class="fu">ncol</span>(sce))</span>
+<span id="cb54-3"><a href="#cb54-3" tabindex="-1"></a><span class="fu">summary</span>(<span class="fu">sizeFactors</span>(sce))</span></code></pre></div>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##  0.1336  0.6761  1.0082  1.2365  1.5034  9.8244</code></pre>
+<div class="sourceCode" id="cb56"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" tabindex="-1"></a><span class="co"># Deleting the size factors:</span></span>
+<span id="cb56-2"><a href="#cb56-2" tabindex="-1"></a><span class="fu">sizeFactors</span>(sce) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb56-3"><a href="#cb56-3" tabindex="-1"></a><span class="fu">sizeFactors</span>(sce)</span></code></pre></div>
+<pre><code>## NULL</code></pre>
+<p>The <code>colLabels()</code> getter and setters methods allow
+applications to set and retrieve cell labels from the
+<code>colData</code>. These labels can be derived from cluster
+annotations, assigned by classification algorithms, etc. and are often
+used in downstream visualization and analyses. While labels can be
+stored in any <code>colData</code> field, the <code>colLabels()</code>
+methods aim to provide some informal standardization to a default
+location that downstream functions can search first when attempting to
+retrieve annotations.</p>
+<div class="sourceCode" id="cb58"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb58-1"><a href="#cb58-1" tabindex="-1"></a><span class="co"># Making up some labels and storing them:</span></span>
+<span id="cb58-2"><a href="#cb58-2" tabindex="-1"></a><span class="fu">colLabels</span>(sce) <span class="ot">&lt;-</span> <span class="fu">sample</span>(letters, <span class="fu">ncol</span>(sce), <span class="at">replace=</span><span class="cn">TRUE</span>)</span>
+<span id="cb58-3"><a href="#cb58-3" tabindex="-1"></a><span class="fu">table</span>(<span class="fu">colLabels</span>(sce))</span></code></pre></div>
+<pre><code>## 
+##  a  b  c  d  e  f  g  h  i  j  k  l  m  n  o  p  q  r  s  t  u  v  w  x  y  z 
+## 18 14 15 13 16 12 19 14 10 12 14 13 16 10 25 22 15  8 12 19 14 19 12 17 11  9</code></pre>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" tabindex="-1"></a><span class="co"># Deleting the labels:</span></span>
+<span id="cb60-2"><a href="#cb60-2" tabindex="-1"></a><span class="fu">colLabels</span>(sce) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb60-3"><a href="#cb60-3" tabindex="-1"></a><span class="fu">colLabels</span>(sce)</span></code></pre></div>
+<pre><code>## NULL</code></pre>
+<p>In a similar vein, we provide the <code>rowSubset()</code> function
+for users to set and get row subsets from the <code>rowData</code>. This
+will store any vector of gene identities (e.g., row names, integer
+indices, logical vector) in the <code>SingleCellExperiment</code> object
+for retrieval and use by downstream functions. Users can then easily
+pack multiple feature sets into the same object for synchronized
+manipulation.</p>
+<div class="sourceCode" id="cb62"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" tabindex="-1"></a><span class="co"># Packs integer or character vectors into the rowData:</span></span>
+<span id="cb62-2"><a href="#cb62-2" tabindex="-1"></a><span class="fu">rowSubset</span>(sce, <span class="st">&quot;my gene set 1&quot;</span>) <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb62-3"><a href="#cb62-3" tabindex="-1"></a><span class="fu">which</span>(<span class="fu">rowSubset</span>(sce, <span class="st">&quot;my gene set 1&quot;</span>))</span></code></pre></div>
+<pre><code>##  [1]  1  2  3  4  5  6  7  8  9 10</code></pre>
+<div class="sourceCode" id="cb64"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" tabindex="-1"></a><span class="co"># Easy to delete:</span></span>
+<span id="cb64-2"><a href="#cb64-2" tabindex="-1"></a><span class="fu">rowSubset</span>(sce, <span class="st">&quot;my gene set 1&quot;</span>) <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb64-3"><a href="#cb64-3" tabindex="-1"></a><span class="fu">rowSubset</span>(sce, <span class="st">&quot;my gene set 1&quot;</span>)</span></code></pre></div>
+<pre><code>## NULL</code></pre>
+</div>
+<div id="session-information" class="section level1 unnumbered">
+<h1 class="unnumbered">Session information</h1>
+<div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<pre><code>## R version 4.5.2 (2025-10-31)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.4 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=C              
+##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+## 
+## time zone: Etc/UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+## [8] base     
+## 
+## other attached packages:
+##  [1] Rtsne_0.17                  scRNAseq_2.24.0            
+##  [3] SingleCellExperiment_1.32.0 SummarizedExperiment_1.40.0
+##  [5] Biobase_2.70.0              GenomicRanges_1.62.1       
+##  [7] Seqinfo_1.0.0               IRanges_2.44.0             
+##  [9] S4Vectors_0.48.0            BiocGenerics_0.56.0        
+## [11] generics_0.1.4              MatrixGenerics_1.22.0      
+## [13] matrixStats_1.5.0           BiocStyle_2.38.0           
+## 
+## loaded via a namespace (and not attached):
+##  [1] tidyselect_1.2.1         alabaster.se_1.10.0      dplyr_1.2.0             
+##  [4] blob_1.3.0               filelock_1.0.3           Biostrings_2.78.0       
+##  [7] bitops_1.0-9             lazyeval_0.2.2           fastmap_1.2.0           
+## [10] RCurl_1.98-1.17          BiocFileCache_3.0.0      GenomicAlignments_1.46.0
+## [13] XML_3.99-0.22            digest_0.6.39            lifecycle_1.0.5         
+## [16] ProtGenerics_1.42.0      alabaster.matrix_1.10.0  KEGGREST_1.50.0         
+## [19] alabaster.base_1.10.0    RSQLite_2.4.6            magrittr_2.0.4          
+## [22] compiler_4.5.2           rlang_1.1.7              sass_0.4.10             
+## [25] tools_4.5.2              yaml_2.3.12              rtracklayer_1.70.1      
+## [28] knitr_1.51               S4Arrays_1.10.1          bit_4.6.0               
+## [31] curl_7.0.0               DelayedArray_0.36.0      abind_1.4-8             
+## [34] BiocParallel_1.44.0      HDF5Array_1.38.0         gypsum_1.6.0            
+## [37] sys_3.4.3                grid_4.5.2               ExperimentHub_3.0.0     
+## [40] Rhdf5lib_1.32.0          cli_3.6.5                rmarkdown_2.30          
+## [43] crayon_1.5.3             httr_1.4.8               rjson_0.2.23            
+## [46] rhdf5_2.54.1             DBI_1.3.0                cachem_1.1.0            
+## [49] parallel_4.5.2           AnnotationDbi_1.72.0     AnnotationFilter_1.34.0 
+## [52] BiocManager_1.30.27      XVector_0.50.0           restfulr_0.0.16         
+## [55] alabaster.schemas_1.10.0 vctrs_0.7.1              Matrix_1.7-4            
+## [58] jsonlite_2.0.0           bit64_4.6.0-1            ensembldb_2.34.0        
+## [61] alabaster.ranges_1.10.0  GenomicFeatures_1.62.0   maketools_1.3.2         
+## [64] h5mread_1.2.1            jquerylib_0.1.4          glue_1.8.0              
+## [67] codetools_0.2-20         GenomeInfoDb_1.46.2      BiocVersion_3.22.0      
+## [70] UCSC.utils_1.6.1         BiocIO_1.20.0            tibble_3.3.1            
+## [73] pillar_1.11.1            rhdf5filters_1.22.0      rappdirs_0.3.4          
+## [76] htmltools_0.5.9          R6_2.6.1                 dbplyr_2.5.2            
+## [79] httr2_1.2.2              alabaster.sce_1.10.0     evaluate_1.0.5          
+## [82] lattice_0.22-9           AnnotationHub_4.0.0      png_0.1-8               
+## [85] Rsamtools_2.26.0         cigarillo_1.0.0          memoise_2.0.1           
+## [88] bslib_0.10.0             Rcpp_1.1.1               SparseArray_1.10.8      
+## [91] xfun_0.56                buildtools_1.0.0         pkgconfig_2.0.3</code></pre>
+</div></div>
+            <div class="d-none d-xl-block col-xl-2 bd-toc">
+               <ul class="section-nav">
+                  <li class="toc-entry"><ul>
+<li><a href="#motivation" id="toc-motivation">Motivation</a></li>
+<li><a href="#creating-singlecellexperiment-instances" id="toc-creating-singlecellexperiment-instances">Creating
+SingleCellExperiment instances</a></li>
+<li><a href="#adding-low-dimensional-representations" id="toc-adding-low-dimensional-representations">Adding low-dimensional
+representations</a></li>
+<li><a href="#convenient-access-to-named-assays" id="toc-convenient-access-to-named-assays">Convenient access to named
+assays</a></li>
+<li><a href="#adding-alternative-feature-sets" id="toc-adding-alternative-feature-sets">Adding alternative feature
+sets</a></li>
+<li><a href="#storing-row-or-column-pairings" id="toc-storing-row-or-column-pairings">Storing row or column
+pairings</a></li>
+<li><a href="#additional-metadata-fields" id="toc-additional-metadata-fields">Additional metadata fields</a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul></li>
+               </ul>
+            </div>
+         </div>
+               </div>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.slim.js" data-external="1"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js" data-external="1"></script>
+      <script src="https://r-universe.dev/static/article.js" data-external="1"></script>
+
+      <!-- Mathjax -->
+      <!-- <script src="https://polyfill.io/v3/polyfill.min.js?features=es6" data-external="1"></script> -->
+      <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.0.0/tex-mml-chtml.min.js" data-external="1"></script>
+   </body>
+</html>

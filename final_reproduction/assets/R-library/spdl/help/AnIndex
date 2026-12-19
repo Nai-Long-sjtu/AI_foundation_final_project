@@ -1,0 +1,17 @@
+cat	setup
+critical	setup
+debug	setup
+drop	setup
+elapsed	setup
+error	setup
+filesetup	setup
+fmt	setup
+info	setup
+init	setup
+log	setup
+setup	setup
+set_level	setup
+set_pattern	setup
+stopwatch	setup
+trace	setup
+warn	setup

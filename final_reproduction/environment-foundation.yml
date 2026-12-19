@@ -1,0 +1,16 @@
+name: course-foundation
+channels:
+  - defaults
+dependencies:
+  - python=3.11.17
+  - pip
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cpu
+      - torch==2.14.1+cpu
+      - numpy==1.26.4
+      - pandas==3.0.6
+      - scipy==1.17.1
+      - scikit-learn==1.5.1
+      - matplotlib==3.10.0
+      - threadpoolctl==3.7.0
+      - psutil==7.2.2

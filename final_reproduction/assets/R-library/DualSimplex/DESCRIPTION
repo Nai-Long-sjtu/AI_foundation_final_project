@@ -1,0 +1,45 @@
+Package: DualSimplex
+Type: Package
+Title: Projective dual simplex based gene expression deconvolution
+Version: 1.2
+Date: 2023-08-24
+Authors@R: 
+  c(person(given = "Denis",
+           family = "Kleverov",
+           role = c("aut", "cre"),
+           email = "denisk@wustl.edu",
+           comment = c(ORCID = "0009-0002-1362-486X")),
+    person(given = "Ekaterina",
+           family = "Aladyeva",
+           role = c("aut"),
+           comment = c(ORCID = "0000-0002-3483-6944")),
+    person(given = "Alexey",
+           family = "Serdyukov",
+           role = c("aut"),
+           email = "leshaserdyukov@gmail.com",
+           comment = c(ORCID = "0009-0004-4155-5237")),
+    person(given = "Maxim",
+           family = "Artyomov",
+           email = "martyomov@wustl.edu",
+           role = c("aut", "ths"),
+          comment = c(ORCID = "0000-0002-1133-4212"))
+           )
+Maintainer: Denis Kleverov <denisk@wustl.edu>
+Description: Package for non-negative matrix factorization and deconvolution of the data based on geometrical properties of Sinkhorned matrices.
+License: MIT + file LICENSE
+biocViews:
+Imports: Rcpp, RcppArmadillo, spdl, rlang, irlba, limma, Matrix,
+        ggplot2, cowplot, gridExtra, RColorBrewer, reshape2, stringr,
+        MASS, dplyr, tidyr, R6, Biobase, progress, uwot (>= 0.1.11),
+        knitr, FNN, matrixStats, dbscan, lpSolve
+Suggests: Seurat, gganimate, ggrastr, Hmisc, scales
+LinkingTo: Rcpp, RcppArmadillo, RcppSpdlog
+RoxygenNote: 7.3.3
+Author: Denis Kleverov [aut, cre] (ORCID:
+    <https://orcid.org/0009-0002-1362-486X>),
+  Ekaterina Aladyeva [aut] (ORCID:
+    <https://orcid.org/0000-0002-3483-6944>),
+  Alexey Serdyukov [aut] (ORCID: <https://orcid.org/0009-0004-4155-5237>),
+  Maxim Artyomov [aut, ths] (ORCID:
+    <https://orcid.org/0000-0002-1133-4212>)
+Built: R 4.5.3; ; 2026-12-12 10:50:12 UTC; windows

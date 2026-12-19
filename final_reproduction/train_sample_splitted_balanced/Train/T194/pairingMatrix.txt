@@ -1,0 +1,10 @@
+component	B_lineage	T_cell	airway_epithelium	endothelial_cell	fibroblast	macrophage	multiciliated_columnar_cell_of_tracheobronchial_tree	neutrophil	smooth_muscle_cell
+Component1	0	0	1	0	0	0	0	0	0
+Component2	0	0	0	0	0	0	0	1	0
+Component3	1	0	0	0	0	0	0	0	0
+Component4	0	0	0	0	1	0	0	0	0
+Component5	0	0	0	0	0	0	0	0	1
+Component6	0	0	0	0	0	0	1	0	0
+Component7	0	1	0	0	0	0	0	0	0
+Component8	0	0	0	1	0	0	0	0	0
+Component9	0	0	0	0	0	1	0	0	0

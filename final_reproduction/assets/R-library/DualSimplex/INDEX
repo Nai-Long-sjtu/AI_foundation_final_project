@@ -1,0 +1,312 @@
+DualSimplexObject       DualSimplex Object.
+DualSimplexSolver$from_state
+                        DualSimplexSolver$from_state
+add_basis_samples       Add samples, which are pure basis (without
+                        noise) to the simulation
+add_data_stats_anno     Annotate the data with statistics for rows and
+                        columns
+add_default_anno        Add annotations for rows (genes) and columns
+                        (samples) of the matrix
+add_distances_anno      Distances annotation
+add_gene_names_regex_anno
+                        Annotate gene names in rows according to
+                        selected regex filters
+add_list_markers        Add markers to Seurat object
+add_noise               Add noise to the simulation's data
+add_proj_umap           Adds UMAP representation to dso$st$proj object
+add_pure_samples        Add N pure samples (basis + noise) per cell
+                        type to the simulation
+add_solution            Add solution points (X, Omega) to the plot
+add_solution_history    Add solution history lines/points to the plot
+apply_default_filters   Simple default filters for genes and mad
+bool_filter             Simple filter based on annotation values
+calcErrors              Main function to calculate error terms
+calc_dist_from_truncated_svd
+                        Calculate zero_distance and plane_distance with
+                        truncated SVD
+calc_svd_ops            Calculate SVD for the matrix
+cat_markers             Convert marker list to string
+clean_reverse_sinkhorn
+                        reverse Sinkhorn transform scaled matrix
+clean_reverse_sinkhorn_c
+                        Reverse Sinkhorn scaling method without any
+                        nnls usage.
+clean_reverse_solution_sinkhorn
+                        Wrapper to call reverse sinkhorn on dso object
+coerce_pred_true_basis
+                        Generate (prediction,true) pairs for each basis
+                        vector
+coerce_pred_true_props
+                        Generate (prediction,true) pairs for each
+                        coefficients vector
+col_dist_from_mean      Calculate Euclidean distance around the mean
+                        for each column
+concat_data             Util function to merge list of dataframes to a
+                        single one with column to separate original
+                        dataframes
+convert_sc_markers      Transform seurat marker genes to our genes
+cosine_between_rows     Get cosine distance between columns
+cosine_loss_function    Calculate 1 - cosine metric value.  From 0 to
+                        1. Lower values are better.
+cosine_similarity       Get cosine similarity between columns
+cosine_similarity_function
+                        Calculate cosine similarity function.  From 0
+                        to 1. Higher is better
+describe_cat_features   Plot description of categorical annotation
+                        features
+efficient_sinkhorn      More efficient forward Sinkhorn scaling
+                        algorithm which check the convergence
+efficient_svd_project   Prepare projection object
+ensure_D_integrity      Transform X and Omega points enforcing the
+                        desired equality for first coordinates This is
+                        done by moving magnitude from i-th point of X
+                        to respective i-th point of the Omega and vice
+                        versa.
+extended_sinkhorn       Extended version of sinkhorn transformation,
+                        returning all matrices produced. (time/memory
+                        consuming) Matrices include V_ss, W_ss, H_ss,
+                        V_gs, W_gs, H_gs, D_v_col, D_v_row, D_h_row,
+                        D_h_col
+extended_sinkhorn_scale
+                        Extended sinkhorn scaling to track all the
+                        matrices produced. This is extremely usefull if
+                        you want to track back the results and find
+                        "true" coordinates of W and H in sinkhorned
+                        space.
+filter_str              Remove zero rows
+generate_proportions    Generate proportions matrix H
+geometrical_reverse_sinkhorn
+                        reverse Sinkhorn transform scaled matrix
+geometrical_reverse_sinkhorn_c
+                        Reverse Sinkhorn scaling method without any
+                        nnls usage.
+geometrical_reverse_solution_sinkhorn
+                        Wrapper to call geometrical sinkhorn on dso
+                        object
+getNonnegativeLowRankApproximationWithGN
+                        Get low rank approximation with GN method.
+getNonnegativeLowRankApproximationWithHMT
+                        Get low rank approximation with SVD method.
+getNonnegativeLowRankApproximationWithSVD
+                        Get low rank approximation with SVD method.
+getNonnegativeLowRankApproximationWithTangentMethod
+                        Get low rank approximation with Tangent method.
+get_2d_subset           Get required two-dimensional subset of the data
+get_Dwh_from_XOmega     Infer solution matrices D from predefined
+                        matrices X and Omega
+get_anno                Get annotations for the data
+get_color_params        Prepare a list of color values for points we
+                        want to plot
+get_coordinates_from_scaled_matrices
+                        Go from H_ss, W_gs to X and Omega coordinates.
+                        Used get coordinates for external W, H
+                        matrices.
+get_fold_change         Get fold change values for genes
+get_metric_matrix_for_matching_rows
+                        Get matrix with metric values for two matrices
+                        using specified metric and comparing rows.
+                        Calculations only done for matching rows If row
+                        has sd 0 it will add some random value to the
+                        row avoiding NaNs
+get_metric_matrix_for_rows
+                        Get matrix with metric values for two matrices
+                        using specified metric and comparing rows. If
+                        row has sd 0 it will add some random value to
+                        the row avoiding NaNs
+get_metric_values       Get table containing best combination of metric
+                        values. By best we mean maximum summary
+                        correlation between predicted component and
+                        true component
+get_metric_values_for_list
+                        Get table containing best combination of metric
+                        values. for a list By best we mean maximum
+                        summary correlation between predicted component
+                        and true component
+get_relative_coordinates_closest
+                        Get relative coordinates with respect to
+                        vertices. This is calculated as a determinant
+                        rations of the respective simplexes. Negative
+                        values will be set to zero.
+get_signature_markers   Get signature markers based on basis matrix.
+get_solution_history    Get history of values for X and Omega from
+                        optimization logs
+guess_order             Function to gess order of rows for the
+                        predicted markers to have the highest sum
+                        correlation with true matrix. If the number of
+                        true matrix rows is smaller, will mark some
+                        rows as "extra rows" to keep predicted rows.
+                        Implemented using lp.assign method. Ensure your
+                        columns are in the matching order!
+hinge_C__               Hinge function value for input matrix X
+initialize_solution     Initialize solution with selected
+                        initialization method
+is_logscale             Check if log scale
+jump_norm               Experimental jump norm calculation. legacy
+l1_hinge_der_basis_C__
+                        Hinge loss derivative for basis matrix (W)
+l1_hinge_der_proportions_C__
+                        Hinge loss derivative for proportion matrix (H)
+linearize_dataset       Linearize log transformed gene expression data
+log_dataset             Log scale data
+mahalanobis_n_sigma_filter
+                        Simple n_sigma filter based on annotation
+                        values
+n_sigma_filter          Simple n_sigma filter based on annotation
+                        values
+names_filter            Simple filter by row name
+nnls_C__                Get nnls solution
+nnls_nonzero_C__        Get nnls solution
+normalized_rmse_loss_function
+                        Calculate normalized RMSE metric value.  From 0
+                        to 1. Lower values are better.
+optim_config            Make optimization config object for the
+                        training method
+optimize_coordinate_descent
+                        Main training loop with all gradient steps.
+                        This is naive algorithm from version 1.0. It
+                        optimizes 3 terms (5 in experimental version).
+                        Gradient steps performed in X and Omega spaces
+                        separatelly with NNLS used to merge them
+                        together into deconvolution term.
+optimize_positivity     Main training loop with all gradient steps.
+                        This is the main algorithm for now.  It
+                        optimizes two positivity terms ensuring
+                        invertability of both X and Omega.  Gradient
+                        steps performed in X space.
+optimize_solution       Main optimization entry point
+optimize_theta          Main training loop with all gradient steps.
+                        This implementation tries to move points within
+                        the specified angle theta only.
+pearson_correlation_function
+                        Calculate pearson correlation. From -1 to 1.
+                        Further away from zero is better.
+pearson_loss_function   Calculate 1 - squared(pearson) metric value.
+                        From 0 to 1. Lower values are better.
+plotProportions         Draw a plot of estimated proportions
+plot_annotation_feature
+                        Plot distribution of specific feature from
+                        annotation
+plot_annotation_feature_pair
+                        Plot scatterplot for a pair of annotation
+                        features
+plot_basis_distribution
+                        Plot distribution of values for given matix W
+plot_correlation_matrix
+                        Plot correlation heatmap for two matrices.
+                        Plots correlation of rows.
+plot_errors             Plot errors after optimization
+plot_marker_enrichment
+                        Plot enrichement for markers
+plot_negative_basis_change
+                        Plot changes in negativity of matrix W
+plot_negative_proportions_change
+                        Plot changes in negativity of matrix H
+plot_numeric_features   Plot distribution for multiple annotation
+                        features from annotation
+plot_points_2d          Intermediate step of plotting This function
+                        deals with color and arguments cleaning
+plot_points_2d_clean    Final step of plotting This function just does
+                        ggplot object You can add any geom_point params
+                        after main arguments
+plot_projection_points
+                        The starting point of plotting projected
+                        points.
+plot_proportions_distribution
+                        Plot distribution of values for given matix H
+plot_ptb_scatter        Plot predicted/true scatter plot for basis
+                        (matrix W)
+plot_ptp_lines          Plot predicted/true lines plot for
+                        proportions/coefficients (matrix H)
+plot_ptp_scatter        Plot predicted/true scatter plot for
+                        proportions/coefficients (matrix H)
+plot_solution_history_anim
+                        Produce animation gif of optimization with
+                        gganimate (you need to install it)
+plot_svd_ds_matrix      Util function to plot svd
+predicate_filter        Simple filter by predicate applied to
+                        annotation
+quantile_filter         Simple quantile filter based on annotation
+                        values
+range_filter            Simple range filter based on annotation values
+read_gene_list          Reade genes form a list
+remove_zero_cols        Remove zero cols
+remove_zero_rows        Remove zero rows
+reorder_and_plot_correlation
+                        Reorder rows to match each other and plot
+                        correlation matrix
+replace_duplicate_genes
+                        Remove duplicated genes
+reverse_sinkhorn        reverse Sinkhorn transform scaled matrix
+reverse_sinkhorn_c      Reverse Sinkhorn scaling method
+reverse_solution_projection
+                        Transform solution back from projected space to
+                        original space
+reverse_solution_projection_geometrical
+                        Transform solution back from projected space to
+                        original space. Obtains paired matrices
+                        Remember result matrices are paired not the
+                        same as for reverse_solution_projection.
+reverse_solution_sinkhorn
+                        Wrapper to call reverse sinkhorn on dso object
+reverse_svd_projection
+                        Unproject points. Go from projected X
+                        coordinates to original row normalized matrix
+                        H_ss and from projected Omega points to
+                        original column normalized matrix W_gs
+revert_marker_list      Convert cell_type:gene list to gene:cell_type
+                        list
+rmse_loss_function      Calculate RMSE metric value.  From 0 to 1.
+                        Lower values are better.
+row_dist_from_mean      Calculate Euclidean distance around the mean
+                        for each row
+run_svd                 SVD wrapper function
+sample_from_dirichlet   Sample n points, Dirichlet-distributed on a
+                        k-dimensional standard simplex with means from
+                        0 to 1, proportional to the numbers from the
+                        'alpha' argument. Number of cell types is
+                        derived from 'alpha''s length. The 'spread'
+                        argument defines the deviation of generated
+                        values from one and zero.
+sample_from_simplex_uniformly
+                        Generate n points, uniformly distributed on a
+                        k-dimensional standard simplex
+set_anno                Set custom annotations for the data
+set_solution_from_x     Infer solution matrices Omega and D from
+                        predefined matrix X
+simulation_gene_expression
+                        Create initial data simulation for gene
+                        expression
+simulation_mixtures_of_basis
+                        Create initial data simulation for outside
+                        basis matrix
+simulation_uniform_basis
+                        Create initial data simulation for uniform
+                        basis
+sinkhorn_scale          Sinkhorn transform matrix
+sinkhorn_scale_c        Forward Sinkhorn scaling method
+sinkhorn_sweep_c        Helper function to perfrom iteration scaling
+spearman_correlation_function
+                        Calculate spearman correlation. From -1 to 1.
+                        Further away from zero is better.
+spearman_loss_function
+                        Calculate 1 - squared(spearman) metric value.
+                        From 0 to 1. Lower values are better.
+squared_hinge_C__       Squared hinge function value for input matrix X
+squared_hinge_der_basis_C__
+                        Squared Hinge loss derivative for basis matrix
+                        (W)
+squared_hinge_der_proportions_C__
+                        Squared Hinge loss derivative for proportion
+                        matrix (H)
+svd_project             Prepare projection object
+svd_project_with_ops    Project sinkhorn scaled matrix to SVD space
+threshold_filter        Simple threshold filter based on annotation
+                        values
+top_filter              Simple top_filter filter based on annotation
+                        values
+transform_proj_umap     Transform additional poitns to the same UMAP
+update_annotation       Annotate the data with statistics for rows and
+                        columns
+update_idx              Experimental: Update X in the direction of new
+                        X with predefined threshold
+which_marker            Assign cell types to marker genes

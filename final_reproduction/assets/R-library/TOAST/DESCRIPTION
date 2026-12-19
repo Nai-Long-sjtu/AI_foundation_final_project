@@ -1,0 +1,22 @@
+Package: TOAST
+Type: Package
+Title: Tools for the analysis of heterogeneous tissues
+Version: 1.29.0
+Description: This package is devoted to analyzing high-throughput data (e.g. gene expression microarray, DNA methylation microarray, RNA-seq) from complex tissues. Current functionalities include 1. detect cell-type specific or cross-cell type differential signals 2. tree-based differential analysis  3. improve variable selection in reference-free deconvolution 4. partial reference-free deconvolution with prior knowledge.
+Author: Ziyi Li and Weiwei Zhang and Luxiao Chen and Hao Wu
+Maintainer: Ziyi Li <zli16@mdanderson.org>
+License: GPL-2
+Encoding: UTF-8
+LazyData: false
+Depends: R (>= 3.6), EpiDISH, limma, nnls, quadprog
+biocViews: DNAMethylation, GeneExpression, DifferentialExpression,
+        DifferentialMethylation, Microarray, GeneTarget, Epigenetics,
+        MethylationArray
+BugReports: https://github.com/ziyili20/TOAST/issues
+Imports: stats, methods, SummarizedExperiment, corpcor, doParallel,
+        parallel, ggplot2, tidyr, GGally
+Suggests: BiocStyle, knitr, rmarkdown, gplots, matrixStats, Matrix
+VignetteBuilder: knitr
+NeedsCompilation: no
+Packaged: 2022-08-14 16:55:33 UTC; zli16
+Built: R 4.5.3; ; 2026-12-12 16:16:13 UTC; windows

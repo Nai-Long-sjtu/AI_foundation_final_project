@@ -1,0 +1,367 @@
+<!doctype html>
+<html>
+   <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+      <meta name="generator" content="r-universe/pandoc">
+      <meta name="author" content>
+      
+      <title>Applying a function over a SingleCellExperiment’s contents</title>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/css/bootstrap.min.css" data-external="1">
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" data-external="1">
+      <link rel="stylesheet" href="https://r-universe.dev/static/article-styles.css?nocache=1" data-external="1">
+   </head>
+   <body>
+      <div class="container" id="topcontainer">
+         <script>if (window.self != window.top) try {document.getElementById('topcontainer').className = "container-fluid article-in-iframe"; } catch(e) {}</script>
+
+         <div class="frontmatter">
+         <h1 class="title">Applying a function over a
+SingleCellExperiment’s contents</h1>
+         </div>
+
+                  <div class="row">
+            <div class="col-xl-10"><div id="motivation" class="section level1">
+<h1>Motivation</h1>
+<p>The <code>SingleCellExperiment</code> is quite a complex class that
+can hold multiple aspects of the same dataset. It is possible to have
+multiple assays, multiple dimensionality reduction results, and multiple
+alternative Experiments - each of which can further have multiple assays
+and <code>reducedDims</code>! In some scenarios, it may be desirable to
+loop over these pieces and apply the same function to each of them. This
+is made conveniently possible via the <code>applySCE()</code>
+framework.</p>
+</div>
+<div id="quick-start" class="section level1">
+<h1>Quick start</h1>
+<p>Let’s say we have a moderately complicated
+<code>SingleCellExperiment</code> object, containing multiple
+alternative Experiments for different data modalities.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(SingleCellExperiment)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>counts <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">rpois</span>(<span class="dv">100</span>, <span class="at">lambda =</span> <span class="dv">10</span>), <span class="at">ncol=</span><span class="dv">10</span>, <span class="at">nrow=</span><span class="dv">10</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>sce <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(counts)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">altExp</span>(sce, <span class="st">&quot;Spike&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(<span class="fu">matrix</span>(<span class="fu">rpois</span>(<span class="dv">20</span>, <span class="at">lambda =</span> <span class="dv">5</span>), <span class="at">ncol=</span><span class="dv">10</span>, <span class="at">nrow=</span><span class="dv">2</span>))</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="fu">altExp</span>(sce, <span class="st">&quot;Protein&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(<span class="fu">matrix</span>(<span class="fu">rpois</span>(<span class="dv">50</span>, <span class="at">lambda =</span> <span class="dv">100</span>), <span class="at">ncol=</span><span class="dv">10</span>, <span class="at">nrow=</span><span class="dv">5</span>))</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="fu">altExp</span>(sce, <span class="st">&quot;CRISPR&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">SingleCellExperiment</span>(<span class="fu">matrix</span>(<span class="fu">rbinom</span>(<span class="dv">80</span>, <span class="at">p=</span><span class="fl">0.1</span>, <span class="dv">1</span>), <span class="at">ncol=</span><span class="dv">10</span>, <span class="at">nrow=</span><span class="dv">8</span>))</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 10 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(3): Spike Protein CRISPR</code></pre>
+<p>Assume that we want to compute the total count for each modality,
+using the first assay. We might define a function that looks like the
+below. (We will come back to the purpose of <code>multiplier=</code> and
+<code>subset.row=</code> later.)</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>totalCount <span class="ot">&lt;-</span> <span class="cf">function</span>(x, <span class="at">i=</span><span class="dv">1</span>, <span class="at">multiplier=</span><span class="dv">1</span>, <span class="at">subset.row=</span><span class="cn">NULL</span>) {</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>    mat <span class="ot">&lt;-</span> <span class="fu">assay</span>(x, i)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(subset.row)) {</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>        mat <span class="ot">&lt;-</span> mat[subset.row,,drop<span class="ot">=</span><span class="cn">FALSE</span>]</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>    }</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>    <span class="fu">colSums</span>(mat) <span class="sc">*</span> multiplier</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>}</span></code></pre></div>
+<p>We can then easily apply this function across the main and
+alternative Experiments with:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>totals <span class="ot">&lt;-</span> <span class="fu">applySCE</span>(sce, <span class="at">FUN=</span>totalCount)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>totals</span></code></pre></div>
+<pre><code>## [[1]]
+##  [1]  93  93 118  86  91  95 100  90  87  83
+## 
+## $Spike
+##  [1] 10  9  9 11 17  4  8  8  9 11
+## 
+## $Protein
+##  [1] 476 467 479 521 493 510 522 464 515 514
+## 
+## $CRISPR
+##  [1] 1 4 1 0 0 0 1 1 1 0</code></pre>
+</div>
+<div id="design-explanation" class="section level1">
+<h1>Design explanation</h1>
+<p>The <code>applySCE()</code> call above is functionally equivalent
+to:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>totals.manual <span class="ot">&lt;-</span> <span class="fu">list</span>( </span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>    <span class="fu">totalCount</span>(sce),</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>    <span class="at">Spike=</span><span class="fu">totalCount</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;Spike&quot;</span>)),</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>    <span class="at">Protein=</span><span class="fu">totalCount</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;Protein&quot;</span>)),</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>    <span class="at">CRISPR=</span><span class="fu">totalCount</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;CRISPR&quot;</span>))</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(totals, totals.manual))</span></code></pre></div>
+<p>Besides being more verbose than <code>applySCE()</code>, this
+approach does not deal well with common arguments. Say we wanted to set
+<code>multiplier=10</code> for all calls. With the manual approach
+above, this would involve specifying the argument multiple times:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>totals10.manual <span class="ot">&lt;-</span> <span class="fu">list</span>( </span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>    <span class="fu">totalCount</span>(sce, <span class="at">multiplier=</span><span class="dv">10</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>    <span class="at">Spike=</span><span class="fu">totalCount</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;Spike&quot;</span>), <span class="at">multiplier=</span><span class="dv">10</span>),</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>    <span class="at">Protein=</span><span class="fu">totalCount</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;Protein&quot;</span>), <span class="at">multiplier=</span><span class="dv">10</span>),</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>    <span class="at">CRISPR=</span><span class="fu">totalCount</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;CRISPR&quot;</span>), <span class="at">multiplier=</span><span class="dv">10</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>)</span></code></pre></div>
+<p>Whereas with the <code>applySCE()</code> approach, we can just set it
+once. This makes it easier to change and reduces the possibility of
+errors when copy-pasting parameter lists across calls.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>totals10.apply <span class="ot">&lt;-</span> <span class="fu">applySCE</span>(sce, <span class="at">FUN=</span>totalCount, <span class="at">multiplier=</span><span class="dv">10</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(totals10.apply, totals10.manual))</span></code></pre></div>
+<p>Now, one might consider just using <code>lapply()</code> in this
+case, which also avoids the need for repeated specification:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>totals10.lapply <span class="ot">&lt;-</span> <span class="fu">lapply</span>(<span class="fu">c</span>(<span class="fu">List</span>(sce), <span class="fu">altExps</span>(sce)),</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>    <span class="at">FUN=</span>totalCount, <span class="at">multiplier=</span><span class="dv">10</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(totals10.apply, totals10.lapply))</span></code></pre></div>
+<p>However, this runs into the opposite problem - it is no longer
+possible to specify <em>custom</em> arguments for each call. For
+example, say we wanted to subset to a different set of features for each
+main and alternative Experiment. With <code>applySCE()</code>, this is
+still possible:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>totals.custom <span class="ot">&lt;-</span> <span class="fu">applySCE</span>(sce, <span class="at">FUN=</span>totalCount, <span class="at">multiplier=</span><span class="dv">10</span>, </span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>    <span class="at">ALT.ARGS=</span><span class="fu">list</span>(<span class="at">Spike=</span><span class="fu">list</span>(<span class="at">subset.row=</span><span class="dv">2</span>), <span class="at">Protein=</span><span class="fu">list</span>(<span class="at">subset.row=</span><span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>)))</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>totals.custom</span></code></pre></div>
+<pre><code>## [[1]]
+##  [1]  930  930 1180  860  910  950 1000  900  870  830
+## 
+## $Spike
+##  [1] 40 50 30 60 90 40 40 50 20 40
+## 
+## $Protein
+##  [1] 2700 2740 2950 3100 2840 2940 3250 2810 3150 3170
+## 
+## $CRISPR
+##  [1] 10 40 10  0  0  0 10 10 10  0</code></pre>
+<p>In cases where we have a mix between custom and common arguments,
+<code>applySCE()</code> provides a more convenient and flexible
+interface than manual calls or <code>lapply()</code>ing.</p>
+</div>
+<div id="simplifying-to-a-singlecellexperiment" class="section level1">
+<h1>Simplifying to a <code>SingleCellExperiment</code></h1>
+<p>The other convenient aspect of <code>applySCE()</code> is that, if
+the specified <code>FUN=</code> returns a
+<code>SingleCellExperiment</code>, <code>applySCE()</code> will try to
+format the output as a <code>SingleCellExperiment</code>. To
+demonstrate, let’s use the <code>head()</code> function to take the
+first few features for each main and alternative Experiment:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>head.sce <span class="ot">&lt;-</span> <span class="fu">applySCE</span>(sce, <span class="at">FUN=</span>head, <span class="at">n=</span><span class="dv">5</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>head.sce</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(3): Spike Protein CRISPR</code></pre>
+<p>Rather than returning a list of <code>SingleCellExperiment</code>s,
+we can see that the output is neatly organized as a
+<code>SingleCellExperiment</code> with the specified <code>n=5</code>
+features. Moreover, each of the alternative Experiments is also
+truncated to its first 5 features (or fewer, if there weren’t that many
+to begin with). This output mirrors, as much as possible, the format of
+the input <code>sce</code>, and is much more convenient to work with
+than a list of objects.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">altExp</span>(head.sce)</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 2 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="fu">altExp</span>(head.sce, <span class="st">&quot;Protein&quot;</span>)</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="fu">altExp</span>(head.sce, <span class="st">&quot;CRISPR&quot;</span>)</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>To look under the hood, we can turn off simplification and see what
+happens. We see that the function indeed returns a list of
+<code>SingleCellExperiment</code> objects corresponding to the
+<code>head()</code> of each Experiment. When <code>SIMPLIFY=TRUE</code>,
+this list is passed through <code>simplifyToSCE()</code> to attempt the
+reorganization into a single object.</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>head.sce.list <span class="ot">&lt;-</span> <span class="fu">applySCE</span>(sce, <span class="at">FUN=</span>head, <span class="at">n=</span><span class="dv">5</span>, <span class="at">SIMPLIFY=</span><span class="cn">FALSE</span>) </span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>head.sce.list</span></code></pre></div>
+<pre><code>## [[1]]
+## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(3): Spike Protein CRISPR
+## 
+## $Spike
+## class: SingleCellExperiment 
+## dim: 2 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):
+## 
+## $Protein
+## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):
+## 
+## $CRISPR
+## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(0):</code></pre>
+<p>For comparison, if we had to do this manually, it would be rather
+tedious and error-prone, e.g., if we forgot to set <code>n=</code> or if
+we re-assigned the output of <code>head()</code> to the wrong
+alternative Experiment.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a>manual.head <span class="ot">&lt;-</span> <span class="fu">head</span>(sce, <span class="at">n=</span><span class="dv">5</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">altExp</span>(manual.head, <span class="st">&quot;Spike&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;Spike&quot;</span>), <span class="at">n=</span><span class="dv">5</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="fu">altExp</span>(manual.head, <span class="st">&quot;Protein&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;Protein&quot;</span>), <span class="at">n=</span><span class="dv">5</span>)</span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a><span class="fu">altExp</span>(manual.head, <span class="st">&quot;CRISPR&quot;</span>) <span class="ot">&lt;-</span> <span class="fu">head</span>(<span class="fu">altExp</span>(sce, <span class="st">&quot;CRISPR&quot;</span>), <span class="at">n=</span><span class="dv">5</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>manual.head</span></code></pre></div>
+<pre><code>## class: SingleCellExperiment 
+## dim: 5 10 
+## metadata(0):
+## assays(1): &#39;&#39;
+## rownames: NULL
+## rowData names(0):
+## colnames: NULL
+## colData names(0):
+## reducedDimNames(0):
+## mainExpName: NULL
+## altExpNames(3): Spike Protein CRISPR</code></pre>
+<p>Of course, this simplification is only possible when circumstances
+permit. It requires that <code>FUN=</code> returns a
+<code>SingleCellExperiment</code> at each call, and that no more than
+one result is generated for each alternative Experiment. Failure to meet
+these conditions will result in a warning and a non-simplified
+output.</p>
+<p>Developers may prefer to set <code>SIMPLIFY=FALSE</code> and manually
+call <code>simplifyToSCE()</code>, possibly with
+<code>warn.level=3</code> to trigger an explicit error when
+simplification fails.</p>
+</div>
+<div id="session-information" class="section level1 unnumbered">
+<h1 class="unnumbered">Session information</h1>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div>
+<pre><code>## R version 4.5.2 (2025-10-31)
+## Platform: x86_64-pc-linux-gnu
+## Running under: Ubuntu 24.04.4 LTS
+## 
+## Matrix products: default
+## BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+## LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+## 
+## locale:
+##  [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
+##  [3] LC_TIME=en_US.UTF-8        LC_COLLATE=C              
+##  [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
+##  [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
+##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
+## [11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+## 
+## time zone: Etc/UTC
+## tzcode source: system (glibc)
+## 
+## attached base packages:
+## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
+## [8] base     
+## 
+## other attached packages:
+##  [1] SingleCellExperiment_1.32.0 SummarizedExperiment_1.40.0
+##  [3] Biobase_2.70.0              GenomicRanges_1.62.1       
+##  [5] Seqinfo_1.0.0               IRanges_2.44.0             
+##  [7] S4Vectors_0.48.0            BiocGenerics_0.56.0        
+##  [9] generics_0.1.4              MatrixGenerics_1.22.0      
+## [11] matrixStats_1.5.0           BiocStyle_2.38.0           
+## 
+## loaded via a namespace (and not attached):
+##  [1] Matrix_1.7-4        jsonlite_2.0.0      compiler_4.5.2     
+##  [4] BiocManager_1.30.27 jquerylib_0.1.4     yaml_2.3.12        
+##  [7] fastmap_1.2.0       lattice_0.22-9      R6_2.6.1           
+## [10] XVector_0.50.0      S4Arrays_1.10.1     knitr_1.51         
+## [13] DelayedArray_0.36.0 maketools_1.3.2     bslib_0.10.0       
+## [16] rlang_1.1.7         cachem_1.1.0        xfun_0.56          
+## [19] sass_0.4.10         sys_3.4.3           SparseArray_1.10.8 
+## [22] cli_3.6.5           digest_0.6.39       grid_4.5.2         
+## [25] lifecycle_1.0.5     evaluate_1.0.5      buildtools_1.0.0   
+## [28] abind_1.4-8         rmarkdown_2.30      tools_4.5.2        
+## [31] htmltools_0.5.9</code></pre>
+</div></div>
+            <div class="d-none d-xl-block col-xl-2 bd-toc">
+               <ul class="section-nav">
+                  <li class="toc-entry"><ul>
+<li><a href="#motivation" id="toc-motivation">Motivation</a></li>
+<li><a href="#quick-start" id="toc-quick-start">Quick start</a></li>
+<li><a href="#design-explanation" id="toc-design-explanation">Design
+explanation</a></li>
+<li><a href="#simplifying-to-a-singlecellexperiment" id="toc-simplifying-to-a-singlecellexperiment">Simplifying to a
+<code>SingleCellExperiment</code></a></li>
+<li><a href="#session-information" id="toc-session-information">Session
+information</a></li>
+</ul></li>
+               </ul>
+            </div>
+         </div>
+               </div>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.slim.js" data-external="1"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.min.js" data-external="1"></script>
+      <script src="https://r-universe.dev/static/article.js" data-external="1"></script>
+
+      <!-- Mathjax -->
+      <!-- <script src="https://polyfill.io/v3/polyfill.min.js?features=es6" data-external="1"></script> -->
+      <script id="MathJax-script" async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.0.0/tex-mml-chtml.min.js" data-external="1"></script>
+   </body>
+</html>

@@ -1,0 +1,54 @@
+Package: Biobase
+Title: Biobase: Base functions for Bioconductor
+Description: Functions that are needed by many other packages or which
+        replace R functions.
+biocViews: Infrastructure
+URL: https://bioconductor.org/packages/Biobase
+BugReports: https://github.com/Bioconductor/Biobase/issues
+Version: 2.70.0
+License: Artistic-2.0
+Authors@R: c(
+    person("R.", "Gentleman", role="aut"),
+    person("V.", "Carey", role = "aut"),
+    person("M.", "Morgan", role="aut"),
+    person("S.", "Falcon", role="aut"),
+    person("Haleema", "Khan",
+        role = "ctb",
+        comment = "'esApply' and 'BiobaseDevelopment' vignette translation from Sweave to Rmarkdown / HTML"
+    ),
+    person("Bioconductor Package Maintainer",
+        role = "cre",
+        email = "maintainer@bioconductor.org"
+    ))
+Suggests: tools, tkWidgets, ALL, RUnit, golubEsets, BiocStyle, knitr,
+        limma
+Depends: R (>= 2.10), BiocGenerics (>= 0.27.1), utils
+Imports: methods
+VignetteBuilder: knitr
+LazyLoad: yes
+Collate: tools.R strings.R environment.R vignettes.R packages.R
+        AllGenerics.R VersionsClass.R VersionedClasses.R
+        methods-VersionsNull.R methods-VersionedClass.R DataClasses.R
+        methods-aggregator.R methods-container.R methods-MIAxE.R
+        methods-MIAME.R methods-AssayData.R
+        methods-AnnotatedDataFrame.R methods-eSet.R
+        methods-ExpressionSet.R methods-MultiSet.R methods-SnpSet.R
+        methods-NChannelSet.R anyMissing.R rowOp-methods.R
+        updateObjectTo.R methods-ScalarObject.R zzz.R
+Repository: https://bioc-release.r-universe.dev
+Date/Publication: 2025-10-29 13:23:41 UTC
+RemoteUrl: https://github.com/bioc/Biobase
+RemoteRef: RELEASE_3_22
+RemoteSha: 9964e1563d0652a9f2e77dbac543463dc482b425
+NeedsCompilation: yes
+Packaged: 2026-03-17 07:53:15 UTC; root
+Author: R. Gentleman [aut],
+  V. Carey [aut],
+  M. Morgan [aut],
+  S. Falcon [aut],
+  Haleema Khan [ctb] ('esApply' and 'BiobaseDevelopment' vignette
+    translation from Sweave to Rmarkdown / HTML),
+  Bioconductor Package Maintainer [cre]
+Maintainer: Bioconductor Package Maintainer <maintainer@bioconductor.org>
+Built: R 4.5.3; x86_64-w64-mingw32; 2026-03-17 07:54:56 UTC; windows
+Archs: x64

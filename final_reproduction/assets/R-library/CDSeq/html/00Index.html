@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head><title>R: A Complete Deconvolution Method using Sequencing Data</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<link rel="stylesheet" type="text/css" href="R.css">
+</head><body><div class="container">
+<h1> A Complete Deconvolution Method using Sequencing Data
+<img class="toplogo" src="../../../doc/html/Rlogo.svg" alt="[R logo]">
+</h1>
+<hr>
+<div style="text-align: center;">
+<a href="../../../doc/html/packages.html"><img class="arrow" src="../../../doc/html/left.jpg" alt="[Up]"></a>
+<a href="../../../doc/html/index.html"><img class="arrow" src="../../../doc/html/up.jpg" alt="[Top]"></a>
+</div><h2>Documentation for package &lsquo;CDSeq&rsquo; version 1.0.9</h2>
+
+<ul><li><a href="../DESCRIPTION" type="text/plain; charset=utf-8">DESCRIPTION file</a>.</li>
+</ul>
+
+<h2>Help Pages</h2>
+
+
+<table style="width: 100%;">
+<tr><td style="width: 25%;"><a href="CDSeq-R-package.html">CDSeq-R-package</a></td>
+<td>CDSeq: A package for complete deconvolution using sequencing data</td></tr>
+<tr><td style="width: 25%;"><a href="CDSeq.html">CDSeq</a></td>
+<td>Complete deconvolution using sequencing data.</td></tr>
+<tr><td style="width: 25%;"><a href="cdseq.result.html">cdseq.result</a></td>
+<td>Output of synthetic mixtures of PBMC scRNAseq data</td></tr>
+<tr><td style="width: 25%;"><a href="Cell2RNA.html">Cell2RNA</a></td>
+<td>Cell proportion to RNA proportion 'Cell2RNA' converts Cell proportion to RNA proportion</td></tr>
+<tr><td style="width: 25%;"><a href="cellTypeAssignSCRNA.html">cellTypeAssignSCRNA</a></td>
+<td>'cellTypeAssignSCRNA' assigns CDSeq-identified cell types using single cell RNAseq data.</td></tr>
+<tr><td style="width: 25%;"><a href="gene2rpkm.html">gene2rpkm</a></td>
+<td>gene2rpkm outputs the rpkm normalizations of the CDSeq-estimated GEPs. 'gene2rpkm' outputs the rpkm normalizations of the CDSeq-estimated GEPs.</td></tr>
+<tr><td style="width: 25%;"><a href="gene_length.html">gene_length</a></td>
+<td>Gene length</td></tr>
+<tr><td style="width: 25%;"><a href="gibbsSampler.html">gibbsSampler</a></td>
+<td>This is the Gibbs sampler for CDSeq. 'GibbsSampler' returns estimated GEPs and cell type proportions.</td></tr>
+<tr><td style="width: 25%;"><a href="hungarian_Rcpp.html">hungarian_Rcpp</a></td>
+<td>This is the Hungarian algorithm wrapper for cell type assignment 'hungarian_Rcpp' returns cell type assignment given reference GEPs</td></tr>
+<tr><td style="width: 25%;"><a href="intersection.html">intersection</a></td>
+<td>'intersection' take intersection of multiple lists and return the common set and index</td></tr>
+<tr><td style="width: 25%;"><a href="logpost.html">logpost</a></td>
+<td>logpost computes the log posterior of the CDSeq model. 'logpost' outputs the value of log posterior.</td></tr>
+<tr><td style="width: 25%;"><a href="max_rep.html">max_rep</a></td>
+<td>'max_rep' Find the element that repeats the most in a given vector and calculate its proportion.</td></tr>
+<tr><td style="width: 25%;"><a href="merge_df.html">merge_df</a></td>
+<td>Data frame for keeping the CDSeq-estimated cell type proportions for PBMC mixtures</td></tr>
+<tr><td style="width: 25%;"><a href="mixtureGEP.html">mixtureGEP</a></td>
+<td>Synthetic bulk RNA-seq read counts data of six cell types</td></tr>
+<tr><td style="width: 25%;"><a href="pbmc_ggplot.html">pbmc_ggplot</a></td>
+<td>ggplot figures of comparison between CDSeq-estimated cell type proportion and ground truth</td></tr>
+<tr><td style="width: 25%;"><a href="pbmc_mix.html">pbmc_mix</a></td>
+<td>Synthetic bulk RNA-seq read counts data of PBMC single cell data</td></tr>
+<tr><td style="width: 25%;"><a href="read2gene.html">read2gene</a></td>
+<td>read2gene outputs the GEP normalized by gene length of the CDSeq-estimated GEPs. 'read2gene' outputs the gene length normalized CDSeq-estimated GEP.</td></tr>
+<tr><td style="width: 25%;"><a href="refGEP.html">refGEP</a></td>
+<td>GEPs of six component pure cell lines</td></tr>
+<tr><td style="width: 25%;"><a href="result1.html">result1</a></td>
+<td>CDSeq result of synthetic bulk RNA-seq read counts data of six cell types</td></tr>
+<tr><td style="width: 25%;"><a href="result2.html">result2</a></td>
+<td>CDSeq result of synthetic bulk RNA-seq read counts data of six cell types</td></tr>
+<tr><td style="width: 25%;"><a href="result3.html">result3</a></td>
+<td>CDSeq result of synthetic bulk RNA-seq read counts data of six cell types</td></tr>
+<tr><td style="width: 25%;"><a href="RNA2Cell.html">RNA2Cell</a></td>
+<td>RNA proportion to cell proportion 'RNA2Cell' converts RNA proportion to cell proportion</td></tr>
+<tr><td style="width: 25%;"><a href="sc_annotation.html">sc_annotation</a></td>
+<td>Cell type annotation of the PBMC single cell data</td></tr>
+<tr><td style="width: 25%;"><a href="sc_gep.html">sc_gep</a></td>
+<td>PBMC single cell RNAseq read counts that used for creating synthetic PBMC mixtures</td></tr>
+<tr><td style="width: 25%;"><a href="seedMT.html">seedMT</a></td>
+<td>This is the Mersenne Twister random number generator. 'cokus' generates pseudorandom integers uniformly distributed in 0..(2^32 - 1).</td></tr>
+<tr><td style="width: 25%;"><a href="SyntheticMixtureData.html">SyntheticMixtureData</a></td>
+<td>Synthetic bulk RNA-seq read counts data of six cell types, PBMC mixtures using scRNASeq and some preliminary results</td></tr>
+<tr><td style="width: 25%;"><a href="true_GEP_gene.html">true_GEP_gene</a></td>
+<td>True GEPs of the six component cell types normalized by gene length</td></tr>
+<tr><td style="width: 25%;"><a href="true_GEP_read.html">true_GEP_read</a></td>
+<td>True GEPs of the six component cell types unnormalized by gene length</td></tr>
+<tr><td style="width: 25%;"><a href="true_GEP_rpkm.html">true_GEP_rpkm</a></td>
+<td>True GEPs of the six component cell types RPKM normalization</td></tr>
+<tr><td style="width: 25%;"><a href="true_prop.html">true_prop</a></td>
+<td>True cell type proportion in the PBMC synthetic mixtures</td></tr>
+<tr><td style="width: 25%;"><a href="true_prop_cell.html">true_prop_cell</a></td>
+<td>True cell proportions of the mixtures</td></tr>
+<tr><td style="width: 25%;"><a href="true_prop_RNA.html">true_prop_RNA</a></td>
+<td>True cell type RNA proportions</td></tr>
+</table>
+</div></body></html>

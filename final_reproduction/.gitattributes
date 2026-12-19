@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the portable experiment and bundled inputs.
+* -text !eol

@@ -1,0 +1,55 @@
+Abs_diff_multi          Plot heatmap of Absolute difference between
+                        estimated and real cell type proportions
+Anova_info              ANOVA Test for each gene
+Boxplot_Est             Boxplot of estimated cell type proportions
+CellTotal.df            Compare cell type specific total expression
+                        (library size) between 2 dataset
+Eval_multi              Evaluate estimation methods
+Eval_sim_boxplot        Evaluate simulation results by boxplots
+Jitter_Est              Jitter plot of estimated cell type proportions
+Prop_comp_multi         Plot heatmap of real and estimated cell type
+                        proportions
+Prop_convert            Convert list of real and estimated cell type
+                        proportions to data frame
+Prop_heat_Est           Heatmap of estimated cell type proportions
+Relative_gene_boxplot   Boxplot of relative abundance
+Scatter_multi           Plot Scatter plot of real and estimated cell
+                        type proportions
+Twocelltype.Generator   Simulate Single cell read counts
+Weight_cal              Calculate weight with cross-subject variance
+                        for each cell types
+bulk_construct          Construct artificial bulk tissue expression
+                        from single cell data
+fpkmToTpm               Calculate fpkm to tpm
+get_upper_tri           Get upper triangle matrix
+music.basic             Estimate cell type proportion with MuSiC and
+                        NNLS
+music.basic.ct          Estimate cell type proportion with MuSiC and
+                        NNLS
+music.iter              Scaling bulk data and signature matrix and
+                        estimate cell type proportion
+music.iter.ct           Scaling bulk data and signature matrix and
+                        estimate cell type proportion
+music2_prop             MuSiC2_Deconvolution
+music2_prop_t_statistics
+                        MuSiC2 Deconvolution with T Statistics
+music2_prop_toast       MuSiC2 Deconvolution with TOAST
+music_Design.matrix     Cell type specific library size
+music_M.theta           Cross-subject Mean of Relative Abudance
+music_S                 Cell type specific library size
+music_Sigma             Cross-subject Variance of Relative Abundance
+music_Sigma.ct          Cross-subject Covariance of Relative Abundance
+music_Theta             Subject and cell type specific relative
+                        abundance
+music_basis             Prepare Design matrix and Cross-subject
+                        Variance for MuSiC Deconvolution
+music_prop              MuSiC Deconvolution
+music_prop.cluster      MuSiC Deconvolution with Clusters
+my.log                  log transformation with regulation
+my.rowMeans             Calculate Row Means with NA remove
+my.sqrt                 Calculate square root of all values
+plotCellTotal.two       Plot the cell type specific library size of 2
+                        single cell datasets
+relative.ab             Calculate relative abundance
+weight.cal.ct           Calculate weight with cross cell type
+                        covariance

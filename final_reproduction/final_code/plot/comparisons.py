@@ -5,8 +5,8 @@ import numpy as np
 
 from .common import (
     ARCH_COLORS, ATTENTION_LABEL, COMPARISON_SCENES, GRID, METHOD_COLORS, METHOD_LABELS,
-    METRICS, MISSING_PROPORTION_METHODS, ONE_UNKNOWN_TYPE, SCENES, boxes, colors, label_panels, linear_error_scale, plt,
-    save,
+    METRICS, MISSING_PROPORTION_METHODS, ONE_UNKNOWN_TYPE, SCENES, boxes, colors, format_error_axis,
+    label_panels, linear_error_scale, plt, save,
 )
 
 BASE_METHODS = ("NMF", "Alternating solver", "E1D0")
@@ -30,7 +30,11 @@ def diptych(metrics, scenes, output):
         data = [metrics[scene][name][metric] for scene in SCENES for name in names]
         positions = [group + offset for group in range(len(SCENES)) for offset in (-0.22, 0, 0.22)]
         boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=0.18)
-        linear_error_scale(panel, *((10, 2), (1, .2))[metric])
+        if metric == 0:
+            panel.set_yscale("symlog", linthresh=2, linscale=1, base=2)
+            format_error_axis(panel, [0, .5, 1, 1.5, 2, 4, 8], headroom=True)
+        else:
+            linear_error_scale(panel, .8, .2, headroom=True)
         panel.set_xlim(-0.5, len(SCENES) - 0.5)
         panel.set_ylabel(METRICS[metric])
         panel.set_xticks(range(len(SCENES)), [label.replace(", ", "\n") + f"\n(n={scenes[scene]})"
@@ -54,7 +58,7 @@ def architecture_comparison(metrics, scenes, output):
     for metric, panel in enumerate(panels):
         data = [metrics[scene][name][metric] for scene in SCENES for name in names]
         boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=.107)
-        linear_error_scale(panel, *((2, .5), (.5, .1))[metric])
+        linear_error_scale(panel, *((2, .5), (.5, .1))[metric], headroom=True)
         panel.set_xlim(-.5, len(SCENES) - .5)
         panel.set_ylabel(METRICS[metric])
         panel.set_xticks(groups, tick_labels, fontsize=9)
@@ -103,7 +107,7 @@ def method_comparison(metrics, scenes, output):
         method_boxes(panel, names, data, METHOD_COLORS, len(full_match))
         panel.set_title(f"{COMPARISON_SCENES[scene]} (n={scenes[scene]})", loc="left", fontsize=11, pad=9)
         panel.set_ylabel(METRICS[0], labelpad=7)
-        linear_error_scale(panel, *scale)
+        linear_error_scale(panel, *scale, headroom=True)
     label_panels(fig, panels, "ABCD", top_offset=9)
     save(fig, output / "4.compare_method_proportion.png")
 
@@ -132,7 +136,7 @@ def expression_comparison(metrics, scenes, original, errors, output):
         method_boxes(panel, names, data, palette, len(missing_names))
         panel.set_title(title, loc="left", fontsize=11, pad=9)
         panel.set_ylabel(METRICS[1], labelpad=7)
-        linear_error_scale(panel, *scale)
+        linear_error_scale(panel, *scale, headroom=True)
     panels[2].set_ylabel(f"Expression MAE ({ONE_UNKNOWN_TYPE} only)", labelpad=7)
     label_panels(fig, panels, "ABC", top_offset=9)
     save(fig, output / "5.compare_method_expression.png")

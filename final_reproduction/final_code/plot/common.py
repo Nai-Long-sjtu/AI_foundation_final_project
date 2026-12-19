@@ -147,14 +147,25 @@ def error_scale(axes, values, metric, *, horizontal):
         ax.tick_params(axis="both", length=0, pad=5)
 
 
-def linear_error_scale(ax, maximum, tick_step):
-    ax.set_yscale("linear")
-    ticks = np.linspace(0, maximum, round(maximum / tick_step) + 1)
+def format_error_axis(ax, ticks, *, headroom=False):
     ax.set_yticks(ticks)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value:g}"))
-    ax.set_ylim(0, maximum)
+    upper = ticks[-1]
+    if headroom:
+        # The limits of the drawn boxes and whiskers exclude hidden fliers.
+        upper = max(upper, ax.dataLim.ymax)
+        transform = ax.yaxis.get_transform()
+        upper = transform.inverted().transform([1.07 * transform.transform([upper])[0]])[0]
+    ax.set_ylim(0, upper)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.tick_params(axis="both", length=0, pad=5)
+    ax.tick_params(axis="y", which="minor", length=0)
+
+
+def linear_error_scale(ax, maximum, tick_step, *, headroom=False):
+    ax.set_yscale("linear")
+    ticks = np.linspace(0, maximum, round(maximum / tick_step) + 1)
+    format_error_axis(ax, ticks, headroom=headroom)
 
 
 def label_panels(fig, panels, letters, *, top_offset=2, fontsize=14, align_left=False):

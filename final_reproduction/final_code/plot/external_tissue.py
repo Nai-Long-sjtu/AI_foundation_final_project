@@ -8,7 +8,7 @@ def external_tissue_comparison(test, acc, output):
         (1, f"Anterior cingulate cortex\n({len(acc)} bulks)", acc, "#00766c"),
         (2, f"Test set\n({len(test)} bulks, {test.batch.nunique()} batches)", test, "#35689a"),
     ]
-    metrics = [("proportion_mae_pp", "Proportion MAE (percentage points)", 3, .5),
+    metrics = [("proportion_mae_pp", "Proportion MAE (percentage points)", 2.5, .5),
                ("unweighted_relative_expression_mae_pct", "Unweighted relative expression MAE (%)", 25, 5)]
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.25))
     fig.subplots_adjust(left=.105, right=.97, top=.876, bottom=.153, wspace=.235)

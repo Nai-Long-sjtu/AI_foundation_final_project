@@ -1,1 +1,14 @@
-% Placeholder for abstract. Include the heading or abstract environment here.
+\begin{abstract}
+Bulk RNA sequencing measures gene expression across a mixture of cells, obscuring the contributions of individual cell types.
+Many deconvolution methods use single-cell references to estimate cell-type proportions and expression profiles.
+Yet references may omit cell types present in the mixture, and expression profiles can vary across donors.
+We propose a semi-reference framework that uses weighted nonnegative matrix factorization (NMF) to recover expression profiles from bulk mixtures.
+We match these profiles to available references while retaining unmatched components.
+An attention model uses matched references to refine the profiles, then projects both profiles and mixtures into a shared coordinate system to estimate cell-type proportions.
+We evaluated our framework against eight existing methods on 104 held-out pseudo-bulk batches generated from Tabula Sapiens~2.0.
+Our reference-anchored alternating solver yielded lower proportion errors than the attention model in both same-donor settings. In both cross-donor settings, the attention model achieved the lowest median proportion error among the methods evaluated.
+Relative to NMF, it reduced the median per-mixture mean absolute error by 21.7\% with complete references and 19.4\% with one cell type missing.
+It also achieved the lowest median expression error for the missing type.
+Removing the shared projection substantially increased proportion errors in all four settings.
+These findings suggest that learning how to use reference information is particularly valuable when reference and target samples come from different donors.
+\end{abstract}

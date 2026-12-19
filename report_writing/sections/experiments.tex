@@ -1,1 +1,111 @@
-% Placeholder for experiments. Include the heading or abstract environment here.
+\section{Experiments and Results}
+\label{sec:deconv-experiments}
+\subsection{Experimental setup}
+Our attention-based deconvolution model (attention model) refines the cell-type profiles and proportions estimated by nonnegative matrix factorization (NMF). We asked how much it improves on NMF when the reference and bulk samples come from different donors or when the reference lacks a cell type present in the bulk samples.
+
+\paragraph{Mixtures and references.}
+We constructed batches of 100 pseudo-bulk mixtures from Tabula Sapiens 2.0 using 800 marker genes. Each mixture contained 5,000 cells sampled with replacement. We reserved one cell per type and allocated the remaining cells according to a symmetric Dirichlet distribution with unit parameters. Cell counts gave the true proportions. Averaging the sampled cells of each type across a batch gave its true expression profile.
+
+We evaluated 104 batches (10,400 mixtures). The same-donor settings comprised 34 batches with complete references and 34 with one type missing. The corresponding cross-donor settings comprised 20 and 16 batches. We compared methods on the same mixtures within each setting.
+
+\paragraph{Training and baselines.}
+We trained the attention model with AdamW to minimize the sum of the proportion mean squared error and 0.01 times the expression mean squared error. We selected the checkpoint with the lowest validation loss. The alternating solver used a reference penalty coefficient of 0.005 and a maximum of 1,000 iterations.
+
+\paragraph{Evaluation.}
+We measured mean absolute error (MAE) across cell types for each mixture and across genes for each cell-type profile. We report median proportion MAE in percentage points (pp) and median expression MAE in normalized expression units. In the figures, n denotes the number of batches. Reported values are rounded from the data underlying the figures.
+
+\subsection{Matching NMF profiles to cell types}
+We set the NMF rank to the number of cell types in the mixtures, including any type absent from the reference. We matched NMF profiles to reference profiles by root mean squared error (RMSE), giving priority to mutual nearest neighbors. The attention model received the bulk mixtures, all NMF profiles and the matched references. For supervision and evaluation, we aligned the NMF profiles to the true profiles by minimum-cost one-to-one assignment.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments/pairing.jpg}
+  \caption{RMSE between NMF profiles (rows) and reference profiles (columns). Boxes mark accepted matches. Color scales differ across panels.}
+  \label{fig:dec-pairing}
+\end{figure}
+
+All six pancreatic components matched distinct references (Fig.~\ref{fig:dec-pairing}A). In the prostate, the closest reference to component 1 had an RMSE of 26.66, compared with at most 4.72 for accepted pairs. The algorithm left this component unmatched despite complete coverage (B). In the eye, six references matched six of seven components, leaving component 3 without a reference (C).
+
+\clearpage
+\subsection{Proportion and expression estimates}
+\enlargethispage{0.8\baselineskip}
+The attention model lowered median proportion MAE relative to NMF in all four settings (Fig.~\ref{fig:dec-refinement}A). Across donors, MAE fell from 0.784 to 0.614~pp with complete references and from 0.865 to 0.697~pp with one missing type. The alternating solver had the lowest errors on both tasks within donors, but its cross-donor proportion MAE reached about 2.8~pp.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.79\linewidth]{figures/experiments/refinement.png}
+  \caption{Proportion MAE per mixture (A) and expression MAE per cell-type profile (B).}
+  \label{fig:dec-refinement}
+\end{figure}
+
+\paragraph{Proportions.}
+The attention model ranked first in both cross-donor settings (Fig.~\ref{fig:dec-proportions}C--D). BayesPrism (2.5~pp) and CDSeqR (0.98~pp) ranked second, respectively. Within donors, the model ranked last with full references but second to the alternating solver with one type missing (0.65 vs. 0.51~pp).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{figures/experiments/proportions.png}
+  \caption{Proportion MAE by donor pairing and reference coverage. B and D omit one type.}
+  \label{fig:dec-proportions}
+\end{figure}
+
+\paragraph{Expression profiles.}
+Across donors, median MAE was similar for the attention model and NMF (0.15--0.19, Fig.~\ref{fig:dec-refinement}B). For the missing type alone, the attention model had the lowest median MAE in Fig.~\ref{fig:dec-expression}C (0.216 vs. 0.238 for CDSeqR).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.93\linewidth]{figures/experiments/expression.jpg}
+  \caption{Cross-donor expression MAE for all types (A, B) and the missing type alone (C).}
+  \label{fig:dec-expression}
+\end{figure}
+
+\clearpage
+\subsection{Which components improve proportion estimates?}
+\paragraph{Ablation study.}
+We removed the orthogonal projection step in one variant (\emph{No orthogonal projection}). The other variant (\emph{Frozen attention}) retained the shared projection.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments/ablation.png}
+  \caption{Proportion MAE for the full attention model and the two ablations. The vertical axis is linear up to 1~pp and logarithmic above it.}
+  \label{fig:dec-ablation}
+\end{figure}
+
+Removing orthogonal projection had the largest effect in every setting (Fig.~\ref{fig:dec-ablation}). Median proportion MAE rose from 0.61--0.70~pp for the full model to roughly 11--12~pp. The frozen variant raised the medians to 0.83--0.91~pp. The full model had about 0.2~pp lower median error than this variant in each setting.
+
+\paragraph{Depth and encoder inputs.}
+We used one encoder self-attention layer and no decoder self-attention (E1D0). Adding decoder self-attention increased median proportion MAE in every setting (Fig.~\ref{fig:dec-architecture}A). A second encoder layer had little effect. Adding up to ten cells per type or ten bulk samples per batch to the encoder input slightly lowered some expression errors (B) but yielded no consistent gain in proportion estimates.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.79\linewidth]{figures/experiments/architecture.png}
+  \caption{E and D count encoder and decoder self-attention layers. D0 retains cross-attention. Panels A and B show proportion and expression MAE.}
+  \label{fig:dec-architecture}
+\end{figure}
+
+\clearpage
+\subsection{Sensitivity to noise in the bulk mixtures}
+We added Gaussian noise to the bulk mixtures at 18 levels across the 52 clean test batches. We measured noise relative to the signal by dividing the noise standard deviation by the root mean square (RMS) of the clean bulk matrix. At each level, we clipped negative values to zero and reran NMF, reference matching and the attention model.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments/noise.jpg}
+  \caption{Median proportion MAE (left) and expression MAE (right) across batches. Shading indicates the interquartile range.}
+  \label{fig:dec-noise}
+\end{figure}
+
+At all tested ratios up to 0.15, median proportion MAE stayed below 2~pp (Fig.~\ref{fig:dec-noise}). Raising the ratio from 0.15 to 0.45 roughly doubled proportion MAE from 1.7 to 3.4~pp and increased expression MAE from 0.7 to 1.8. At a ratio of 1, the two errors reached 8.3~pp and 4.1, respectively.
+
+\subsection{Transfer to an unseen tissue}
+We evaluated the trained attention model on 100 mixtures from an external dataset of the anterior cingulate cortex, a tissue absent from training. We compared these mixtures with 1,700 test mixtures from 17 batches. To account for different expression scales, we used unweighted relative expression MAE, giving each cell type equal weight regardless of its abundance.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/experiments/external.png}
+  \caption{Proportion MAE (A) and unweighted relative expression MAE (B) in the anterior cingulate cortex and the test set.}
+  \label{fig:dec-external}
+\end{figure}
+
+Median proportion MAE was higher in the anterior cingulate cortex than in the test set (1.1 vs. 0.6~pp, Fig.~\ref{fig:dec-external}A). Median unweighted relative expression MAE was slightly lower (10\% vs. 11\%, B). Both errors had narrower interquartile ranges in the single external batch than across the 17 test batches.
+
+\paragraph{Interpretation.}
+The clearest gain over NMF was in proportion estimation. With complete cross-donor references, NMF profiles were already closer to the truth than the reference profiles (median MAE 0.15 vs. 0.79). This may explain why the solver's penalty for deviating from the reference was less effective across donors. We have yet to evaluate the model on measured bulk data or with an estimated number of cell types.

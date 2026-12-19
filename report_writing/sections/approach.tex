@@ -65,7 +65,7 @@ profile at most once. The binary matrix \(A\) records the accepted pairs.
 \end{figure}
 
 In Figure~\ref{fig:unmatched_component}, components 1 and 4 both favor the T-cell reference.
-Component 4 wins the match with a lower RMSE (1.72 vs.\ 27.23).
+Component 4 wins the match with a lower RMSE (3.03 vs.\ 26.66).
 The prostate epithelial reference is closest to component 5, already matched to endothelial cells.
 Component 1 therefore remains unmatched.
 
@@ -149,10 +149,9 @@ this separation.
 Separate linear maps turn projected mixtures into queries and projected
 profiles into keys. Their dot products give one score per component.
 For each mixture, we normalize these scores to obtain a row of \(\widehat P\).
-We subtract the same threshold from all scores for that mixture and clip
-negative values to zero, choosing the threshold so the proportions sum to one.
-Of all vectors satisfying the proportion constraints in Eq.~\ref{eq:mixture},
-this one is closest to the scores in Euclidean distance.
+We clip negative scores to zero and divide by the sum of the remaining scores.
+If all scores are nonpositive, we assign each component a proportion of \(1/K\).
+Both cases satisfy the constraints in Eq.~\ref{eq:mixture}.
 
 \subsection{Two-stage training}
 \label{sec:training}

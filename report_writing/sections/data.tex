@@ -1,39 +1,106 @@
 \section{Data}
 \label{sec:data}
 
-\subsection{Source Atlas and Subtype Consolidation}
-We construct our benchmark dataset from \textbf{Tabula Sapiens~2.0}~\citep{tabula2026v2}, a comprehensive multi-organ human single-cell transcriptomic atlas comprising over 1.1 million cells profiled across 28 human organs and tissues from 24 donors (ages 22--74). Starting from the raw single-cell expression matrices, we consolidate overly similar cellular subtypes into unified cell-type categories. Merging highly collinear subtypes reduces near-duplicate expression signatures that would otherwise render linear deconvolution mathematically ill-posed, while preserving realistic intra-tissue biological diversity. Each pseudo-bulk batch retains $G = 800$ marker genes and a known number of constituent cell types $K$.
+\subsection{Data Source and Preprocessing}
 
-\subsection{Pseudo-Bulk Cohort Construction}
-Each \textbf{batch} (group) consists of $M = 100$ homologous pseudo-bulk mixtures synthesized with varying cell-type compositions. For each mixture, we sample 5,000 single cells with replacement, reserving one cell per cell type to guarantee full representation and allocating the remaining cells according to a symmetric Dirichlet distribution with unit concentration parameters. Normalized cell counts yield the ground-truth proportions $P^*$, while averaging all sampled cells of each type within a batch yields the ground-truth expression profiles $E^*$. To simulate technical noise, we add independent zero-mean Gaussian noise and clip negative entries to zero; noise standard deviations are set to 1--5\% of the clean bulk root mean square (RMS) for complete same-donor batches and both cross-donor settings, and 0.5--2.5\% for same-donor batches with a missing reference.
+To evaluate both cell-type proportions and expression profiles against known targets, we constructed pseudo-bulk mixtures from annotated single cells.
+Tabula Sapiens~2.0~\citep{tabula2026v2} contains approximately 1.1 million cells from 24 donors across 28 organs and tissues.
+Our final benchmark draws on 86 tissue--donor groups spanning 19 donors and 24 tissues.
 
-We construct batches across four complementary scenarios spanning reference completeness and donor matching:
-\begin{enumerate}
-    \item \textbf{Same-Donor, Complete Reference:} Reference profiles and pseudo-bulk mixtures are derived from the same donor, with all constituent cell types represented in the reference (86 batches without noise and 86 batches with noise).
-    \item \textbf{Same-Donor, Missing Reference (Semi-Reference):} Derived from the same donor, with one constituent cell type randomly withheld from the reference matrix to evaluate unknown-component recovery (86 batches without noise and 86 batches with noise).
-    \item \textbf{Cross-Donor, Complete Reference:} Reference profiles and pseudo-bulk mixtures are drawn from different donors to introduce realistic inter-individual biological variation and donor mismatch (59 batches without noise and 59 batches with noise).
-    \item \textbf{Cross-Donor, Missing Reference (Semi-Reference + Donor Mismatch):} Combines cross-donor reference mismatch with one missing cell-type reference, representing the most challenging and clinically realistic setting (50 batches without noise and 50 batches with noise).
-\end{enumerate}
+We grouped cells by tissue and donor, retained groups with at least 1,000 cells, and excluded cell types accounting for less than 1\% of a group's cells.
+We normalized each cell's gene counts to a total of 10,000 and used this linear scale for mixing.
+To reduce ambiguity between similar expression profiles, we merged related subtypes using rules specific to each tissue--donor group.
+For example, in the bladder sample from donor TSP1, we grouped CD4-positive and CD8-positive \(\alpha\beta\) T cells into a single T-cell category.
+% TODO: Confirm that the final single-cell export used the documented 1,000-cell and 1% filters,
+% normalization to 10,000 and the archived subtype merge rules.
 
-In total, our benchmark corpus comprises \textbf{562 batches} (\textbf{56,200 pseudo-bulk samples}), summarized in Table~\ref{tab:dataset_stats}.
+For each bulk source group, we selected \(G=800\) distinct marker genes.
+For type \(i\), we ranked expressed genes by \(\log(1+\mu_{ig})-\log(1+\max_{j\ne i}\mu_{jg})\), where \(\mu_{ig}\) is the mean expression of gene \(g\) in type \(i\).
+This score favors genes expressed more strongly in the target type than in any other type.
+We cycled through the types, taking the highest-ranked unused gene from each until the panel was complete.
+We selected the panel before masking references and used it for both mixtures and reference profiles.
+Consequently, a type missing from the reference could still contribute marker genes to the panel.
+
+\subsection{Pseudo-Bulk Generation and Ground Truth}
+
+Each batch contained \(M=100\) mixtures from one tissue--donor group with the same \(K\) constituent cell types.
+We supplied \(K\) to the model. Across batches, \(K\) ranged from 3 to 10 with a median of 6.
+Within each type, we randomly permuted the cells and used the second half as the sampling pool.
+
+For each mixture \(m\), we reserved one draw per type and allocated the remaining \(5{,}000-K\) draws according to \(\boldsymbol{\pi}_m\sim\operatorname{Dirichlet}(\mathbf{1}_K)\).
+We rounded the allocations down and assigned the leftover draws in order of decreasing fractional remainder.
+We then sampled \(n_{mi}\) cells of each type \(i\) with replacement, counting repeated draws separately.
+Let \(\bar{x}_{mi}\) denote their mean expression vector.
+The true proportions and clean bulk expression were
+\[
+  P^*_{mi}=\frac{n_{mi}}{5{,}000},\qquad
+  X^{\mathrm{clean}}_{m,:}=\sum_{i=1}^{K} P^*_{mi}\bar{x}_{mi}.
+\]
+For each type, we pooled all draws across the batch to obtain a single ground-truth profile,
+\[
+  E^*_{i,:}=\frac{\sum_{m=1}^{M}n_{mi}\bar{x}_{mi}}{\sum_{m=1}^{M}n_{mi}}.
+\]
+Because the sampled cells vary across mixtures, \(X^{\mathrm{clean}}\approx P^*E^*\) need not hold exactly even before adding noise.
+
+\subsection{Reference Settings and Noise Model}
+
+We varied donor identity and reference coverage independently to define four settings.
+The reference matrix \(R\) contained cell-type mean profiles from the same tissue as the mixtures, drawn from either the same donor or another donor.
+% TODO: Confirm whether the main reference profiles in cellTypeExpr.txt used all cells
+% or only the half excluded from bulk sampling. Do not assume disjoint pools here.
+A complete reference covered every type present in the bulk, even if NMF matching later left a component unmatched.
+In the same-donor setting with one missing type, we randomly withheld one profile while retaining that type in every mixture.
+
+Of the 100 cross-donor batches with one missing type, 86 included a type present in the bulk donor but absent from the reference donor.
+For example, the eye mixtures from TSP15 included stromal cells that were absent from the TSP5 reference.
+In the remaining 14 batches, we withheld one profile shared by both donors.
+
+We sampled mixture compositions separately for clean and noisy batches.
+For each noisy batch, we drew one relative noise level \(\alpha\) and kept \(P^*\) and \(E^*\) fixed.
+We added independent Gaussian noise to each entry and clipped negative values to zero, yielding
+\[
+  X_{mg}=\max\{0,X^{\mathrm{clean}}_{mg}+\epsilon_{mg}\},\qquad
+  \epsilon_{mg}\overset{\mathrm{iid}}{\sim}\mathcal{N}(0,\sigma^2),\qquad
+  \sigma=\alpha\,\mathrm{RMS}(X^{\mathrm{clean}}).
+\]
+Here RMS denotes the root mean square over all entries of the clean batch.
+For both cross-donor settings, the final preparation step doubled the original noise amplitude, giving a uniform range of 1--5\%.
+For same-donor batches with one missing type, we sampled \(\alpha\) uniformly from 0.5--2.5\%.
+For complete same-donor references, the recorded values ranged from 0.72\% to 4.97\%.
+% TODO: Confirm the final training inputs and why 8 noisy regular batches reproduce
+% the 0.5--2.5% draw instead of the nominal 1--5% draw. Three are below 1%:
+% Train/T069, Validation/T073 and Test/T010. Report observed values until resolved.
+
+\newpage
+\subsection{Dataset Splits and External Evaluation}
+
+We assigned 13 donors to training, three to validation and three to testing.
+Of 899 candidate batches, we excluded 337 whose bulk and reference donors belonged to different splits.
+Thus, no donor appeared in more than one split in either role.
+The remaining 562 batches covered all four settings in each split (Table~\ref{tab:dataset_stats}).
 
 \begin{table}[!htbp]
 \centering
-\caption{Summary of the constructed Tabula Sapiens~2.0 pseudo-bulk corpus. Each batch contains 100 homologous bulk mixtures over 800 marker genes.}
+\caption{Tabula Sapiens batches by reference setting and donor split. Each batch contains 100 mixtures. Half the batches in each setting and split received added Gaussian noise.}
 \label{tab:dataset_stats}
-\small\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Configuration & Noiseless & Noisy & Batches & Mixtures \\
+Setting & Train & Validation & Test & Total & Mixtures \\
 \midrule
-Same-donor, complete reference & 86 & 86 & 172 & 17,200 \\
-Same-donor, 1 missing reference & 86 & 86 & 172 & 17,200 \\
-Cross-donor, complete reference & 59 & 59 & 118 & 11,800 \\
-Cross-donor, 1 missing reference & 50 & 50 & 100 & 10,000 \\
+Same-donor, complete & 112 & 26 & 34 & 172 & 17,200 \\
+Same-donor, one missing & 112 & 26 & 34 & 172 & 17,200 \\
+Cross-donor, complete & 86 & 12 & 20 & 118 & 11,800 \\
+Cross-donor, one missing & 72 & 12 & 16 & 100 & 10,000 \\
 \midrule
-\textbf{Total} & \textbf{281} & \textbf{281} & \textbf{562} & \textbf{56,200} \\
+\textbf{Total} & \textbf{382} & \textbf{76} & \textbf{104} & \textbf{562} & \textbf{56,200} \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-\subsection{Dataset Partitioning and External Evaluation}
-We partition the 562 batches strictly by donor so that \textbf{no donor overlaps} across the training, validation, and test splits, while ensuring that all three splits cover all four scenarios. Specifically, we allocate \textbf{382 training batches} (38,200 mixtures), \textbf{76 validation batches} (7,600 mixtures), and \textbf{104 held-out test batches} (10,400 mixtures). This donor-disjoint protocol prevents both batch-level and donor-level leakage during training and model selection. To assess out-of-distribution generalization to an unseen organ, we additionally evaluate a held-out external batch of 100 mixtures from the \textbf{anterior cingulate cortex} (\textbf{CELLxGENE} dataset), a tissue completely absent from training, with cerebral cortex endothelial and vascular leptomeningeal cells excluded and held-out cells used as references.
+To evaluate transfer to a tissue absent from training, we constructed one additional batch from anterior cingulate cortex (ACC) data obtained through CELLxGENE.
+% TODO: Add the ACC dataset ID, source citation, donor and cell counts, and the
+% reason for excluding the two cell types once the data provider confirms them.
+After excluding cerebral cortex endothelial cells and vascular leptomeningeal cells, we generated 100 mixtures of 5,000 cells each across 10 types and 800 marker genes.
+We added no Gaussian noise and used cells held out from mixture generation to construct a complete same-donor reference.
+This external batch was separate from the 562 batches in Table~\ref{tab:dataset_stats}.

@@ -1,7 +1,7 @@
 \begin{abstract}
-Bulk RNA sequencing measures gene expression across a mixture of cells, obscuring the contributions of individual cell types.
-Many deconvolution methods use single-cell references to estimate cell-type proportions and expression profiles.
-Yet references may omit cell types present in the mixture, and expression profiles can vary across donors.
+Understanding cellular heterogeneity is essential for studying tissue function and disease.
+While single-cell RNA sequencing remains costly for large-scale studies, computational deconvolution enables the estimation of cell-type proportions and expression profiles from bulk RNA-sequencing data.
+However, the single-cell references used for deconvolution may omit relevant cell types or exhibit donor-specific expression differences that compromise estimation accuracy.
 We propose a semi-reference framework that uses weighted nonnegative matrix factorization (NMF) to recover expression profiles from bulk mixtures.
 We match these profiles to available references while retaining unmatched components.
 An attention model uses matched references to refine the profiles, then projects both profiles and mixtures into a shared coordinate system to estimate cell-type proportions.

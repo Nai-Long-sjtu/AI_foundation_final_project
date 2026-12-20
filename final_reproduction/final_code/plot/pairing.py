@@ -31,6 +31,7 @@ def pairing_comparison(records, output):
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")
         ax.xaxis.label.set_size(12)
         ax.yaxis.label.set_size(12)
+        ax.yaxis.labelpad = 14
         box = ax.get_position()
         colorbar = cax.get_position()
         if height is None:

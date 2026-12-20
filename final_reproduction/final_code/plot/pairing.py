@@ -8,12 +8,12 @@ from .common import label_panels, plot_rmse_matrix, plt, save
 
 
 def pairing_comparison(records, output):
-    panel_width, gap = 5.2, 2.06
+    panel_width, gap = 5.55, 2.06
     left, right = 1.69, .79
     fig_width = left + len(records) * panel_width + (len(records) - 1) * gap + right
-    fig = plt.figure(figsize=(fig_width, 6.8))
+    fig = plt.figure(figsize=(fig_width, 7.16))
     outer = fig.add_gridspec(1, 3, left=left / fig_width, right=1 - right / fig_width,
-                             bottom=.12, top=.895, wspace=gap / panel_width)
+                             bottom=.12, top=.90, wspace=gap / panel_width)
     panels, colorbars = [], []
     height = None
     for slot, record in zip(outer, records, strict=True):
@@ -22,7 +22,9 @@ def pairing_comparison(records, output):
         cax = fig.add_subplot(inner[1])
         data = (np.asarray(record["rmse"]), record["rows"], record["columns"], record["matches"])
         n_rows, n_cols = data[0].shape
-        plot_rmse_matrix(ax, cax, *data, label_width=12, label_size=9, row_label_size=10.2)
+        plot_rmse_matrix(ax, cax, *data, label_width=12, label_size=10, row_label_size=10)
+        ax.xaxis.label.set_size(11)
+        ax.yaxis.label.set_size(11)
         box = ax.get_position()
         colorbar = cax.get_position()
         if height is None:

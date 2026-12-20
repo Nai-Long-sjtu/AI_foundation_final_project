@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cellular Deconvolution · Scientific Editorial</title>
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+:root{--stage-bg:#17292a;--slide-bg:#faf8f0;--red:#ae3827;--teal:#096f67;--ink:#192f31;--grey:#526568}
+*{box-sizing:border-box}
+body{font:36px/1.36 "Segoe UI",sans-serif;color:var(--ink)}
+header,footer{position:absolute;left:100px;right:100px;display:flex;justify-content:space-between;align-items:center}
+header{top:53px;border-bottom:2px solid;padding-bottom:20px;text-transform:uppercase;letter-spacing:3px;font:bold 26px Georgia}
+header span:first-child,em,.red{color:var(--red)}
+footer{bottom:43px;padding-top:20px;border-top:1px solid #97a39e;font:28px Georgia;color:var(--grey)}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1,h2,h3,.math{font-family:Georgia,serif;line-height:1.1}
+h1,h2,.lead,.authors,.note,figure{position:absolute;left:100px}
+h1{top:235px;font-size:96px;letter-spacing:-3px}
+h1 em{display:block}
+.authors{top:777px;font-size:38px}
+.authors:before{content:"";width:110px;height:5px;background:var(--red);display:block;margin-bottom:34px}
+h2{top:156px;font-size:82px;letter-spacing:-2.8px}
+.lead{top:277px;font-size:37px;color:var(--grey)}
+canvas{position:absolute;right:44px;top:164px;width:856px;height:856px}
+figure{margin:0;top:382px;width:1720px;height:554px}
+svg{overflow:visible}
+text{font-family:"Segoe UI",sans-serif;fill:var(--ink);font-size:34px}
+.serif{font-family:Georgia,serif}
+.note{left:1160px;width:650px;top:388px}
+.note h3{font-size:48px;margin-bottom:20px}
+.note p{margin-bottom:42px;font-size:34px}
+.math{font-size:47px}
+.green{color:var(--teal)}
+#equation{position:absolute;left:100px;right:100px;top:829px;text-align:center;padding-top:33px;border-top:1px solid #b4bfb8}
+#plot{position:absolute;left:144px;top:281px;width:720px;height:690px}
+#steps{position:absolute;left:998px;top:333px;right:100px}
+#steps h3{font-size:55px;letter-spacing:-1px;margin:34px 0 26px}
+#steps p{font-size:36px;margin:18px 0 30px}
+#steps .math{font-size:50px;margin:35px 0}
+button{cursor:pointer;color:inherit;background:none;border:0;font:inherit}
+#steps button{font:29px Georgia;border-top:4px solid #c5cdc7;width:175px;text-align:left;padding:16px 0 0;margin-right:18px;color:var(--grey)}
+#steps button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+#steps strong{display:block;font:60px Georgia;color:var(--teal)}
+nav{bottom:0!important;background:var(--stage-bg);color:white;font-size:15px;height:46px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+nav button{padding:6px 13px;border-radius:4px}
+nav button:hover,nav button[aria-pressed=true]{background:#faf8f0;color:var(--ink)}
+nav output{font:15px Consolas;padding:0 12px}
+:fullscreen nav{display:none}
+@media(max-width:630px){nav button{padding:5px}nav span{display:none}}
+</style>
+<main class="deck-viewport"><div class="deck-stage">
+<section class="slide">
+<header><span>Foundations of Artificial Intelligence</span><span>Final Project</span></header>
+<h1>Semi-reference<br>Cellular Deconvolution<br>Based on <em>NMF and Attention</em></h1>
+<div class="authors">Xiuyuan Lu　·　Xiang Shi　·　Chenyu Zhang</div>
+<canvas width="1712" height="1712" aria-label="Illustration of a tissue section with several distinct cell types"></canvas>
+</section>
+<section class="slide">
+<header><span>Motivation</span><span>Cellular Deconvolution</span></header>
+<h2>More immune cells, <em>or more expression?</em></h2>
+<p class="lead">A tumor sample shows twice the bulk expression of an immune gene. What changed?</p>
+<figure><svg id="samples" viewBox="0 0 1720 554" role="img" aria-label="Four immune cells expressing five units each give the same bulk average as two expressing ten units each."></svg></figure>
+<footer><span>Illustrative example · Only immune cells express this gene. Each small red dot represents one unit.</span><span>01</span></footer>
+</section>
+<section class="slide">
+<header><span>Approach</span><span>Expression profiles</span></header>
+<h2>Which profiles can a component <em>use?</em></h2>
+<p class="lead">Each query can use all NMF components and, if available, its own matched reference.</p>
+<figure><svg id="mask" viewBox="0 0 1720 554" role="img" aria-label="Three queries can access all component profiles. Only the first two have a matched reference."></svg></figure>
+<div class="note"><h3 class="green">Matched component</h3><p>C₁ can use R₁. A +2 bias favors that reference, while the mask blocks R₂.</p>
+<h3 class="red">Unmatched component</h3><p>C₃ still draws on all three components to update its profile.</p></div>
+<div id="equation" class="math"><i>E</i>′ = [ <i>E</i> + softmax(4<i>QK</i><sub>s</sub>ᵀ + <span class="red"><i>B</i></span>) <i>V</i> ]₊</div>
+<footer><span>Illustrative attention mask · Entries show the bias B before softmax, not the learned weights.</span><span>02</span></footer>
+</section>
+<section class="slide">
+<header><span>Approach</span><span>Proportion estimation</span></header>
+<h2>A learned <em>shared projection</em></h2>
+<svg id="plot" viewBox="0 0 720 690" role="img" aria-label="Two expression profiles and their 80 to 20 mixture undergo the same linear transformation."></svg>
+<div id="steps"><div id="tabs"></div><div id="explain" aria-live="polite"></div></div>
+<footer><span>Two-type example · Ideal recovery assumes independent profiles, exact mixing and no regularization.</span><span>03</span></footer>
+</section>
+</div></main>
+<nav class="deck-controls" aria-label="Preview controls">
+<button data-go="-1" aria-label="Previous">←</button>
+<button data-slide="0">1<span>　Title</span></button><button data-slide="1">2<span>　Motivation</span></button><button data-slide="2">3<span>　Attention</span></button><button data-slide="3">4<span>　Projection</span></button>
+<output></output><button data-go="1" aria-label="Next">→</button><button id="full">F<span>　Full screen</span></button>
+</nav>
+<script>
+const $=selector=>document.querySelector(selector);
+const ink='#192f31',red='#ae3827',teal='#096f67',paper='#faf8f0',grey='#526568';
+let seed=709;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+// Hand-drawn membrane contours and stippled nuclei, generated once at 2x resolution.
+function drawTissue(){
+ const ctx=$('canvas').getContext('2d');ctx.scale(2,2);ctx.translate(428,428);
+ function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}
+ function outline(r,phase){
+  const path=new Path2D();
+  for(let i=0;i<=100;i++){
+   const a=i*Math.PI/50,d=r*(1+.073*Math.cos(3*a+phase)+.045*Math.cos(5*a)+.03*Math.sin(7*a+phase));
+   path.lineTo(d*Math.cos(a),d*Math.sin(a))
+  }path.closePath();return path
+ }
+ function cell(x,y,r,c){
+  ctx.save();ctx.translate(x,y);ctx.rotate(random()*6.28);
+  const phase=random()*6,shape=outline(r,phase);
+  ctx.fillStyle=paper;ctx.fill(shape);ctx.fillStyle=c+'22';ctx.fill(shape);
+  ctx.strokeStyle=c;ctx.lineWidth=1.9;ctx.stroke(shape);ctx.clip(shape);
+  ctx.save();ctx.scale(.92,.92);ctx.lineWidth=.8;ctx.stroke(shape);ctx.restore();
+  for(let j=0;j<r*7;j++){
+   const a=random()*6.28,l=Math.sqrt(random())*r;
+   circle(Math.cos(a)*l,Math.sin(a)*l,.3+random()*1.1,c+'75')
+  }
+  for(let j=0;j<8;j++){
+   ctx.rotate(Math.PI*.25);ctx.beginPath();ctx.ellipse(.68*r,0,.038*r,.112*r,random(),0,Math.PI*2);ctx.strokeStyle=c+'ad';ctx.lineWidth=1.3;ctx.stroke()
+  }
+  ctx.translate(-.11*r,.05*r);ctx.scale(1,.81);
+  const nucleus=outline(.48*r,phase+3);ctx.fillStyle=c;ctx.fill(nucleus);ctx.clip(nucleus);
+  for(let j=0;j<r*2;j++)circle((random()-.5)*r,(random()-.5)*r,random()*1.5,paper+'70');
+  circle(-.15*r,.1*r,.115*r,paper+'bb');circle(.18*r,-.17*r,.07*r,paper+'77');ctx.restore()
+ }
+ for(let i=0;i<120;i++){
+  ctx.rotate(Math.PI/60);ctx.strokeStyle=teal;ctx.lineWidth=i%10?1:2;ctx.beginPath();ctx.moveTo(392,0);ctx.lineTo(i%10?397:407,0);ctx.stroke()
+ }
+ ctx.beginPath();ctx.arc(0,0,381,0,Math.PI*2);ctx.strokeStyle='#a4b7ac';ctx.lineWidth=1;ctx.stroke();ctx.clip();
+ const cells=[];
+ for(let n=0;n<4500;n++){
+  let x=random()*800-400,y=random()*800-400;
+  if(Math.hypot(x,y)>400)continue;
+  let r=Math.min(74-n/90,...cells.map(([a,b,d])=>Math.hypot(x-a,y-b)-d-3));
+  if(r<15)continue;
+  cells.push([x,y,r]);cell(x,y,r,random()<.26?red:random()<.6?teal:'#58748a')
+ }
+}
+drawTissue();
+function text(x,y,value,size=34,color=ink,serif=false,anchor='middle'){
+ return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${serif?'serif':''}" style="font-size:${size}px;fill:${color}">${value}</text>`
+}
+function line(x,y,u,v,c='#a8b5ad',w=1,dash=''){
+ return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash||'none'}"/>`
+}
+function circle(x,y,r,c){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`}
+function sampleCell(x,y,amount){
+ const c=amount?red:'#648481';
+ let shape=`<g transform="translate(${x} ${y}) rotate(${random()*360})"><path d="M-41 0 Q-42 -38 -6 -41 Q34 -46 41 -8 Q48 30 11 40 Q-35 48 -41 0Z" fill="${c}19" stroke="${c}" stroke-width="2.4"/>`;
+ shape+=circle(0,0,amount?15:20,c)+circle(-5,4,5,paper+'aa');
+ for(let i=0;i<amount;i++)shape+=circle(29*Math.cos(i*6.283/amount),29*Math.sin(i*6.283/amount),5.7,red);
+ return shape+'</g>'
+}
+function samples(){
+ let art='';
+ const counts=[[1,8],[1,3,5,8],[1,8]];
+ ['Baseline','More immune cells','Higher expression per cell'].forEach((label,i)=>{
+  const x=280+i*580,value=i===2?10:5;
+  if(i)art+=line(x-290,0,x-290,540);
+  art+=text(x,46,label,43,i?red:ink,true);
+  for(let j=0;j<10;j++)art+=sampleCell(x+(j%5-2)*99,139+104*Math.floor(j/5),counts[i].includes(j)?value:0);
+  art+=text(x,357,counts[i].length+' immune cells out of 10',33);
+  art+=text(x,406,value+' units per immune cell',33,grey);
+  art+=text(x,516,(i===1?'40%':'20%')+' × '+value+' = '+(i?2:1),52,i?red:ink,true)
+ });
+ $('#samples').innerHTML=art;
+}
+samples();
+function attention(){
+ let a=text(452,33,'NMF components',34,ink,true)+text(865,33,'References',34,teal,true);
+ a+=line(216,53,686,53)+line(710,53,1024,53)+text(90,101,'Query',30,grey);
+ ['C₁','C₂','C₃','R₁','R₂'].forEach((name,j)=>a+=text(292+j*164,105,name,36,j<3?ink:teal));
+ for(let i=0;i<3;i++){
+  let y=127+i*91;a+=text(90,y+52,['C₁','C₂','C₃'][i],40,i===2?red:ink);
+  for(let j=0;j<5;j++){
+   const match=j===i+3,allowed=j<3;
+   a+=`<rect x="${216+164*j}" y="${y}" width="152" height="80" fill="${match?teal:allowed?'#dbe9e2':'#eee2d9'}"/>`;
+   a+=text(292+j*164,y+53,allowed?'0':match?'+2':'−∞',40,allowed?ink:match?paper:red,true)
+  }
+ }
+ $('#mask').innerHTML=a;
+}
+attention();
+const plot=$('#plot'),ox=84,oy=595,L=520;
+let base='';
+for(let i=0;i<=5;i++){
+ const d=L*i/5;base+=line(ox+d,oy,ox+d,oy-L,'#d6ded6')+line(ox,oy-d,ox+L,oy-d,'#d6ded6')
+}
+base+=line(ox,oy,ox+L+42,oy,grey,2)+line(ox,oy,ox,oy-L-32,grey,2);
+base+=text(ox-22,oy+35,'0',28,grey)+text(ox-25,oy-L+9,'1',28,grey)+text(ox+L,oy+42,'1',28,grey);
+plot.innerHTML=base+'<g id="geometry"></g>';
+function vector(x,y,c,width){
+ const a=Math.atan2(y-oy,x-ox)*180/Math.PI;
+ return line(ox,oy,x,y,c,width)+`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0L-23 -10V10Z" fill="${c}"/>`
+}
+// Interpolate the shared linear map, keeping x(t) = .8 e1(t) + .2 e2(t) at every frame.
+function geometry(t,reveal){
+ const x2=ox+L*.96*(1-t),y2=oy-L*(.28+.72*t);
+ const x=.8*(ox+L)+.2*x2,y=.8*oy+.2*y2;
+ const mapped=t>.995;
+ let a='';
+ if(t===0){
+  a+=text(ox+35,oy-451,'e₁ = (1, 0)',36,teal,true,'start');
+  a+=text(ox+35,oy-395,'e₂ = (0.96, 0.28)',36,red,true,'start');
+ }
+ // Track equal increments of the mixing coefficient on the segment.
+ a+=line(x2,y2,ox+L,oy,'#879b93',2,'7 7');
+ for(let i=1;i<5;i++){
+  a+=circle(ox+L+(x2-ox-L)*i/5,oy+(y2-oy)*i/5,4.5,grey);
+ }
+ if(t>.995){
+  a+=line(x,y,x,oy,ink,2,'6 6')+line(x,y,ox,y,ink,2,'6 6');
+  a+=text(x,oy+42,'0.8',31)+text(ox-37,y+10,'0.2',31)
+ }
+ a+=vector(ox+L,oy,teal,6)+vector(x2,y2,red,6)+vector(x,y,ink,4);
+ a+=circle(x,y,10,ink)+circle(ox,oy,6,ink);
+ a+=text(ox+L+48,oy+10,mapped?'e₁F':'e₁',40,teal,true)+text(x2+34,y2-14,mapped?'e₂F':'e₂',40,red,true);
+ a+=text(x+36,y-10,mapped?'xF':'x',44,ink,true);
+ if(reveal&&t===0)a+=text(ox+L/2,oy-315,'e₁ · e₂ = 0.96',40,grey,true);
+ $('#geometry').innerHTML=a;
+}
+const captions=[
+ ['Mix two profiles','The two cell types express many of the same genes. Their unit vectors point in nearly the same direction.','<span class="green">0.8 e₁</span> + <span class="red">0.2 e₂</span> = x','True mix: 80% / 20%'],
+ ['Compare similarities','Both dot products are large. Normalizing them gives nearly equal shares, even though the mixture is 80% / 20%.','x · e₁ = 0.992<br>x · e₂ = 0.968','50.6% / 49.4%'],
+ ['Apply the same map','Transform both profiles and the mixture together. If the profiles become unit axes, the mixture coordinates give the proportions.','xF = 0.8 e₁F + 0.2 e₂F','Ideal coordinates: (0.8, 0.2)'],
+ ['Estimate proportions','The model learns gene scales and a ridge parameter to stabilize the map when profiles overlap.','Z<sub>X</sub> = X<sub>w</sub> F<sub>θ</sub>　 Z<sub>E</sub> = E<sub>w</sub> F<sub>θ</sub>','']
+];
+let position=0,progress=0,frame=0;
+function project(step,instant){
+ $('#tabs').innerHTML=['Mix','Compare','Project','Model'].map((v,i)=>`<button data-step="${i}" aria-pressed="${i===step}">${i+1}　${v}</button>`).join('');
+ const [title,body,eq,result]=captions[step];
+ $('#explain').innerHTML='<h3>'+title+'</h3><p>'+body+'</p><div class="math">'+eq+'</div>'+(step===3?'<p>Learned scores are clipped at zero and normalized. The diagram shows the ideal limit.</p>':'<strong>'+result+'</strong>');
+ cancelAnimationFrame(frame);
+ const target=step>=2?1:0,start=progress,time=performance.now(),duration=Math.abs(target-start)*1100;
+ if(instant||!duration||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  progress=target;geometry(progress,step===1);return
+ }
+ function tick(now){
+  const f=Math.min(1,Math.max(0,(now-time)/duration));
+  progress=start+(target-start)*f*f*(3-2*f);
+  if(f===1)progress=target;
+  geometry(progress,step===1);
+  if(f<1)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function go(next){
+ const previous=position;
+ position=Math.max(0,Math.min(6,next));
+ const page=Math.min(position,3);
+ document.querySelectorAll('section').forEach((node,i)=>node.classList.toggle('active',i===page));
+ document.querySelectorAll('[data-slide]').forEach((b,i)=>b.setAttribute('aria-pressed',i===page));
+ $('output').textContent=page===3?'Step '+(position-2)+'/4':'';
+ if(page===3)project(position-3,previous<3);else cancelAnimationFrame(frame);
+ history.replaceState(null,'','#'+(page+1)+(page===3?'-'+(position-2):''))
+}
+function fit(){
+ const h=innerHeight-(document.fullscreenElement?0:46),scale=Math.min(innerWidth/1920,h/1080);
+ $('.deck-stage').style.transform=`translate(${(innerWidth-1920*scale)/2}px,${(h-1080*scale)/2}px) scale(${scale})`
+}
+function fullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+document.onclick=e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const d=b.dataset;
+ if('slide' in d)go(+d.slide);
+ if('step' in d)go(3+Number(d.step));
+ if('go' in d)go(position+Number(d.go));
+ if(b.id==='full')fullscreen()
+};
+document.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(position+1)}
+ if(['ArrowLeft','PageUp'].includes(e.key))go(position-1);
+ if(/^[1-4]$/.test(e.key))go(+e.key-1);
+ if(e.key.toLowerCase()==='f')fullscreen();
+ if(e.key.toLowerCase()==='r'&&position>=3)go(3)
+};
+onresize=fit;document.onfullscreenchange=fit;
+const hash=location.hash.match(/^#([1-4])(?:-([1-4]))?$/);
+fit();go(hash?+hash[1]-1+(hash[1]==='4'?Number(hash[2]||1)-1:0):0);
+</script></html>

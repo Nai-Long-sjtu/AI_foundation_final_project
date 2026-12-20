@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cellular Deconvolution · Visual studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17191d;color:white;font-family:"Segoe UI",sans-serif}main{position:fixed;inset:0 0 58px;display:grid;place-items:center;overflow:hidden}
+.slide{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform:translate(-50%,-50%) scale(var(--scale));background:var(--bg);color:var(--ink);font-size:35px}
+.a{--bg:#faf8f1;--ink:#192f31;--accent:#ae3a29;--other:#10786e;--muted:#566666;--headline:Georgia,serif}
+.b{--bg:#07172a;--ink:#f1f7ff;--accent:#55edcf;--other:#ffac7c;--muted:#aec2da;--headline:"Segoe UI",sans-serif;background:radial-gradient(ellipse at 90% 42%,#102d43,transparent 65%),var(--bg)}
+.c{--bg:#f6f3e9;--ink:#162bc2;--accent:#162bc2;--other:#162bc2;--muted:#3648a9;--headline:"Times New Roman",serif;background-image:linear-gradient(#233ace10 1px,transparent 1px),linear-gradient(90deg,#233ace10 1px,transparent 1px);background-size:48px 48px}
+header,footer{position:absolute;left:100px;right:100px;display:flex;justify-content:space-between;align-items:center;font:26px Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+header{top:58px;padding-bottom:22px;border-bottom:2px solid}footer{bottom:48px;border-top:1px solid;padding-top:18px;text-transform:none;letter-spacing:0;color:var(--muted);font-size:28px}
+.a header{font:bold 26px Georgia;letter-spacing:3px}.a header span:first-child,.b header span:first-child{color:var(--accent)}
+.b header{border-color:#394e62}.b header span:first-child:before{content:"";display:inline-block;background:var(--accent);width:15px;height:15px;border-radius:50%;margin-right:18px}
+h1,h2{font:normal 90px/1.06 var(--headline);position:absolute;margin:0;left:100px;top:162px;letter-spacing:-3px}
+h1{font-size:100px;top:254px;line-height:1.08}em{color:var(--accent)}.b h1,.b h2{font-weight:600;letter-spacing:-4px}.b h1{font-size:94px;top:244px}.b h2{font-size:81px}.b em{font-style:normal}
+.c h1{text-align:center;top:193px;right:100px;font-size:111px;line-height:1.03}.c h2{font-size:100px}
+.auth{position:absolute;left:105px;top:797px;font-size:37px;word-spacing:2px}.a .auth:before{display:block;content:"";width:106px;background:var(--accent);height:5px;margin-bottom:31px}
+.c .auth{top:898px;right:105px;text-align:center;font:34px Consolas}
+svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}svg text{font-family:"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}.c svg text{font-family:Consolas,monospace}
+.sub{position:absolute;top:289px;left:105px;color:var(--muted);font-size:37px}
+nav{position:fixed;bottom:0;width:100%;height:58px;display:flex;justify-content:center;align-items:center;gap:6px;background:#17191d}
+button{font:15px "Segoe UI",sans-serif;border:0;background:transparent;color:#c7cbd2;cursor:pointer;padding:7px 14px;border-radius:5px}button:hover{background:#333840}button[aria-pressed=true]{color:#15171a;background:#f1f2f4}i{height:22px;border-left:1px solid #51545a;margin:0 15px}
+@media(max-width:760px){button{padding:7px 6px}button span,i{display:none}}
+:fullscreen main{bottom:0}:fullscreen nav{display:none}
+</style>
+<main><section class="slide"></section></main>
+<nav aria-label="样页比较"></nav>
+<script>
+const stage=document.querySelector('section'),nav=document.querySelector('nav');
+const styles=['期刊','荧光','蓝图'],pages=['封面','方法','实验'];
+let [s,p]=/^#[abc][123]$/.test(location.hash)?['abc'.indexOf(location.hash[1]),+location.hash[2]-1]:[0,0];
+const ink='var(--ink)',accent='var(--accent)',other='var(--other)',muted='var(--muted)',bg='var(--bg)';
+const line=(x,y,a,b,c=ink,w=2,o=1)=>'<path d="M'+x+' '+y+'L'+a+' '+b+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'"/>';
+const txt=(x,y,t,size=34,c=ink,anchor='middle',weight=400)=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="${anchor}" font-weight="${weight}">${t}</text>`;
+const dot=(x,y,r,c,o=1)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" opacity="${o.toFixed(2)}"/>`;
+const rect=(x,y,w,h,c,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${o}"/>`;
+let seed;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function tissue(){
+ let art='';
+ for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){
+ const x=1480+128*(i+.5*(j&1))+rand()*14,y=547+114*j+rand()*14;
+ if(Math.hypot(x-1480,y-547)>390)continue;
+ const c=[other,accent,'#576e81'][Math.floor(rand()*3)],r=51+rand()*10;
+ let points=Array.from({length:12},(_,k)=>{let a=k*Math.PI/6,l=r*(.86+rand()*.25);return [l*Math.cos(a),l*Math.sin(a)]});
+ let d='M';points.forEach(([a,b],k)=>{let [u,v]=points[(k+1)%12];d+=((a+u)/2)+' '+((b+v)/2)+' Q'+u+' '+v+' '});d=d.slice(0,d.lastIndexOf(' Q'))+' Z';
+ art+=`<g transform="translate(${x} ${y}) rotate(${rand()*360})"><path d="${d}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="2.7"/><path d="${d}" transform="scale(.92)" fill="none" stroke="${c}" opacity=".6"/><ellipse cx="-7" cy="3" rx="23" ry="17" fill="${c}" opacity=".83"/>`;
+ for(let k=0;k<155;k++){let a=rand()*6.28,l=Math.sqrt(rand())*r*.76;art+=dot(l*Math.cos(a),l*Math.sin(a),rand()*1.9+.4,c,rand()*.7)}
+ art+=dot(-14,1,6,bg,.68)+dot(1,9,3,bg,.8)+'</g>';
+ }return '<g transform="translate(282 93) scale(.83)">'+art+'</g>'
+}
+function glow(){
+ let art='<defs><radialGradient id="halo"><stop stop-color="#5ff4ef" stop-opacity=".15"/><stop offset="1" stop-color="#54edff" stop-opacity="0"/></radialGradient></defs>'+dot(1490,555,540,'url(#halo)');
+ for(let j=0;j<3;j++)for(let k=0;k<2350;k++){
+ let u=rand(),a=6.283*rand(),r=(46+66*Math.sin(u*3.14))*Math.pow(rand(),.55),x=1485+Math.cos(a)*r+222*Math.sin(7*u+j*2.09),y=525+(u-.5)*690+Math.sin(a)*r*.8;
+ art+=dot(x,y,.8+rand()*2.9,['#5fffe3','#73acff','#ffab89'][j],.14+rand()*.79)
+ }return art
+}
+function pixels(){
+ let a='';for(let i=0;i<67;i++)for(let j=0;j<10;j++){
+ let h=5+3.8*Math.cos(i*.26);let opacity=(j<h?.85:.22)*(.3+rand()*.8);
+ if(rand()>.14)a+=rect(158+i*24,566+j*24,21,21,ink,opacity.toFixed(2))
+ }return a
+}
+function cover(){
+ let title=['Semi-reference<br>Cellular Deconvolution<br>Based on<br><em>NMF and Attention</em>','Semi-reference<br>Cellular Deconvolution<br>Based on<br><em>NMF and Attention</em>','Semi-reference Cellular Deconvolution<br>Based on <em>NMF and Attention</em>'][s];
+ return '<svg>'+[tissue,glow,pixels][s]()+'</svg><h1>'+title+'</h1><div class="auth">Xiuyuan Lu　·　Xiang Shi　·　Chenyu Zhang</div>'
+}
+function method(){
+ const P=[[.8,.2],[.5,.5],[.2,.8]],E=[[9,7,2,1],[1,3,6,8]],X=P.map(([a,b])=>E[0].map((v,i)=>a*v+b*E[1][i]));
+ let art='';
+ function matrix(cx,name,label,rows,unit){
+ const w=unit*rows[0].length,h=rows.length*92;
+ art+=txt(cx,437,name,67,ink,'middle',600)+txt(cx,496,label,37);
+ rows.forEach((row,j)=>row.forEach((v,i)=>{
+ let x=cx-w/2+i*unit,y=690-h/2+j*92,c=name==='X'?ink:([accent,other][name==='P'?i:j]),o=.06+.88*v/(name==='P'?1:9);
+ art+=rect(x+3,y+3,unit-6,86,c,(o>.55?.78+.22*(o-.55):o*.68).toFixed(3))+txt(x+unit/2,y+58,name==='P'?Math.round(v*100)+'%':+v.toFixed(1),36,o>.55?bg:ink,'middle',600)
+ }));
+ art+=txt(cx,906,{'X':'3 mixtures × 4 genes','P':'3 mixtures × 2 types','E':'2 types × 4 genes'}[name],31,muted)
+ }
+ matrix(390,'X','Bulk expression',X,133);matrix(960,'P','Cell proportions',P,168);matrix(1530,'E','Expression profiles',E,133);
+ art+=txt(726,713,'≈',79)+txt(1196,713,'×',74);
+ return '<h2>What makes up a bulk sample?</h2><div class="sub">Each mixture combines the same cell types in different proportions.</div><svg>'+art+'</svg>'
+}
+// Report Fig. 4A. Median per-mixture MAE (pp), rounded to three decimals.
+function results(){
+ const data=[[.842,.472,.672],[.819,.507,.654],[.784,2.871,.614],[.865,2.731,.697]];
+ let a='';
+ for(let k=0;k<2;k++){
+ let x=108+890*k;
+ a+=txt(x,412,k?'Cross-donor':'Same-donor',48,ink,'start',600)+line(x,439,x+805,439,ink,2,.5)
+ for(let j=0;j<2;j++){
+ let y=493+241*j,values=data[2*k+j];
+ a+=txt(x,y,j?'One type missing':'Complete reference',31,muted,'start',600);
+ values.forEach((v,i)=>{
+ const t=y+51+47*i,best=v===Math.min(...values),c=s===2?ink:[muted,other,accent][i];
+ a+=txt(x,t,['NMF','Solver','Attention'][i],32,c,'start',best?700:400)+rect(x+175,t-21,462,16,ink,.08)+rect(x+175,t-21,v*154,16,c,s===2?[.4,.66,1][i]:1)+txt(x+780,t,v.toFixed(3),34,c,'end',best?700:400);
+ if(best)a+=dot(x+660,t-12,7,c)
+ })
+ }
+ }
+ return '<h2>The ranking changes across donors</h2><div class="sub">Median proportion MAE in percentage points (pp). Lower is better.</div><svg>'+a+'</svg>'
+}
+function render(){
+ seed=368;stage.className='slide '+'abc'[s];
+ stage.innerHTML='<header><span>'+['Foundations of Artificial Intelligence','Cellular deconvolution','Proportion estimates'][p]+'</span><span>'+['Final Project','Mixture model','Test results'][p]+'</span></header>'+[cover,method,results][p]()+(p?'<footer><span>'+(p===1?'Illustrative example　/　Each row of P sums to 100%.':'Tabula Sapiens 2.0　/　104 held-out pseudo-bulk batches')+'</span><span>'+(p===1?'X ≈ PE':'●  Lowest median in each setting')+'</span></footer>':'');
+ nav.innerHTML=styles.map((v,i)=>`<button aria-pressed="${s===i}" onclick="choose(${i},p)">${'ABC'[i]}<span>　${v}</span></button>`).join('')+'<i></i>'+pages.map((v,i)=>`<button aria-pressed="${p===i}" onclick="choose(s,${i})">${i+1}<span>　${v}</span></button>`).join('')+'<i></i><button onclick="full()">全屏 F</button>';
+}
+function choose(a,b){s=a;p=b;history.replaceState(null,'','#'+'abc'[s]+(p+1));render()}
+function fit(){stage.style.setProperty('--scale',Math.min(innerWidth/1920,stage.parentElement.clientHeight/1080))}
+function full(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+onresize=fit;document.onfullscreenchange=fit;
+onkeydown=e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;let k=e.key.toLowerCase();if('abc'.split('').includes(k))choose('abc'.indexOf(k),p);if(['1','2','3'].includes(k))choose(s,+k-1);if(k==='arrowright')choose(s,(p+1)%3);if(k==='arrowleft')choose(s,(p+2)%3);if(k==='f')full()};
+render();fit()
+</script></html>
+

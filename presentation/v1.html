@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cellular Deconvolution · Final Project · V1</title>
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0s !important;
+    }
+}
+
+
+:root{--stage-bg:#17292a;--slide-bg:#faf8f0;--red:#ae3827;--teal:#096f67;--ink:#192f31;--grey:#526568}
+*{box-sizing:border-box}
+body{font:36px/1.36 "Segoe UI",sans-serif;color:var(--ink)}
+header,footer{position:absolute;left:100px;right:100px;display:flex;justify-content:space-between;align-items:center}
+header{top:53px;border-bottom:2px solid;padding-bottom:20px;text-transform:uppercase;letter-spacing:3px;font:bold 26px Georgia}
+header span:first-child,em,.red{color:var(--red)}
+footer{bottom:43px;padding-top:20px;border-top:1px solid #97a39e;font:28px Georgia;color:var(--grey)}
+h1,h2,h3,p{margin:0;font-weight:400}
+h1,h2,h3,.math{font-family:Georgia,serif;line-height:1.1}
+h1,h2,.lead,.authors,.note,figure{position:absolute;left:100px}
+h1{top:235px;font-size:96px;letter-spacing:-3px}
+h1 em{display:block}
+.authors{top:777px;font-size:38px}
+.authors:before{content:"";width:110px;height:5px;background:var(--red);display:block;margin-bottom:34px}
+h2{top:156px;font-size:82px;letter-spacing:-2.8px}
+.lead{top:277px;font-size:37px;color:var(--grey)}
+canvas{position:absolute;right:44px;top:164px;width:856px;height:856px}
+figure{margin:0;top:382px;width:1720px;height:554px}
+svg{overflow:visible}
+text{font-family:"Segoe UI",sans-serif;fill:var(--ink);font-size:34px}
+.serif{font-family:Georgia,serif}
+.note{left:1160px;width:650px;top:388px}
+.note h3{font-size:48px;margin-bottom:20px}
+.note p{margin-bottom:42px;font-size:34px}
+.math{font-size:47px}
+.green{color:var(--teal)}
+#equation{position:absolute;left:100px;right:100px;top:829px;text-align:center;padding-top:33px;border-top:1px solid #b4bfb8}
+#plot{position:absolute;left:144px;top:281px;width:720px;height:690px}
+#steps{position:absolute;left:998px;top:333px;right:100px}
+#steps h3{font-size:55px;letter-spacing:-1px;margin:34px 0 26px}
+#steps p{font-size:36px;margin:18px 0 30px}
+#steps .math{font-size:50px;margin:35px 0}
+button{cursor:pointer;color:inherit;background:none;border:0;font:inherit}
+#steps button{font:29px Georgia;border-top:4px solid #c5cdc7;width:175px;text-align:left;padding:16px 0 0;margin-right:18px;color:var(--grey)}
+#steps button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+#steps strong{display:block;font:60px Georgia;color:var(--teal)}
+nav{bottom:0!important;background:var(--stage-bg);color:white;font-size:15px;height:46px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+nav button{padding:6px 13px;border-radius:4px}
+nav button:hover,nav button[aria-pressed=true]{background:#faf8f0;color:var(--ink)}
+nav output{font:15px Consolas;padding:0 12px}
+:fullscreen nav{display:none}
+@media(max-width:630px){nav button{padding:5px}nav span{display:none}}
+
+.content{position:absolute;top:370px;left:100px;width:1720px;height:570px;font-size:35px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:92px;align-items:center;height:100%}
+.split.wide{grid-template-columns:1.5fr 1fr;gap:70px}
+.content h3{font-size:49px;letter-spacing:-1px;margin-bottom:23px}
+.content p{margin:15px 0 25px}
+.content b{font-weight:600}
+.content small{color:var(--grey);font-size:29px}
+.content table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:34px}
+th,td{text-align:left;padding:21px 17px;border-bottom:1px solid #afbbb5}
+th{font:normal 34px Georgia;color:var(--teal);border-bottom:2px solid}
+td:first-child{font-weight:600}
+.tight td,.tight th{padding:12px 14px;font-size:31px}
+.content .equ{font:50px/1.28 Georgia;margin:25px 0}
+.call{border-left:5px solid var(--red);padding:2px 0 2px 30px;font:41px/1.3 Georgia}
+.stripe{display:flex;align-items:center;border-top:1px solid #83978e;padding:26px 0;gap:36px;min-height:150px}
+.stripe b{font:43px Georgia;min-width:436px;color:var(--teal)}
+.stripe i{font:italic 55px Georgia;color:var(--red);width:70px}
+.content .big{font:105px Georgia;letter-spacing:-4px}
+.content .bar{width:100%;height:16px;background:#dde3dc;margin:9px 0 20px}
+.bar div{height:100%;background:var(--teal)}
+.content .bar .rust{background:var(--red)}
+.methodrow{display:grid;grid-template-columns:180px 1fr 110px;align-items:center;gap:10px;margin:9px 0;font-size:32px;font-variant-numeric:tabular-nums}
+.methodrow .bar{margin:0}.methodrow span:last-child{text-align:right}
+.chart h3{font-size:46px;margin-bottom:15px}
+.chart h4{font-size:31px;font-weight:600;margin:22px 0 8px;border-top:1px solid #83978e;padding-top:12px}
+dialog{color:var(--ink);background:var(--slide-bg);border:none;width:min(960px,94vw);max-height:86vh;padding:24px;font:18px "Segoe UI"}
+dialog::backdrop{background:#142627bd}
+dialog div{columns:2}dialog button{display:block;text-align:left;padding:6px;width:100%;break-inside:avoid}
+dialog button:hover,dialog button:focus{background:#dde9df}
+nav{font-size:16px}nav button{padding:5px 9px}
+.lead{font-size:36px}
+@media(max-width:650px){dialog div{columns:1}nav{font-size:13px}nav button{padding:4px}}
+</style>
+<main class="deck-viewport"><div class="deck-stage">
+<section class="slide">
+<header><span>Foundations of Artificial Intelligence</span><span>Final Project</span></header>
+<h1>Semi-reference<br>Cellular Deconvolution<br>Based on <em>NMF and Attention</em></h1>
+<div class="authors">Xiuyuan Lu　·　Xiang Shi　·　Chenyu Zhang</div>
+<canvas width="1712" height="1712" aria-label="Illustration of a tissue section with several distinct cell types"></canvas>
+</section>
+<section class="slide">
+<header><span>Motivation</span><span>Cellular Deconvolution</span></header>
+<h2>More immune cells, <em>or more expression?</em></h2>
+<p class="lead">A tumor sample shows twice the bulk expression of an immune gene. What changed?</p>
+<figure><svg id="samples" viewBox="0 0 1720 554" role="img" aria-label="Four immune cells expressing five units each give the same bulk average as two expressing ten units each."></svg></figure>
+<footer><span>Illustrative example · Only immune cells express this gene. Each small red dot represents one unit.</span><span>02</span></footer>
+</section>
+<section class="slide"><header><span>Problem</span><span>Mixture model</span></header>
+<h2>One measurement, <em>two unknowns</em></h2><p class="lead">We observe bulk expression X. We want the proportions P and the shared profiles E.</p>
+<div class="content"><svg viewBox="0 0 1720 570"><text x="280" y="72" text-anchor="middle" style="fill:#192f31;font-size:70px" class="serif">X</text><text x="280" y="137" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">Bulk expression</text><rect x="19" y="173.5" width="126" height="87" opacity="0.82" fill="#192f31"/><text x="82" y="230.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">7.4</text><rect x="151" y="173.5" width="126" height="87" opacity="0.82" fill="#192f31"/><text x="214" y="230.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">6.2</text><rect x="283" y="173.5" width="126" height="87" opacity="0.26622222222222225" fill="#192f31"/><text x="346" y="230.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">2.8</text><rect x="415" y="173.5" width="126" height="87" opacity="0.24533333333333332" fill="#192f31"/><text x="478" y="230.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">2.4</text><rect x="19" y="266.5" width="126" height="87" opacity="0.82" fill="#192f31"/><text x="82" y="323.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">5</text><rect x="151" y="266.5" width="126" height="87" opacity="0.82" fill="#192f31"/><text x="214" y="323.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">5</text><rect x="283" y="266.5" width="126" height="87" opacity="0.3288888888888889" fill="#192f31"/><text x="346" y="323.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">4</text><rect x="415" y="266.5" width="126" height="87" opacity="0.355" fill="#192f31"/><text x="478" y="323.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">4.5</text><rect x="19" y="359.5" width="126" height="87" opacity="0.25577777777777777" fill="#192f31"/><text x="82" y="416.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">2.6</text><rect x="151" y="359.5" width="126" height="87" opacity="0.3184444444444444" fill="#192f31"/><text x="214" y="416.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">3.8</text><rect x="283" y="359.5" width="126" height="87" opacity="0.82" fill="#192f31"/><text x="346" y="416.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">5.2</text><rect x="415" y="359.5" width="126" height="87" opacity="0.82" fill="#192f31"/><text x="478" y="416.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">6.6</text><text x="280" y="524" text-anchor="middle" style="fill:#192f31;font-size:33px" class="serif">3 mixtures × 4 genes</text><text x="618" y="334" text-anchor="middle" style="fill:#192f31;font-size:79px" class="serif">≈</text><text x="860" y="72" text-anchor="middle" style="fill:#192f31;font-size:70px" class="serif">P</text><text x="860" y="137" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">Cell proportions</text><rect x="699" y="173.5" width="158" height="87" opacity="0.82" fill="#ae3827"/><text x="778" y="230.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">80%</text><rect x="863" y="173.5" width="158" height="87" opacity="0.214" fill="#096f67"/><text x="942" y="230.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">20%</text><rect x="699" y="266.5" width="158" height="87" opacity="0.355" fill="#ae3827"/><text x="778" y="323.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">50%</text><rect x="863" y="266.5" width="158" height="87" opacity="0.355" fill="#096f67"/><text x="942" y="323.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">50%</text><rect x="699" y="359.5" width="158" height="87" opacity="0.214" fill="#ae3827"/><text x="778" y="416.5" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">20%</text><rect x="863" y="359.5" width="158" height="87" opacity="0.82" fill="#096f67"/><text x="942" y="416.5" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">80%</text><text x="860" y="524" text-anchor="middle" style="fill:#192f31;font-size:33px" class="serif">3 mixtures × 2 types</text><text x="1102" y="334" text-anchor="middle" style="fill:#192f31;font-size:74px" class="serif">×</text><text x="1440" y="72" text-anchor="middle" style="fill:#192f31;font-size:70px" class="serif">E</text><text x="1440" y="137" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">Expression profiles</text><rect x="1179" y="220" width="126" height="87" opacity="0.82" fill="#ae3827"/><text x="1242" y="277" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">9</text><rect x="1311" y="220" width="126" height="87" opacity="0.82" fill="#ae3827"/><text x="1374" y="277" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">7</text><rect x="1443" y="220" width="126" height="87" opacity="0.22444444444444445" fill="#ae3827"/><text x="1506" y="277" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">2</text><rect x="1575" y="220" width="126" height="87" opacity="0.17222222222222222" fill="#ae3827"/><text x="1638" y="277" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">1</text><rect x="1179" y="313" width="126" height="87" opacity="0.17222222222222222" fill="#096f67"/><text x="1242" y="370" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">1</text><rect x="1311" y="313" width="126" height="87" opacity="0.2766666666666666" fill="#096f67"/><text x="1374" y="370" text-anchor="middle" style="fill:#192f31;font-size:40px" class="serif">3</text><rect x="1443" y="313" width="126" height="87" opacity="0.82" fill="#096f67"/><text x="1506" y="370" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">6</text><rect x="1575" y="313" width="126" height="87" opacity="0.82" fill="#096f67"/><text x="1638" y="370" text-anchor="middle" style="fill:#faf8f0;font-size:40px" class="serif">8</text><text x="1440" y="524" text-anchor="middle" style="fill:#192f31;font-size:33px" class="serif">2 types × 4 genes</text></svg></div><footer><span>Illustrative example · Each row of P sums to one. The colors link each cell type to its profile.</span><span>03</span></footer></section>
+<section class="slide"><header><span>Related work</span><span>Reference information</span></header>
+<h2>What can a <em>reference</em> tell us?</h2><p class="lead">A single-cell reference gives an average expression profile for each cell type it covers.</p>
+<div class="content"><table class=""><tr><th>Approach</th><th>Examples</th><th>What remains difficult?</th></tr><tr><td>Reference-based</td><td>MuSiC, BayesPrism</td><td>A type may be missing or its profile may differ across donors.</td></tr><tr><td>Reference-free</td><td>NMF, CDSeqR</td><td>Recovered components have no inherent cell-type labels.</td></tr><tr><td>Semi-reference</td><td>PREDE, SECRET</td><td>Even a matched reference may differ from the target.</td></tr></table><p class="call">How closely should an estimated profile follow its reference?</p></div><footer><span>Wang et al. (2019) · Chu et al. (2022) · Kang et al. (2021) · Qin et al. (2020) · Lu et al. (2023)</span><span>04</span></footer></section>
+<section class="slide"><header><span>Data</span><span>Tabula Sapiens 2.0</span></header>
+<h2>How do we know the <em>ground truth?</em></h2><p class="lead">We mix annotated single cells so we can check both proportions and expression profiles.</p>
+<div class="content"><div class="split "><div><h3>From cells to pseudo-bulk</h3>
+<svg viewBox="0 0 810 152"><circle cx="28" cy="29" r="16" fill="#096f67"/><circle cx="70" cy="29" r="16" fill="#ae3827"/><circle cx="112" cy="29" r="16" fill="#627b8e"/><circle cx="154" cy="29" r="16" fill="#096f67"/><circle cx="196" cy="29" r="16" fill="#ae3827"/><circle cx="238" cy="29" r="16" fill="#096f67"/><circle cx="280" cy="29" r="16" fill="#ae3827"/><circle cx="322" cy="29" r="16" fill="#627b8e"/><circle cx="28" cy="73" r="16" fill="#096f67"/><circle cx="70" cy="73" r="16" fill="#ae3827"/><circle cx="112" cy="73" r="16" fill="#096f67"/><circle cx="154" cy="73" r="16" fill="#ae3827"/><circle cx="196" cy="73" r="16" fill="#627b8e"/><circle cx="238" cy="73" r="16" fill="#096f67"/><circle cx="280" cy="73" r="16" fill="#ae3827"/><circle cx="322" cy="73" r="16" fill="#096f67"/><circle cx="28" cy="117" r="16" fill="#ae3827"/><circle cx="70" cy="117" r="16" fill="#627b8e"/><circle cx="112" cy="117" r="16" fill="#096f67"/><circle cx="154" cy="117" r="16" fill="#ae3827"/><circle cx="196" cy="117" r="16" fill="#096f67"/><circle cx="238" cy="117" r="16" fill="#ae3827"/><circle cx="280" cy="117" r="16" fill="#627b8e"/><circle cx="322" cy="117" r="16" fill="#096f67"/><text x="400" y="94" text-anchor="middle" style="fill:#192f31;font-size:64px" class="serif">→</text><rect x="480" y="52" width="125" height="44" opacity="1" fill="#096f67"/><rect x="605" y="52" width="125" height="44" opacity="1" fill="#ae3827"/><rect x="730" y="52" width="50" height="44" opacity="1" fill="#627b8e"/></svg>
+<p>For each mixture, draw 5,000 cells with replacement and average their expression across 800 marker genes.</p>
+<p>Each batch contains 100 mixtures. We pool draws by type to obtain shared target profiles.</p></div><div><h3>104 held-out batches</h3><table class=""><tr><th>Reference</th><th>Complete</th><th>One missing</th></tr><tr><td>Same donor</td><td>34</td><td>34</td></tr><tr><td>Cross-donor</td><td>20</td><td>16</td></tr></table><p>19 donors across 24 tissues. Training, validation and test sets use disjoint donors (13 / 3 / 3).</p></div></div></div><footer><span>Tabula Sapiens Consortium (2026) · 382 training batches, 76 validation batches and 10,400 test mixtures.</span><span>05</span></footer></section>
+<section class="slide"><header><span>Approach</span><span>Method overview</span></header>
+<h2>One starting point, <em>two strategies</em></h2><p class="lead">Both methods start from the same NMF profiles and partial reference matches.</p>
+<div class="content"><svg viewBox="0 0 1720 570"><text x="455" y="53" text-anchor="middle" style="fill:#192f31;font-size:44px" class="serif">Bulk expression X</text><text x="1265" y="53" text-anchor="middle" style="fill:#192f31;font-size:44px" class="serif">Reference profiles R</text><text x="455" y="116" text-anchor="middle" style="fill:#192f31;font-size:50px" class="serif">↓</text><text x="455" y="175" text-anchor="middle" style="fill:#096f67;font-size:43px" class="serif">Weighted NMF</text><path d="M455 200V233H1265V84M860 233V265M860 350V382H425V410M860 382H1295V410" stroke="#637c72" stroke-width="3" fill="none"/><text x="860" y="324" text-anchor="middle" style="fill:#192f31;font-size:54px" class="serif">Partial reference matching</text><text x="425" y="466" text-anchor="middle" style="fill:#096f67;font-size:51px" class="serif">Alternating solver</text><text x="1295" y="466" text-anchor="middle" style="fill:#ae3827;font-size:51px" class="serif">Attention model</text><text x="425" y="532" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">Fit each batch separately</text><text x="1295" y="532" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">Learn across training batches</text></svg></div><footer><span>Both methods estimate profiles and proportions. The solver also uses within-type reference variances.</span><span>06</span></footer></section>
+<section class="slide"><header><span>Approach</span><span>Weighted NMF</span></header>
+<h2>Recover components <em>from the mixtures</em></h2><p class="lead">Different cell proportions across samples help reveal shared expression profiles.</p>
+<div class="content"><div class="split "><div><h3>Nonnegative matrix factorization</h3>
+<div class="big">X ≈ WH</div>
+<p>We supply the number of types K, including any type absent from the reference.</p>
+<p class="call">Doubling a column of W and halving the corresponding row of H leaves WH unchanged.</p></div><div><h3 class="green">From factors to estimates</h3><p><b>1　Weight genes.</b> Reduce the influence of highly expressed genes.</p><p><b>2　Calibrate W.</b> Rescale columns and normalize rows to obtain proportions P₀.</p><p><b>3　Refit profiles.</b> Fix P₀ and use nonnegative least squares on X to recover E₀.</p></div></div></div><footer><span>The order of the components is arbitrary. We still need to associate each component with a cell type.</span><span>07</span></footer></section>
+<section class="slide"><header><span>Approach</span><span>Partial reference matching</span></header>
+<h2>Six components, <em>five matches</em></h2><p class="lead">Prostate · TSP8 → TSP25. The reference covers all six types, yet one component stays unmatched.</p>
+<div class="content"><div class="split wide"><div><svg viewBox="0 0 1090 570"><text x="45" y="133" text-anchor="middle" style="fill:#192f31;font-size:38px" class="serif">C4</text><rect x="100" y="84" width="159" height="72" opacity="1" fill="#096f67"/><text x="180" y="133" text-anchor="middle" style="fill:#faf8f0;font-size:36px" class="serif">3.03</text><rect x="265" y="84" width="159" height="72" opacity="0.13808" fill="#096f67"/><text x="345" y="133" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">4.84</text><rect x="430" y="84" width="159" height="72" opacity="0.1526" fill="#096f67"/><text x="510" y="133" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.05</text><rect x="595" y="84" width="159" height="72" opacity="0.16424" fill="#096f67"/><text x="675" y="133" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">7.02</text><rect x="760" y="84" width="159" height="72" opacity="0.18164000000000002" fill="#096f67"/><text x="840" y="133" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">8.47</text><rect x="925" y="84" width="159" height="72" opacity="0.14816000000000001" fill="#096f67"/><text x="1005" y="133" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">5.68</text><text x="45" y="211" text-anchor="middle" style="fill:#192f31;font-size:38px" class="serif">C5</text><rect x="100" y="162" width="159" height="72" opacity="0.12140000000000001" fill="#096f67"/><text x="180" y="211" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">3.45</text><rect x="265" y="162" width="159" height="72" opacity="1" fill="#096f67"/><text x="345" y="211" text-anchor="middle" style="fill:#faf8f0;font-size:36px" class="serif">1.93</text><rect x="430" y="162" width="159" height="72" opacity="0.14156" fill="#096f67"/><text x="510" y="211" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">5.13</text><rect x="595" y="162" width="159" height="72" opacity="0.15788000000000002" fill="#096f67"/><text x="675" y="211" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.49</text><rect x="760" y="162" width="159" height="72" opacity="0.1718" fill="#096f67"/><text x="840" y="211" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">7.65</text><rect x="925" y="162" width="159" height="72" opacity="0.1352" fill="#096f67"/><text x="1005" y="211" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">4.60</text><text x="45" y="289" text-anchor="middle" style="fill:#192f31;font-size:38px" class="serif">C6</text><rect x="100" y="240" width="159" height="72" opacity="0.12596000000000002" fill="#096f67"/><text x="180" y="289" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">3.83</text><rect x="265" y="240" width="159" height="72" opacity="0.12728" fill="#096f67"/><text x="345" y="289" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">3.94</text><rect x="430" y="240" width="159" height="72" opacity="1" fill="#096f67"/><text x="510" y="289" text-anchor="middle" style="fill:#faf8f0;font-size:36px" class="serif">3.09</text><rect x="595" y="240" width="159" height="72" opacity="0.15428000000000003" fill="#096f67"/><text x="675" y="289" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.19</text><rect x="760" y="240" width="159" height="72" opacity="0.1724" fill="#096f67"/><text x="840" y="289" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">7.70</text><rect x="925" y="240" width="159" height="72" opacity="0.13952" fill="#096f67"/><text x="1005" y="289" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">4.96</text><text x="45" y="367" text-anchor="middle" style="fill:#192f31;font-size:38px" class="serif">C2</text><rect x="100" y="318" width="159" height="72" opacity="0.15092" fill="#096f67"/><text x="180" y="367" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">5.91</text><rect x="265" y="318" width="159" height="72" opacity="0.15452" fill="#096f67"/><text x="345" y="367" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.21</text><rect x="430" y="318" width="159" height="72" opacity="0.16172" fill="#096f67"/><text x="510" y="367" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.81</text><rect x="595" y="318" width="159" height="72" opacity="1" fill="#096f67"/><text x="675" y="367" text-anchor="middle" style="fill:#faf8f0;font-size:36px" class="serif">4.72</text><rect x="760" y="318" width="159" height="72" opacity="0.19088" fill="#096f67"/><text x="840" y="367" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">9.24</text><rect x="925" y="318" width="159" height="72" opacity="0.16316" fill="#096f67"/><text x="1005" y="367" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.93</text><text x="45" y="445" text-anchor="middle" style="fill:#192f31;font-size:38px" class="serif">C3</text><rect x="100" y="396" width="159" height="72" opacity="0.14612" fill="#096f67"/><text x="180" y="445" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">5.51</text><rect x="265" y="396" width="159" height="72" opacity="0.14576" fill="#096f67"/><text x="345" y="445" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">5.48</text><rect x="430" y="396" width="159" height="72" opacity="0.15416000000000002" fill="#096f67"/><text x="510" y="445" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.18</text><rect x="595" y="396" width="159" height="72" opacity="0.17336000000000001" fill="#096f67"/><text x="675" y="445" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">7.78</text><rect x="760" y="396" width="159" height="72" opacity="1" fill="#096f67"/><text x="840" y="445" text-anchor="middle" style="fill:#faf8f0;font-size:36px" class="serif">4.57</text><rect x="925" y="396" width="159" height="72" opacity="0.15536" fill="#096f67"/><text x="1005" y="445" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">6.28</text><text x="45" y="523" text-anchor="middle" style="fill:#ae3827;font-size:38px" class="serif">C1</text><rect x="100" y="474" width="159" height="72" opacity="0.39992" fill="#ae3827"/><text x="180" y="523" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">26.66</text><rect x="265" y="474" width="159" height="72" opacity="0.40016" fill="#ae3827"/><text x="345" y="523" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">26.68</text><rect x="430" y="474" width="159" height="72" opacity="0.40292" fill="#ae3827"/><text x="510" y="523" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">26.91</text><rect x="595" y="474" width="159" height="72" opacity="0.40628000000000003" fill="#ae3827"/><text x="675" y="523" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">27.19</text><rect x="760" y="474" width="159" height="72" opacity="0.40988" fill="#ae3827"/><text x="840" y="523" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">27.49</text><rect x="925" y="474" width="159" height="72" opacity="0.4016" fill="#ae3827"/><text x="1005" y="523" text-anchor="middle" style="fill:#192f31;font-size:36px" class="serif">26.80</text><text x="180" y="32" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">T cell</text><text x="345" y="32" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">Endothelial</text><text x="510" y="32" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">Fibroblast</text><text x="675" y="32" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">Macrophage</text><text x="840" y="32" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">Smooth</text><text x="1005" y="32" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">Prostate</text><text x="840" y="65" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">muscle</text><text x="1005" y="65" text-anchor="middle" style="fill:#192f31;font-size:29px" class="serif">epithelium</text></svg></div><div><h3 class="green">One T-cell reference</h3><p>C₄ is closer than C₁ by RMSE (3.03 vs. 26.66). C₄ takes the match.</p><h3 class="red">Why keep C₁?</h3><p>The epithelial reference favors C₅, already paired with endothelial cells. C₁ stays in the model without a reference.</p></div></div></div><footer><span>Training example · RMSE across 800 genes. Accept mutual nearest neighbors first, then one-way neighbors without conflicts.</span><span>08</span></footer></section>
+<section class="slide"><header><span>Approach</span><span>Alternating solver</span></header>
+<h2>Fit the bulk while <em>using the reference</em></h2><p class="lead">The solver penalizes deviations from matched references and downweights variable genes.</p>
+<div class="content"><div class="split "><div><h3>Two competing objectives</h3><div class="equ">L = <span class="green">bulk error</span><br>　　 + λ · <span class="red">reference error</span></div><p>Only matched profiles receive the reference penalty.</p><p class="call">What happens if the reference itself is inaccurate?</p></div><div><h3 class="green">Fix P, update E</h3><p>Update matched profiles first. Fit unmatched profiles to the remaining signal.</p><div class="equ">↓</div><h3 class="red">Fix E, update P</h3><p>Estimate nonnegative proportions that sum to one for each mixture.</p><b>↻　Repeat until stable or 1,000 iterations.</b></div></div></div><footer><span>Each batch starts from P₀ and E₀. We use a reference penalty coefficient of 0.005.</span><span>09</span></footer></section>
+<section class="slide">
+<header><span>Approach</span><span>Expression profiles</span></header>
+<h2>Which profiles can a component <em>use?</em></h2>
+<p class="lead">Each query can use all NMF components and, if available, its own matched reference.</p>
+<figure><svg id="mask" viewBox="0 0 1720 554" role="img" aria-label="Three queries can access all component profiles. Only the first two have a matched reference."></svg></figure>
+<div class="note"><h3 class="green">Matched component</h3><p>C₁ can use R₁. A +2 bias favors that reference, while the mask blocks R₂.</p>
+<h3 class="red">Unmatched component</h3><p>C₃ still draws on all three components to update its profile.</p></div>
+<div id="equation" class="math"><i>E</i>′ = [ <i>E</i> + softmax(4<i>QK</i><sub>s</sub>ᵀ + <span class="red"><i>B</i></span>) <i>V</i> ]₊</div>
+<footer><span>Illustrative attention mask · Entries show the bias B before softmax, not the learned weights.</span><span>10</span></footer>
+</section>
+<section class="slide"><header><span>Approach</span><span>Proportion estimation</span></header>
+<h2>Similarity is <em>not a proportion</em></h2><p class="lead">Even exact profiles can share most of their signal. Consider two unit vectors with a dot product of 0.96.</p>
+<div class="content"><div class="split "><div><h3>Known composition</h3><div class="equ">x = 0.8 e₁ + 0.2 e₂</div><div style="display:flex;height:94px;color:white;font:44px/94px Georgia;text-align:center"><div style="width:80%;background:var(--teal)">80%</div><div style="width:20%;background:var(--red)">20%</div></div><p>Most cells are type 1, but the mixture resembles both profiles.</p></div><div><h3>Normalized similarities</h3><div class="equ">x · e₁ = 0.992　 x · e₂ = 0.968</div><div style="display:flex;height:94px;color:white;font:44px/94px Georgia;text-align:center"><div style="width:50.6%;background:var(--teal)">50.6%</div><div style="flex:1;background:var(--red)">49.4%</div></div><p>Each dot product also picks up signal from the other cell type.</p></div></div></div><footer><span>Illustrative example · Divide each dot product by the sum of the two to obtain the displayed shares.</span><span>11</span></footer></section>
+<section class="slide">
+<header><span>Approach</span><span>Proportion estimation</span></header>
+<h2>A learned <em>shared projection</em></h2>
+<svg id="plot" viewBox="0 0 720 690" role="img" aria-label="Two expression profiles and their 80 to 20 mixture undergo the same linear transformation."></svg>
+<div id="steps"><div id="tabs"></div><div id="explain" aria-live="polite"></div></div>
+<footer><span>Two-type example · Ideal recovery assumes independent profiles, exact mixing and no regularization.</span><span>12</span></footer>
+</section>
+<section class="slide"><header><span>Approach</span><span>Training</span></header>
+<h2>Train the projection, <em>then the full model</em></h2><p class="lead">The first stage uses proxy proportions. The second uses both targets from pseudo-bulk data.</p>
+<div class="content"><table class=""><tr><th></th><th>Stage 1 · Projection pretraining</th><th>Stage 2 · Joint training</th></tr><tr><td>Profiles</td><td>Keep NMF profiles E₀ fixed</td><td>Refine profiles with attention</td></tr><tr><td>Targets</td><td>Normalized NNLS coefficients</td><td>True proportions and profiles</td></tr><tr><td>Trainable parts</td><td>Two projection networks</td><td>All active modules</td></tr><tr><td>Loss</td><td>Proxy error + orthogonality penalty</td><td>Proportion MSE + 0.01 × profile MSE</td></tr></table><p class="call">At inference, the model uses X, E₀, R and the matches. It never sees the targets.</p></div><footer><span>We select each checkpoint by validation loss. The orthogonality penalty applies only in stage 1.</span><span>13</span></footer></section>
+<section class="slide"><header><span>Results</span><span>Proportion recovery</span></header>
+<h2>The ranking <em>reverses across settings</em></h2><p class="lead">The solver beats attention within donors. Across donors, its proportion error exceeds even NMF’s.</p>
+<div class="content"><div class="split "><div><div class="chart"><h3>Same-donor</h3><h4>Complete reference</h4><div class="methodrow" style="color:#607481;font-weight:400"><span>NMF</span><div class="bar"><div style="background:#607481;width:28.066666666666666%"></div></div><span>0.842</span></div><div class="methodrow" style="color:#096f67;font-weight:700"><span>Solver</span><div class="bar"><div style="background:#096f67;width:15.733333333333333%"></div></div><span>0.472</span></div><div class="methodrow" style="color:#ae3827;font-weight:400"><span>Attention</span><div class="bar"><div style="background:#ae3827;width:22.400000000000002%"></div></div><span>0.672</span></div><h4>One type missing</h4><div class="methodrow" style="color:#607481;font-weight:400"><span>NMF</span><div class="bar"><div style="background:#607481;width:27.299999999999997%"></div></div><span>0.819</span></div><div class="methodrow" style="color:#096f67;font-weight:700"><span>Solver</span><div class="bar"><div style="background:#096f67;width:16.900000000000002%"></div></div><span>0.507</span></div><div class="methodrow" style="color:#ae3827;font-weight:400"><span>Attention</span><div class="bar"><div style="background:#ae3827;width:21.8%"></div></div><span>0.654</span></div></div></div><div><div class="chart"><h3>Cross-donor</h3><h4>Complete reference</h4><div class="methodrow" style="color:#607481;font-weight:400"><span>NMF</span><div class="bar"><div style="background:#607481;width:26.133333333333336%"></div></div><span>0.784</span></div><div class="methodrow" style="color:#096f67;font-weight:400"><span>Solver</span><div class="bar"><div style="background:#096f67;width:95.7%"></div></div><span>2.871</span></div><div class="methodrow" style="color:#ae3827;font-weight:700"><span>Attention</span><div class="bar"><div style="background:#ae3827;width:20.466666666666665%"></div></div><span>0.614</span></div><h4>One type missing</h4><div class="methodrow" style="color:#607481;font-weight:400"><span>NMF</span><div class="bar"><div style="background:#607481;width:28.833333333333332%"></div></div><span>0.865</span></div><div class="methodrow" style="color:#096f67;font-weight:400"><span>Solver</span><div class="bar"><div style="background:#096f67;width:91.03333333333332%"></div></div><span>2.731</span></div><div class="methodrow" style="color:#ae3827;font-weight:700"><span>Attention</span><div class="bar"><div style="background:#ae3827;width:23.23333333333333%"></div></div><span>0.697</span></div></div></div></div></div><footer><span>Median per-mixture MAE in percentage points (pp) · Lower is better. All bars use the same 0–3 pp scale.</span><span>14</span></footer></section>
+<section class="slide"><header><span>Results</span><span>Eight external methods</span></header>
+<h2>How does attention compare <em>to baselines?</em></h2><p class="lead">Across donors, E1D0 has the lowest median proportion error among the methods tested in each setting.</p>
+<div class="content"><table class=""><tr><th>Setting</th><th>Best external method</th><th>Solver</th><th>Attention (E1D0)</th></tr><tr><td>Same · complete</td><td>MuSiC　0.336</td><td>0.472</td><td>0.672</td></tr><tr><td>Same · one missing</td><td>CDSeqR　0.939</td><td>0.507</td><td>0.654</td></tr><tr><td>Cross · complete</td><td>BayesPrism　2.544</td><td>2.871</td><td><b class="red">0.614</b></td></tr><tr><td>Cross · one missing</td><td>CDSeqR　0.976</td><td>2.731</td><td><b class="red">0.697</b></td></tr></table><p class="call">Across donors, attention reduces median MAE relative to NMF by <em>21.7%</em> with complete references and <em>19.4%</em> with one type missing.</p></div><footer><span>Median proportion MAE (pp) · The external methods vary by coverage. E1D0 ranks last in the complete same-donor comparison.</span><span>15</span></footer></section>
+<section class="slide"><header><span>Results</span><span>Expression recovery</span></header>
+<h2>How accurate are the <em>profiles?</em></h2><p class="lead">With full coverage, the raw reference beats NMF within donors but falls behind across donors.</p>
+<div class="content"><div class="split "><div><h3>Complete references</h3><table class=""><tr><th>Method</th><th>Same donor</th><th>Cross-donor</th></tr><tr><td>Reference</td><td>0.069</td><td><b class="red">0.792</b></td></tr><tr><td>NMF</td><td>0.155</td><td>0.151</td></tr><tr><td>Solver</td><td>0.079</td><td>0.353</td></tr><tr><td>Attention</td><td>0.139</td><td>0.160</td></tr></table></div><div><h3>One missing type across donors</h3><p>Across all types, attention stays close to NMF (0.181 vs. 0.192).</p><p class="call">For the missing type alone, attention has the lowest median error among the methods compared.</p><div class="equ"><em>0.216</em> vs. 0.238</div><small>Attention vs. CDSeqR · 16 missing profiles</small></div></div></div><footer><span>Median per-type MAE across 800 genes in normalized expression units · Marker selection preceded reference masking.</span><span>16</span></footer></section>
+<section class="slide"><header><span>Results</span><span>Ablation study</span></header>
+<h2>Accurate profiles <em>are not enough</em></h2><p class="lead">Cross-donor, complete reference · We used scaled dot products and skipped projection pretraining.</p>
+<div class="content"><div class="split "><div><h3>Expression MAE</h3><p>Full model　<b>0.160</b></p><div class="bar"><div style="width:80%"></div></div><p>Variant　<b>0.153</b></p><div class="bar"><div class="rust" style="width:76.5%"></div></div><div class="equ">Similar profile errors</div></div><div><h3>Proportion MAE (pp)</h3><p>Full model　<b>0.614</b></p><div class="bar"><div style="width:4.72%"></div></div><p>Variant　<b>12.297</b></p><div class="bar"><div class="rust" style="width:94.59%"></div></div><div class="equ red">≈ 20× the error</div></div></div></div><footer><span>Medians · Both the projection and training procedure changed. This comparison cannot isolate either effect.</span><span>17</span></footer></section>
+<section class="slide"><header><span>Results</span><span>Architecture comparison</span></header>
+<h2>Does a deeper model <em>help?</em></h2><p class="lead">E counts reference-aware encoder layers. D counts bulk self-attention layers.</p>
+<div class="content"><div class="split wide"><div><table class="tight"><tr><th>Setting</th><th>E1D0</th><th>E2D0</th><th>E1D1</th><th>E2D1</th></tr><tr><td>Same · complete</td><td>0.672</td><td>0.670</td><td>0.759</td><td>0.709</td></tr><tr><td>Same · missing</td><td>0.654</td><td>0.654</td><td>0.724</td><td>0.716</td></tr><tr><td>Cross · complete</td><td>0.614</td><td>0.613</td><td>0.660</td><td>0.640</td></tr><tr><td>Cross · missing</td><td>0.697</td><td>0.698</td><td>0.731</td><td>0.709</td></tr></table></div><div><h3 class="red">Why E1D0?</h3><p>Without bulk attention, a second encoder changes each median by less than 0.002 pp.</p><p>Adding bulk attention raises error in all four settings at both depths.</p><p class="call">We keep one encoder and no bulk attention.</p></div></div></div><footer><span>Median proportion MAE (pp) · Differences use unrounded values. Extra cell or mixture inputs gave no consistent improvement.</span><span>18</span></footer></section>
+<section class="slide"><header><span>Conclusion</span><span>Questions & discussion</span></header>
+<h2>What did the mixtures <em>reveal?</em></h2><p class="lead">Separating cell abundance from expression requires evaluating both estimates.</p>
+<div class="content"><div class="stripe"><i>01</i><b>Reference quality</b><div>Even a complete reference can be less accurate than profiles recovered from the mixtures.</div></div><div class="stripe"><i>02</i><b>Method choice</b><div>The solver estimated proportions better within donors. Across donors, attention outperformed the solver and the tested baselines.</div></div><div class="stripe"><i>03</i><b>Proportion recovery</b><div>Similar profile errors can coexist with very different proportion errors.</div></div><p class="call">Next, estimate K and test on measured bulk data with independent cell counts.</p></div><footer><span>Scope · Pseudo-bulk, known K and markers chosen before masking. Tissue coverage and cell overlap differ across settings.</span><span>19</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Data</span></header>
+<h2>How independent are the <em>test samples?</em></h2><p class="lead">Train, validation and test donors are disjoint in both bulk and reference roles.</p>
+<div class="content"><table class=""><tr><th>Reference</th><th>Train</th><th>Validation</th><th>Test</th><th>Test tissues</th></tr><tr><td>Same · complete</td><td>112</td><td>26</td><td>34</td><td>12</td></tr><tr><td>Same · missing</td><td>112</td><td>26</td><td>34</td><td>12</td></tr><tr><td>Cross · complete</td><td>86</td><td>12</td><td>20</td><td>3</td></tr><tr><td>Cross · missing</td><td>72</td><td>12</td><td>16</td><td>3</td></tr></table><p>Same-donor references include the sampling pool. Cross-donor tests cover bladder, lung and muscle only.</p></div><footer><span>Three held-out donors · Mixtures share cell pools. The four settings do not isolate the effect of donor identity.</span><span>B1</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Matching</span></header>
+<h2>Reference matching <em>vs. evaluation</em></h2><p class="lead">The two assignments serve different purposes.</p>
+<div class="content"><div class="stripe"><i>01</i><b>Inference</b><div>Match E₀ to R using RMSE. Keep unmatched components. Only accepted matches provide direct reference access.</div></div><div class="stripe"><i>02</i><b>Scoring</b><div>Align E₀ once to the true profiles by minimum total RMSE. Use this same ordering for NMF, solver and attention.</div></div><div class="stripe"><i>03</i><b>Test agreement</b><div>All 570 accepted pairs agreed with that alignment. Each of the 50 incomplete batches left one component aligned to the missing type.</div></div></div><footer><span>All components matched in 54 complete test batches. Agreement is conditional on known K and the selected marker panel.</span><span>B2</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Optimization</span></header>
+<h2>How does the <em>solver</em> update profiles?</h2><p class="lead">The objective combines variance-weighted reconstruction and a penalty on matched profiles.</p>
+<div class="content"><div class="equ">L = ‖(X − PE) D<sup>½</sup>‖²<sub>F</sub> / M + 0.005 ‖(E<sub>C</sub> − R<sub>C</sub>) D<sup>½</sup>‖²<sub>F</sub></div><div class="stripe"><i>01</i><b>Gene weights D</b><div>We downweight genes with high within-type variance using reference cells and mean initial proportions.</div></div><div class="stripe"><i>02</i><b>Updates</b><div>Profile updates use nonnegative least squares with a penalty on large changes. Each new proportion vector lies on the simplex.</div></div></div><footer><span>C indexes matched profiles. The solver stops when both objective and proportions stabilize, or after 1,000 iterations.</span><span>B3</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Projection</span></header>
+<h2>What does the <em>shared map</em> preserve?</h2><p class="lead">The model learns gene scales and a positive ridge parameter γ from the refined profiles.</p>
+<div class="content"><div class="equ">E<sub>w</sub> = LU　　 F = Uᵀ(UUᵀ + γI)⁻¹ L⁻¹</div><div class="stripe"><i>01</i><b>Shared coordinates</b><div>L contains profile lengths and U has unit rows. If X<sub>w</sub> = PE<sub>w</sub>, the same map gives Z<sub>X</sub> = PZ<sub>E</sub>.</div></div><div class="stripe"><i>02</i><b>Ideal limit</b><div>For full row rank and γ = 0, the projected profiles form the identity. In practice, ridge regularization limits sensitivity to overlap.</div></div></div><footer><span>Separate learned maps produce dot-product scores. We clip at zero, normalize each row and use uniform shares if all scores vanish.</span><span>B4</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Baselines</span></header>
+<h2>External methods by <em>reference coverage</em></h2><p class="lead">We compare methods within each setting on the same test mixtures.</p>
+<div class="content"><div class="split "><div><table class="tight"><tr><th>Complete</th><th>Same</th><th>Cross</th></tr><tr><td>MuSiC</td><td>0.336</td><td>3.113</td></tr><tr><td>BayesPrism</td><td>0.383</td><td>2.544</td></tr><tr><td>DWLS</td><td>0.469</td><td>2.680</td></tr><tr><td>PREDE</td><td>0.585</td><td>4.942</td></tr><tr><td>SECRET</td><td>0.395</td><td>3.654</td></tr><tr><td>EPIC</td><td>0.642</td><td>4.768</td></tr></table></div><div><table class="tight"><tr><th>One missing</th><th>Same</th><th>Cross</th></tr><tr><td>Dual Simplex</td><td>0.970</td><td>0.998</td></tr><tr><td>CDSeqR</td><td>0.939</td><td>0.976</td></tr><tr><td>PREDE</td><td>1.063</td><td>7.627</td></tr><tr><td>SECRET</td><td>1.675</td><td>4.401</td></tr><tr><td>EPIC</td><td>2.972</td><td>6.682</td></tr></table></div></div></div><footer><span>Median proportion MAE (pp) · Dual Simplex and CDSeqR use no reference profiles. All methods use the selected genes.</span><span>B5</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Model variants</span></header>
+<h2>What else did we <em>test?</em></h2><p class="lead">Extra inputs change the encoder context. The two ablations also change training.</p>
+<div class="content"><table class="tight"><tr><th>Variant</th><th>Same full</th><th>Same missing</th><th>Cross full</th><th>Cross missing</th></tr><tr><td>E1D0</td><td>0.672</td><td>0.654</td><td>0.614</td><td>0.697</td></tr><tr><td>+ 10 mixtures</td><td>0.664</td><td>0.669</td><td>0.594</td><td>0.708</td></tr><tr><td>E1D1</td><td>0.759</td><td>0.724</td><td>0.660</td><td>0.731</td></tr><tr><td>+ single cells</td><td>0.743</td><td>0.726</td><td>0.655</td><td>0.714</td></tr><tr><td>Stage 1 only</td><td>0.885</td><td>0.862</td><td>0.829</td><td>0.908</td></tr><tr><td>Scaled dot products</td><td>11.450</td><td>11.198</td><td>12.297</td><td>11.777</td></tr></table></div><footer><span>Median proportion MAE (pp) · Stage 1 bypasses the encoder. Scaled dot products skip pretraining.</span><span>B6</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>Robustness</span></header>
+<h2>How sensitive is the model to <em>noise?</em></h2><p class="lead">We reran the full pipeline on 52 clean test batches at 18 levels of added Gaussian noise.</p>
+<div class="content"><div class="split "><div><table class="tight"><tr><th>Noise SD / RMS</th><th>Proportion MAE (pp)</th></tr><tr><td>0.15</td><td>1.68</td></tr><tr><td>0.20</td><td>1.96</td></tr><tr><td>0.30</td><td>2.42</td></tr><tr><td>0.45</td><td>3.38</td></tr><tr><td>1.00</td><td>8.25</td></tr></table></div><div><h3>Selected noise levels</h3><p>For each positive level, we averaged three runs per batch before taking the median across batches.</p><p class="call">From 0.15 to 0.45, median proportion error roughly doubled.</p></div></div></div><footer><span>Noise SD is relative to clean bulk RMS. Here MAE is computed over each entire batch matrix.</span><span>B7</span></footer></section>
+<section class="slide"><header><span>Backup</span><span>External tissue</span></header>
+<h2>Does the model transfer to <em>brain tissue?</em></h2><p class="lead">One anterior cingulate cortex (ACC) batch · Complete same-donor reference, no added noise.</p>
+<div class="content"><table class=""><tr><th>Group</th><th>Mixtures</th><th>Proportion MAE</th><th>Relative expression MAE</th></tr><tr><td>ACC · 1 batch</td><td>100</td><td>1.105 pp</td><td>10.14%</td></tr><tr><td>Test · 17 batches</td><td>1,700</td><td>0.640 pp</td><td>11.17%</td></tr></table><p>Here we compare each shared profile estimate with the sampled cell means for each mixture and divide the error by its mean true expression.</p><p class="call">A single ACC batch cannot establish transfer across tissues.</p></div><footer><span>Median per-mixture errors · Only the ACC reference used cells disjoint from the sampling pool.</span><span>B8</span></footer></section></div></main>
+<nav class="deck-controls"><button data-go="-1">←</button><output></output><button data-go="1">→</button>
+<button id="menu">M<span>　Contents</span></button><button id="backup">B<span>　Backup</span></button><button id="full">F<span>　Full screen</span></button></nav>
+<dialog><button onclick="this.parentNode.close()">×　Contents　 /　 Esc to close</button><div></div></dialog><script>
+const $=selector=>document.querySelector(selector);
+const ink='#192f31',red='#ae3827',teal='#096f67',paper='#faf8f0',grey='#526568';
+let seed=709;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+// Hand-drawn membrane contours and stippled nuclei, generated once at 2x resolution.
+function drawTissue(){
+ const ctx=$('canvas').getContext('2d');ctx.scale(2,2);ctx.translate(428,428);
+ function circle(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill()}
+ function outline(r,phase){
+  const path=new Path2D();
+  for(let i=0;i<=100;i++){
+   const a=i*Math.PI/50,d=r*(1+.073*Math.cos(3*a+phase)+.045*Math.cos(5*a)+.03*Math.sin(7*a+phase));
+   path.lineTo(d*Math.cos(a),d*Math.sin(a))
+  }path.closePath();return path
+ }
+ function cell(x,y,r,c){
+  ctx.save();ctx.translate(x,y);ctx.rotate(random()*6.28);
+  const phase=random()*6,shape=outline(r,phase);
+  ctx.fillStyle=paper;ctx.fill(shape);ctx.fillStyle=c+'22';ctx.fill(shape);
+  ctx.strokeStyle=c;ctx.lineWidth=1.9;ctx.stroke(shape);ctx.clip(shape);
+  ctx.save();ctx.scale(.92,.92);ctx.lineWidth=.8;ctx.stroke(shape);ctx.restore();
+  for(let j=0;j<r*7;j++){
+   const a=random()*6.28,l=Math.sqrt(random())*r;
+   circle(Math.cos(a)*l,Math.sin(a)*l,.3+random()*1.1,c+'75')
+  }
+  for(let j=0;j<8;j++){
+   ctx.rotate(Math.PI*.25);ctx.beginPath();ctx.ellipse(.68*r,0,.038*r,.112*r,random(),0,Math.PI*2);ctx.strokeStyle=c+'ad';ctx.lineWidth=1.3;ctx.stroke()
+  }
+  ctx.translate(-.11*r,.05*r);ctx.scale(1,.81);
+  const nucleus=outline(.48*r,phase+3);ctx.fillStyle=c;ctx.fill(nucleus);ctx.clip(nucleus);
+  for(let j=0;j<r*2;j++)circle((random()-.5)*r,(random()-.5)*r,random()*1.5,paper+'70');
+  circle(-.15*r,.1*r,.115*r,paper+'bb');circle(.18*r,-.17*r,.07*r,paper+'77');ctx.restore()
+ }
+ for(let i=0;i<120;i++){
+  ctx.rotate(Math.PI/60);ctx.strokeStyle=teal;ctx.lineWidth=i%10?1:2;ctx.beginPath();ctx.moveTo(392,0);ctx.lineTo(i%10?397:407,0);ctx.stroke()
+ }
+ ctx.beginPath();ctx.arc(0,0,381,0,Math.PI*2);ctx.strokeStyle='#a4b7ac';ctx.lineWidth=1;ctx.stroke();ctx.clip();
+ const cells=[];
+ for(let n=0;n<4500;n++){
+  let x=random()*800-400,y=random()*800-400;
+  if(Math.hypot(x,y)>400)continue;
+  let r=Math.min(74-n/90,...cells.map(([a,b,d])=>Math.hypot(x-a,y-b)-d-3));
+  if(r<15)continue;
+  cells.push([x,y,r]);cell(x,y,r,random()<.26?red:random()<.6?teal:'#58748a')
+ }
+}
+drawTissue();
+function text(x,y,value,size=34,color=ink,serif=false,anchor='middle'){
+ return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${serif?'serif':''}" style="font-size:${size}px;fill:${color}">${value}</text>`
+}
+function line(x,y,u,v,c='#a8b5ad',w=1,dash=''){
+ return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash||'none'}"/>`
+}
+function circle(x,y,r,c){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`}
+function sampleCell(x,y,amount){
+ const c=amount?red:'#648481';
+ let shape=`<g transform="translate(${x} ${y}) rotate(${random()*360})"><path d="M-41 0 Q-42 -38 -6 -41 Q34 -46 41 -8 Q48 30 11 40 Q-35 48 -41 0Z" fill="${c}19" stroke="${c}" stroke-width="2.4"/>`;
+ shape+=circle(0,0,amount?15:20,c)+circle(-5,4,5,paper+'aa');
+ for(let i=0;i<amount;i++)shape+=circle(29*Math.cos(i*6.283/amount),29*Math.sin(i*6.283/amount),5.7,red);
+ return shape+'</g>'
+}
+function samples(){
+ let art='';
+ const counts=[[1,8],[1,3,5,8],[1,8]];
+ ['Baseline','More immune cells','Higher expression per cell'].forEach((label,i)=>{
+  const x=280+i*580,value=i===2?10:5;
+  if(i)art+=line(x-290,0,x-290,540);
+  art+=text(x,46,label,43,i?red:ink,true);
+  for(let j=0;j<10;j++)art+=sampleCell(x+(j%5-2)*99,139+104*Math.floor(j/5),counts[i].includes(j)?value:0);
+  art+=text(x,357,counts[i].length+' immune cells out of 10',33);
+  art+=text(x,406,value+' units per immune cell',33,grey);
+  art+=text(x,516,(i===1?'40%':'20%')+' × '+value+' = '+(i?2:1),52,i?red:ink,true)
+ });
+ $('#samples').innerHTML=art;
+}
+samples();
+function attention(){
+ let a=text(452,33,'NMF components',34,ink,true)+text(865,33,'References',34,teal,true);
+ a+=line(216,53,686,53)+line(710,53,1024,53)+text(90,101,'Query',30,grey);
+ ['C₁','C₂','C₃','R₁','R₂'].forEach((name,j)=>a+=text(292+j*164,105,name,36,j<3?ink:teal));
+ for(let i=0;i<3;i++){
+  let y=127+i*91;a+=text(90,y+52,['C₁','C₂','C₃'][i],40,i===2?red:ink);
+  for(let j=0;j<5;j++){
+   const match=j===i+3,allowed=j<3;
+   a+=`<rect x="${216+164*j}" y="${y}" width="152" height="80" fill="${match?teal:allowed?'#dbe9e2':'#eee2d9'}"/>`;
+   a+=text(292+j*164,y+53,allowed?'0':match?'+2':'−∞',40,allowed?ink:match?paper:red,true)
+  }
+ }
+ $('#mask').innerHTML=a;
+}
+attention();
+const plot=$('#plot'),ox=84,oy=595,L=520;
+let base='';
+for(let i=0;i<=5;i++){
+ const d=L*i/5;base+=line(ox+d,oy,ox+d,oy-L,'#d6ded6')+line(ox,oy-d,ox+L,oy-d,'#d6ded6')
+}
+base+=line(ox,oy,ox+L+42,oy,grey,2)+line(ox,oy,ox,oy-L-32,grey,2);
+base+=text(ox-22,oy+35,'0',28,grey)+text(ox-25,oy-L+9,'1',28,grey)+text(ox+L,oy+42,'1',28,grey);
+plot.innerHTML=base+'<g id="geometry"></g>';
+function vector(x,y,c,width){
+ const a=Math.atan2(y-oy,x-ox)*180/Math.PI;
+ return line(ox,oy,x,y,c,width)+`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0L-23 -10V10Z" fill="${c}"/>`
+}
+// Interpolate the shared linear map, keeping x(t) = .8 e1(t) + .2 e2(t) at every frame.
+function geometry(t,reveal){
+ const x2=ox+L*.96*(1-t),y2=oy-L*(.28+.72*t);
+ const x=.8*(ox+L)+.2*x2,y=.8*oy+.2*y2;
+ const mapped=t>.995;
+ let a='';
+ if(t===0){
+  a+=text(ox+35,oy-451,'e₁ = (1, 0)',36,teal,true,'start');
+  a+=text(ox+35,oy-395,'e₂ = (0.96, 0.28)',36,red,true,'start');
+ }
+ // Track equal increments of the mixing coefficient on the segment.
+ a+=line(x2,y2,ox+L,oy,'#879b93',2,'7 7');
+ for(let i=1;i<5;i++){
+  a+=circle(ox+L+(x2-ox-L)*i/5,oy+(y2-oy)*i/5,4.5,grey);
+ }
+ if(t>.995){
+  a+=line(x,y,x,oy,ink,2,'6 6')+line(x,y,ox,y,ink,2,'6 6');
+  a+=text(x,oy+42,'0.8',31)+text(ox-37,y+10,'0.2',31)
+ }
+ a+=vector(ox+L,oy,teal,6)+vector(x2,y2,red,6)+vector(x,y,ink,4);
+ a+=circle(x,y,10,ink)+circle(ox,oy,6,ink);
+ a+=text(ox+L+48,oy+10,mapped?'e₁F':'e₁',40,teal,true)+text(x2+34,y2-14,mapped?'e₂F':'e₂',40,red,true);
+ a+=text(x+36,y-10,mapped?'xF':'x',44,ink,true);
+ if(reveal&&t===0)a+=text(ox+L/2,oy-315,'e₁ · e₂ = 0.96',40,grey,true);
+ $('#geometry').innerHTML=a;
+}
+const captions=[
+ ['Mix two profiles','The two cell types express many of the same genes. Their unit vectors point in nearly the same direction.','<span class="green">0.8 e₁</span> + <span class="red">0.2 e₂</span> = x','True mix: 80% / 20%'],
+ ['Compare similarities','Both dot products are large. Normalizing them gives nearly equal shares, even though the mixture is 80% / 20%.','x · e₁ = 0.992<br>x · e₂ = 0.968','50.6% / 49.4%'],
+ ['Apply the same map','Transform both profiles and the mixture together. If the profiles become unit axes, the mixture coordinates give the proportions.','xF = 0.8 e₁F + 0.2 e₂F','Ideal coordinates: (0.8, 0.2)'],
+ ['Estimate proportions','The model learns gene scales and a ridge parameter to stabilize the map when profiles overlap.','Z<sub>X</sub> = X<sub>w</sub> F<sub>θ</sub>　 Z<sub>E</sub> = E<sub>w</sub> F<sub>θ</sub>','']
+];
+let position=0,progress=0,frame=0;
+function project(step,instant){
+ $('#tabs').innerHTML=['Mix','Compare','Project','Model'].map((v,i)=>`<button data-step="${i}" aria-pressed="${i===step}">${i+1}　${v}</button>`).join('');
+ const [title,body,eq,result]=captions[step];
+ $('#explain').innerHTML='<h3>'+title+'</h3><p>'+body+'</p><div class="math">'+eq+'</div>'+(step===3?'<p>Learned scores are clipped at zero and normalized. The diagram shows the ideal limit.</p>':'<strong>'+result+'</strong>');
+ cancelAnimationFrame(frame);
+ const target=step>=2?1:0,start=progress,time=performance.now(),duration=Math.abs(target-start)*1100;
+ if(instant||!duration||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  progress=target;geometry(progress,step===1);return
+ }
+ function tick(now){
+  const f=Math.min(1,Math.max(0,(now-time)/duration));
+  progress=start+(target-start)*f*f*(3-2*f);
+  if(f===1)progress=target;
+  geometry(progress,step===1);
+  if(f<1)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function fit(){
+ const h=innerHeight-(document.fullscreenElement?0:46),scale=Math.min(innerWidth/1920,h/1080);
+ $('.deck-stage').style.transform=`translate(${(innerWidth-1920*scale)/2}px,${(h-1080*scale)/2}px) scale(${scale})`
+}
+function fullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+
+const deck=[...document.querySelectorAll('section')],menu=$('dialog');
+const label=n=>n<=19?String(n).padStart(2,'0'):'B'+(n-19);
+let page=1,returnTo=[19,0];
+deck.forEach((slide,i)=>{
+ const b=document.createElement('button');b.dataset.page=i+1;
+ b.textContent=label(i+1)+'　'+(slide.querySelector('h2')?.innerText||'Title');
+ $('dialog div').append(b)
+})
+function go(n,step=0){
+ if(n<1||n>deck.length)return;
+ if(page<=19&&n>19)returnTo=[page,position];
+ const prev=page;page=n;position=n===12?Math.min(3,Math.max(0,step)):0;
+ deck.forEach((el,i)=>el.classList.toggle('active',i===n-1));
+ if(n===12)project(position,prev!==12);else cancelAnimationFrame(frame);
+ $('output').textContent=label(n)+(n<=19?' / 19':' / B8')+(n===12?' · '+(position+1)+'/4':'');
+ $('#backup span').textContent=n>19?'　Return':'　Backup';
+ history.replaceState(null,'','#'+n+(n===12?'-'+(position+1):''))
+}
+function advance(d){
+ if(page===12&&position+d>=0&&position+d<=3)return go(12,position+d);
+ if(page===19&&d===1)return;
+ if(page===20&&d===-1)return go(...returnTo);
+ go(page+d,d===-1?3:0)
+}
+function backup(){if(page<=19)go(20);else go(...returnTo)}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.page){menu.close();go(+d.page)}
+ if('step' in d)go(12,+d.step);
+ if(d.go)advance(+d.go);
+ if(b.id==='full')fullscreen();
+ if(b.id==='menu')menu.showModal();
+ if(b.id==='backup')backup()
+};
+document.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey||menu.open)return;
+ const k=e.key.toLowerCase();
+ if(['arrowright','pagedown',' '].includes(k)){e.preventDefault();advance(1)}
+ if(['arrowleft','pageup'].includes(k))advance(-1);
+ if(k==='home')go(1);
+ if(k==='end')go(19);
+ if(k==='m')menu.showModal();
+ if(k==='b')backup();
+ if(k==='f')fullscreen();
+ if(k==='r'&&page===12)go(12)
+};
+onresize=fit;document.onfullscreenchange=fit;
+project(2,true); const hash=location.hash.match(/^#(\d+)(?:-([1-4]))?$/);
+fit();go(hash&&+hash[1]>=1&&+hash[1]<=deck.length?+hash[1]:1,Number(hash?.[2]||1)-1);
+</script></html>

@@ -8,19 +8,24 @@ from .common import label_panels, plot_rmse_matrix, plt, save
 
 
 def pairing_comparison(records, output):
+    line_breaks = {
+        "CD8_positive_alpha_beta_T_cell": "CD8 positive\nalpha beta T cell",
+        "retinal_blood_vessel_endothelial_cell": "retinal blood vessel\nendothelial cell",
+    }
     panel_width, gap = 5.55, 2.30
     left, right = 1.93, .79
     fig_width = left + len(records) * panel_width + (len(records) - 1) * gap + right
-    fig = plt.figure(figsize=(fig_width, 8.9))
+    fig = plt.figure(figsize=(fig_width, 8.0))
     outer = fig.add_gridspec(1, 3, left=left / fig_width, right=1 - right / fig_width,
-                             bottom=.12, top=.92, wspace=gap / panel_width)
+                             bottom=.12, top=.911, wspace=gap / panel_width)
     panels, colorbars = [], []
     height = None
     for slot, record in zip(outer, records, strict=True):
         inner = slot.subgridspec(1, 2, width_ratios=[1, .034], wspace=.07)
         ax = fig.add_subplot(inner[0])
         cax = fig.add_subplot(inner[1])
-        data = (np.asarray(record["rmse"]), record["rows"], record["columns"], record["matches"])
+        labels = [line_breaks.get(name, name) for name in record["columns"]]
+        data = (np.asarray(record["rmse"]), record["rows"], labels, record["matches"])
         n_rows, n_cols = data[0].shape
         plot_rmse_matrix(ax, cax, *data, label_width=None, label_size=12, row_label_size=12)
         plt.setp(ax.get_xticklabels(), rotation=45, ha="right", rotation_mode="anchor")

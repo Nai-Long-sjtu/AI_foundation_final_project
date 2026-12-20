@@ -94,8 +94,10 @@ def plot_rmse_matrix(ax, cax, rmse, row_labels, col_labels, n_matched, *, label_
     colorbar.update_ticks()
     cax.set_title("RMSE", fontsize=9, pad=6)
     colorbar.outline.set_visible(False)
-    ax.set_xticks(range(n_cols), [textwrap.fill(s.replace("_", " "), label_width) for s in col_labels],
-                  fontsize=label_size)
+    labels = [s.replace("_", " ") for s in col_labels]
+    if label_width is not None:
+        labels = [textwrap.fill(s, label_width) for s in labels]
+    ax.set_xticks(range(n_cols), labels, fontsize=label_size)
     ax.set_yticks(range(n_rows), [s.replace("Component", "Component ") for s in row_labels], fontsize=row_label_size)
     ax.tick_params(axis="both", length=0, pad=5)
     ax.set_xlabel("Reference cell type", labelpad=10)

@@ -83,7 +83,8 @@ def draw_heatmap(rmse, row_labels, col_labels, n_matched, title, subtitle, path,
     save(fig, path)
 
 
-def plot_rmse_matrix(ax, cax, rmse, row_labels, col_labels, n_matched, *, label_width=15, label_size=8):
+def plot_rmse_matrix(ax, cax, rmse, row_labels, col_labels, n_matched, *, label_width=15, label_size=8,
+                     row_label_size=9):
     n_rows, n_cols = rmse.shape
     vmax = max(rmse.max(), np.finfo(float).eps)
     mesh = ax.imshow(rmse, cmap=RMSE_COLORMAP, vmin=0, vmax=vmax, aspect="auto")
@@ -95,7 +96,7 @@ def plot_rmse_matrix(ax, cax, rmse, row_labels, col_labels, n_matched, *, label_
     colorbar.outline.set_visible(False)
     ax.set_xticks(range(n_cols), [textwrap.fill(s.replace("_", " "), label_width) for s in col_labels],
                   fontsize=label_size)
-    ax.set_yticks(range(n_rows), [s.replace("Component", "Component ") for s in row_labels], fontsize=9)
+    ax.set_yticks(range(n_rows), [s.replace("Component", "Component ") for s in row_labels], fontsize=row_label_size)
     ax.tick_params(axis="both", length=0, pad=5)
     ax.set_xlabel("Reference cell type", labelpad=10)
     ax.set_ylabel("NMF component", labelpad=8)

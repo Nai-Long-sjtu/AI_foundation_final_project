@@ -17,11 +17,11 @@ A reference may lack a cell type present in the mixture.
 Even with complete coverage, the same cell type may have different expression profiles in different donors.
 Reference-free methods such as nonnegative matrix factorization (NMF) can recover components directly from bulk measurements, but assigning biological identities to those components remains difficult.
 Semi-reference methods such as PREDE~\citep{qin2020deconvolution} and SECRET~\citep{lu2023semi} allow for cell types absent from the reference.
-We ask how much a reference should influence the estimated profiles when it disagrees with the evidence in the bulk mixtures.
+When reference profiles differ from the target profiles, how accurately can we recover both expression and cell-type proportions?
 
-We compare two ways of resolving this disagreement from the same initial estimates.
-An alternating solver penalizes deviations from matched reference profiles as it fits each batch.
-An attention model learns across batches how to combine the initial profiles with the available references.
+We compare two ways of using the same initial NMF profiles and partial reference matches.
+An alternating solver fits each batch separately, penalizing deviations from matched references.
+An attention model learns across batches to refine the profiles and then estimates proportions from the refined profiles and bulk mixtures.
 
 Even accurate profiles can be difficult to distinguish when related cell types express many of the same genes.
 A mixture rich in one type may resemble several others.
@@ -30,18 +30,19 @@ This overlap motivates comparing mixtures and profiles in a shared coordinate sy
 Our three contributions are as follows.
 \begin{itemize}
   \item \textbf{Partial reference matching.}
-  Given the number of cell types, we use weighted NMF to recover components before matching them to references.
-  Components without a suitable match remain in the mixture model.
+  Given the total number of cell types, including any absent from the reference, we use weighted NMF to recover components.
+  We match components to available references and retain unmatched components.
   \item \textbf{Joint estimation of profiles and proportions.}
-  Our attention model refines expression profiles and uses those same profiles to construct a shared projection for estimating proportions.
-  The projection preserves linear mixture relationships at its input.
+  Our attention model uses the refined profiles to construct a learned shared projection.
+  Applying it to both profiles and mixtures preserves linear mixture relationships at its input.
   \item \textbf{Evaluation across reference settings.}
-  We vary donor matching and reference completeness, compare our methods with eight existing approaches including EPIC~\citep{racle2017simultaneous}, and test sensitivity to model design, noise, and transfer to an unseen tissue.
+  Across four settings defined by donor pairing and reference coverage, we compare our methods with eight external baselines, including EPIC~\citep{racle2017simultaneous}.
+  We also examine model design, sensitivity to noise and transfer to an unseen tissue.
 \end{itemize}
 
 We evaluated 104 held-out pseudo-bulk batches generated from Tabula Sapiens~2.0~\citep{tabula2026v2}.
 The alternating solver estimated proportions more accurately than the attention model in both same-donor settings.
-Across donors, the attention model achieved the lowest median proportion error among the methods evaluated.
-Relative to NMF, it reduced the median per-mixture mean absolute error by 21.7\% with complete references and 19.4\% with one missing cell type.
-Removing the shared projection substantially increased proportion errors in all four settings.
-The reversal in performance between the solver and the attention model suggests that donor matching matters even when the reference covers every cell type.
+In both cross-donor settings, the attention model had lower median proportion error than NMF, the solver and each external baseline tested in that setting.
+Relative to NMF, it reduced the median per-mixture mean absolute error by 21.7\% with complete references and 19.4\% with one type missing from the reference.
+Overall expression errors remained close to those of NMF across donors.
+Replacing the learned shared projection with scaled dot products and skipping projection pretraining sharply increased proportion errors in all four settings while leaving expression errors nearly unchanged.

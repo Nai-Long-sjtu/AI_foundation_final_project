@@ -1,66 +1,66 @@
 \section{Approach}
 \label{sec:approach}
 
-A cell type missing from the reference can still contribute to a mixture.
-We first recover components from bulk data, then match them to available
-references (Figure~\ref{fig:approach_overview}). The \emph{alternating solver}
-fits profiles and proportions to each batch. The \emph{attention-based
-deconvolution model} (the \emph{attention model}) learns across batches to
-estimate both quantities.
+A cell type can contribute to every mixture even when its reference profile is missing.
+We therefore recover components from the bulk data first and then match them to available
+references (Figure~\ref{fig:approach_overview}). We compare two ways to use these matches.
+The \emph{alternating solver} fits each batch separately and keeps matched profiles close to
+their references. The \emph{attention model} learns across batches how to refine the profiles
+and use them to estimate proportions. Appendix~\ref{app:implementation} gives implementation details.
 
 \subsection{Problem formulation}
 \label{sec:problem}
 
-The bulk matrix \(X\) records \(G\) genes in \(M\) mixtures. Each row is approximately
-a weighted average of the \(K\) shared nonnegative profiles in \(E\).
-The corresponding row of \(P\) gives the cell-type proportions.
-We denote either method's estimates by \(\widehat E\) and \(\widehat P\), respectively.
+Each row of the bulk matrix \(X\) records expression across \(G\) genes for one of \(M\) mixtures.
+We model each mixture as a weighted average of the same \(K\) cell-type profiles.
+The rows of \(E\) give these profiles and the rows of \(P\) give the proportions in each mixture.
+Both matrices are nonnegative, and each mixture's proportions sum to one.
 \begin{equation}
-  X \approx PE,\qquad
-  X_{mg}\approx\sum_{i=1}^{K}P_{mi}E_{ig},\qquad
-  P_{mi}\geq 0,\quad \sum_i P_{mi}=1 .
+  X\approx PE,\qquad X_{mg}\approx\sum_{i=1}^{K}P_{mi}E_{ig},\qquad
+  P_{mi}\geq 0,\quad \sum_{i=1}^{K}P_{mi}=1 .
   \label{eq:mixture}
 \end{equation}
-Each pseudo-bulk batch has 100 mixtures, 800 genes and a known \(K\).
-Reference profiles \(R\) may omit types or come from another donor.
+We assume that \(K\) is known, including any type absent from the \(J\) reference profiles in \(R\).
+Both methods return estimated profiles \(\widehat E\) and proportions \(\widehat P\).
+We use the simulation targets \(E^*,P^*\) only for supervision and evaluation.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/approach/approach_overview.pdf}
-  \caption{(a) The two methods share the same initial profiles and reference matches.
-  (b) An expanded view of the attention model shows how refined profiles guide proportion estimation.}
+  \caption{(a) Both methods start from the same NMF profiles and partial reference matches.
+  (b) The attention model uses the refined profiles to construct a learned shared projection for proportion
+  estimation. Our main model (E1D0) omits the optional bulk self-attention layer.}
   \label{fig:approach_overview}
 \end{figure}
 
-\subsection{NMF initialization and reference matching}
+\subsection{NMF initialization and partial reference matching}
 \label{sec:nmf_matching}
 
 \paragraph{Recovering initial profiles.}
-We use nonnegative matrix factorization (NMF) to extract \(K\) components
-from variation across mixtures. To limit the influence of highly expressed
-genes, we divide each gene by the fourth root of its mean expression.
-We floor the means at the lower quartile of the positive values.
+Variation in cell-type proportions across mixtures helps us separate the expression profiles
+that contribute to each mixture. We use rank-\(K\) nonnegative matrix factorization (NMF)
+to recover these components, downweighting highly expressed genes to limit their influence.
 
-NMF leaves the scale of each component undetermined. For example, doubling
-a component's weight and halving its profile leaves the reconstruction
-unchanged. We fit positive column scales that bring the row sums of the
-mixture weights close to one, then normalize each row to obtain initial
-proportions \(P_0\). Holding these proportions fixed, we refit each gene
-by nonnegative least squares (NNLS) on the original data. The resulting
-profiles \(E_0\) are now on the same scale as the references.
+NMF weights do not directly represent proportions. Doubling a component's weights and
+halving its profile, for example, leaves the reconstruction unchanged. We rescale each
+component's weights to bring their sum in each mixture close to one, then normalize each
+mixture to obtain initial proportions \(P_0\). Holding \(P_0\) fixed, we refit each gene
+by nonnegative least squares (NNLS) on the original bulk data. The resulting profiles
+\(E_0\) are on the same expression scale as the references.
 
+\FloatBarrier
 \paragraph{Matching the available references.}
-We compare each initial profile with each reference by the root mean
-squared error across genes. We first match pairs that are each other's
-closest neighbors, then consider pairs that are closest in only one
-direction. In each pass we process smaller errors first and use each
-profile at most once. The binary matrix \(A\) records the accepted pairs.
+We compare each initial profile with each reference by the root mean squared error (RMSE)
+across genes. We first consider pairs that are each other's closest neighbors, then pairs
+that are closest in only one direction. Both passes use the original distances and process
+smaller errors first. We accept a pair only if neither profile has already been used.
+The binary matrix \(A\) records these matches. Unmatched components remain in the model.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/approach/unmatched_component.pdf}
-  \caption{Cross-donor prostate example (TSP8 to TSP25). Entries show RMSE across 800 genes.
-  Black boxes mark matches. Orange outlines mark the unmatched component and reference.}
+  \caption{Prostate, TSP8 to TSP25 (training set). RMSE across 800 genes yields five matches
+  (black) despite complete coverage. Orange marks the unmatched component and reference.}
   \label{fig:unmatched_component}
 \end{figure}
 
@@ -70,121 +70,125 @@ The prostate epithelial reference is closest to component 5, already matched to 
 Component 1 therefore remains unmatched.
 
 \paragraph{Ground-truth alignment.}
-NMF assigns arbitrary component indices. For supervision and evaluation,
-we match all true profiles to \(E_0\) by minimizing total root mean squared
-error over permutations. Reordering the true profile rows and proportion
-columns gives \(E^*\) and \(P^*\). This alignment links component 1 to the true prostate
-epithelial profile despite its lack of a reference match. Inference uses \(A\) alone
-for matching. We score aligned estimates, not cell-type identification.
+Reference matching determines which profiles can guide inference. Scoring requires a
+separate alignment because NMF assigns arbitrary indices to its components.
+We pair the initial profiles \(E_0\) with the true profiles \(E^*\) by minimizing total RMSE
+over one-to-one assignments. In the prostate example, this links component 1 to prostate
+epithelium despite its lack of a reference match. We reorder the rows of \(E^*\) and columns
+of \(P^*\) once and use this order for NMF and both proposed methods.
 
-\subsection{Reference-anchored alternating optimization}
+\subsection{Reference-anchored alternating solver}
 \label{sec:alternating}
 
-All components contribute to the reconstruction, but only matched profiles
-incur a penalty for deviating from a reference. Let \(\mathcal C\) index
-these profiles and order their references accordingly. Starting from
-\(P_0\) and \(E_0\), the alternating solver seeks to minimize
+The solver balances two goals. All components should together reconstruct the observed
+mixtures, and each matched profile should stay close to its reference. An unmatched
+component such as component 1 in Figure~\ref{fig:unmatched_component} contributes to
+reconstruction without a reference penalty.
+
+Let \(\mathcal C\) index the matched profiles
+and \(R_{\mathcal C}\) list their references in the same order. We minimize
 \begin{equation}
   \mathcal L_{\mathrm{AS}}(E,P)=
   \frac{1}{M}\|(X-PE)D_{\mathrm{var}}^{1/2}\|_F^2
   +\lambda_{\mathrm{ref}}\|(E_{\mathcal C}-R_{\mathcal C})D_{\mathrm{var}}^{1/2}\|_F^2 .
   \label{eq:alternating}
 \end{equation}
-We set \(\lambda_{\mathrm{ref}}=0.005\). The diagonal matrix
-\(D_{\mathrm{var}}\) gives less weight to genes that vary widely among reference cells
-of the same type. We pool these variances across matched types in proportion
-to their squared mean shares in \(P_0\).
+The diagonal matrix \(D_{\mathrm{var}}\) gives less weight to genes that vary widely among
+reference cells of the same type. We set the reference penalty coefficient
+\(\lambda_{\mathrm{ref}}\) to 0.005.
 
-With \(P\) fixed, we update matched profiles and fit unmatched ones to the residual.
-A penalty limits changes to \(E\). With \(E\) fixed, we update \(P\) by weighted least squares
-under the constraints in Eq.~\ref{eq:mixture}. Once the objective and proportions stabilize
-or we reach 1,000 iterations, we return the final \(E\) and \(P\) as \(\widehat E\) and \(\widehat P\).
+Starting from \(P_0,E_0\), we hold the proportions fixed and update the matched profiles.
+We then fit the unmatched profiles to the expression left unexplained by the matched types.
+Both updates use NNLS with a penalty on large changes from the previous profiles.
+Holding the updated profiles fixed, we refit each mixture's proportions by weighted least
+squares under the constraints in Eq.~\ref{eq:mixture}. We alternate until the objective
+and proportions stabilize or we reach 1,000 iterations.
 
 \subsection{Attention-based deconvolution model}
 \label{sec:projection_attention}
 
+The attention model first refines the initial profiles, then estimates proportions anew
+from the mixtures and refined profiles (Figure~\ref{fig:approach_overview}b).
+Its inputs are the bulk matrix \(X\), the NMF profiles \(E_0\), the references \(R\)
+and the matches \(A\).
+
 \paragraph{Refining profiles with partial references.}
-Starting from the NMF profiles, each encoder layer uses the current
-profiles as queries. Each component can attend to all components and,
-if matched, its own reference. We use \(A\) to mask all other references.
-In Figure~\ref{fig:unmatched_component}, component 1 can thus draw on all
-six profiles without direct access to a reference.
+Each component can draw information from all recovered components and, if matched,
+its own reference. In the prostate example, component 4 can use the T-cell reference.
+Component 1 can still draw on all six components, but has no direct access to a reference.
 
-Each layer uses single-head attention. We normalize the inputs to the query
-and key maps and keep the original scale for the value map. We multiply
-the query--key dot products by four and add two to the score of the matched
-reference before applying softmax. We add the resulting update to each
-profile and clip negative entries to zero. The refined profiles \(\widehat E\)
-are both a model output and the basis for estimating proportions.
+Starting with \(E^{(0)}=E_0\), each encoder layer uses the current profiles as queries
+\(Q\). The current profiles and matched references supply keys \(K_s\) and values \(V\).
+The bias \(B\) favors each component's own reference and masks all other references.
+Single-head attention assigns larger weights to profiles with higher scores.
+We add the weighted values to the current profiles and clip negative entries to zero.
+\begin{equation}
+  E^{(\ell+1)}=\left[E^{(\ell)}+
+  \operatorname{softmax}_{\mathrm{row}}(4QK_s^\top+B)V\right]_+ ,
+  \label{eq:profile_attention}
+\end{equation}
+The last layer returns \(\widehat E\). These refined profiles are both an output of the model
+and the basis for estimating proportions.
 
-\paragraph{A shared coordinate system.}
-When two cell types express many of the same genes, a mixture rich in one
-may also appear similar to the other. We use the overlap between the
-refined profiles to construct a shared map from genes to components.
-Before projection, an optional self-attention layer lets the mixtures
-exchange information. If disabled, we use the original mixtures directly.
+\paragraph{A learned shared projection.}
+Consider two cell types that express many of the same genes. Even a mixture containing
+80\% of the first type and 20\% of the second may resemble both profiles closely.
+We seek coordinates in which the two profiles lie along separate unit axes.
+In that ideal case, the mixture would have coordinates \((0.8,0.2)\), giving its proportions directly.
 
-One network rescales each gene according to its abundance and specificity
-across the refined profiles. We apply the same scales to profiles and
-mixtures, yielding \(E_w\) and \(X_w\). A second network uses profile
-overlap and variation in profile lengths to choose a positive ridge
-parameter \(\gamma\). This stabilizes the projection when profiles are
-similar. Both networks, with parameters \(\theta\), use only the refined profiles.
+One network rescales genes according to their abundance and specificity across the refined
+profiles. We apply the same scales to profiles and mixtures to obtain \(E_w\) and \(X_w\).
+A second network uses profile overlap and differences in profile lengths to choose a
+positive ridge parameter \(\gamma\). When two profiles are nearly identical, small errors in
+gene expression can cause large shifts in their estimated proportions. The ridge term
+limits this sensitivity.
 
-Let \(L\) be the diagonal matrix of row lengths of \(E_w\), floored at
-\(10^{-6}\), and let \(U\) contain the rows divided by these lengths.
-The shared map \(F_\theta\) places both inputs in \(K\) dimensions.
+Let \(L\) be the diagonal matrix of row lengths of \(E_w\) and \(U\) the matrix of rows
+divided by their lengths. The shared projection maps both inputs from \(G\) genes to
+\(K\) component coordinates.
 \begin{equation}
   F_\theta=U^\top(UU^\top+\gamma I_K)^{-1}L^{-1},\qquad
   Z_E=E_w F_\theta,\qquad Z_X=X_w F_\theta .
   \label{eq:projection}
 \end{equation}
-The map preserves any exact linear mixture at its input. If \(X_w=PE_w\),
-then \(Z_X=PZ_E\). Ideally, each projected profile lies along its own
-coordinate axis with unit length, so the mixture coordinates give the
-proportions directly. Overlapping profiles and regularization can prevent
-this separation.
+Applying the same map preserves any exact linear mixture at its input. If \(X_w=PE_w\),
+then \(Z_X=PZ_E\). With linearly independent profiles and no regularization, \(Z_E=I_K\)
+and the mixture coordinates recover \(P\) exactly. In practice, regularization and sampling
+variation make this correspondence approximate.
 
 \paragraph{Estimating proportions.}
-Separate linear maps turn projected mixtures into queries and projected
-profiles into keys. Their dot products give one score per component.
-For each mixture, we normalize these scores to obtain a row of \(\widehat P\).
-We clip negative scores to zero and divide by the sum of the remaining scores.
-If all scores are nonpositive, we assign each component a proportion of \(1/K\).
-Both cases satisfy the constraints in Eq.~\ref{eq:mixture}.
+We compare each projected mixture with each projected profile through separate learned
+query and key maps. Their dot products give one score per component. We clip negative
+scores to zero and normalize each mixture's scores to sum to one, yielding \(\widehat P\).
+If all scores are nonpositive, we assign equal proportions to all components.
 
 \subsection{Two-stage training}
 \label{sec:training}
 
 \paragraph{Projection pretraining.}
-We train only the two projection networks. We bypass the encoder and bulk
-self-attention and fix the scoring maps at the identity. We fit each mixture to
-the initial profiles by NNLS and normalize the coefficients to obtain proxy
-proportions. The loss combines the mean squared error (MSE) on these
-proportions with the MSE between the projected profile Gram matrix and
-the identity. The latter encourages profiles to have unit length and to
-be mutually orthogonal.
+We first train the projection to recover proportions while the profiles remain fixed.
+We fit each mixture to \(E_0\) by NNLS and normalize the coefficients to obtain proxy
+proportions \(\widetilde P\). These can differ from the calibrated NMF weights \(P_0\).
+Only the two projection networks learn at this stage. The loss rewards agreement with
+the proxies and encourages the projected profiles to form mutually orthogonal unit vectors.
+In the two-type example, this gives the projection a target for each mixture's coordinates
+while encouraging the two cell types to occupy separate axes.
 
 \paragraph{Joint supervision.}
-We restore the checkpoint with the lowest first-stage validation loss.
-We then replace the proxy targets with the aligned ground truth and
-train all active modules jointly. The new objective drops the orthogonality
-penalty and measures errors in both proportions and expression.
+We then allow the profiles to change and train all active modules together.
+We replace the proxies with the aligned simulation targets, drop the orthogonality
+penalty and minimize mean squared error (MSE) on both proportions and expression.
 \begin{equation}
-  \mathcal L_2 =
-  \mathrm{MSE}(\widehat P,P^*)+
-  \lambda_{\mathrm{expr}}\,\mathrm{MSE}(\widehat E,E^*).
+  \mathcal L_2=\mathrm{MSE}(\widehat P,P^*)+0.01\,\mathrm{MSE}(\widehat E,E^*).
   \label{eq:training_losses}
 \end{equation}
-We set the stage-one orthogonality weight and the stage-two expression weight
-\(\lambda_{\mathrm{expr}}\) to 0.01 each. During joint training, we randomly permute genes
-in the same order across each sample's mixtures, profiles, references and
-expression targets. We also shuffle components with their matches and undo
-this shuffle before computing the loss. We select the checkpoint with
-the lowest second-stage validation loss.
+We randomly reorder genes and components during joint training to discourage reliance on
+their positions. We select the checkpoint with the lowest validation loss at each stage.
 
 \paragraph{Model variants.}
-Both stages apply to E1D0, E1D1, E2D0 and E2D1. The digits count encoder
-and bulk self-attention layers, respectively. Two variants add individual
-reference cells or selected mixtures to the encoder and start joint
-training from a shared base checkpoint.
+Our main model, E1D0, uses one reference-aware encoder layer and projects the bulk
+mixtures directly after gene scaling. We also test a second encoder layer, bulk
+self-attention and extra encoder inputs. All six architectures start joint training
+from the same pretrained projection. Two ablations examine what happens when we stop
+after pretraining or use scaled dot products in place of the learned projection.
+Appendix~\ref{app:comparison} specifies each comparison.

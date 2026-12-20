@@ -44,14 +44,17 @@ Because the sampled cells vary across mixtures, \(X^{\mathrm{clean}}\approx P^*E
 
 \subsection{Reference Settings and Noise Model}
 
-We varied donor identity and reference coverage independently to define four settings.
-The reference matrix \(R\) contained cell-type mean profiles from the same tissue as the mixtures, drawn from either the same donor or another donor.
-% TODO: Confirm whether the main reference profiles in cellTypeExpr.txt used all cells
-% or only the half excluded from bulk sampling. Do not assume disjoint pools here.
-A complete reference covered every type present in the bulk, even if NMF matching later left a component unmatched.
-In the same-donor setting with one missing type, we randomly withheld one profile while retaining that type in every mixture.
+We defined four settings by donor pairing (same-donor or cross-donor) and reference coverage (complete or one type missing).
+For Tabula Sapiens, each row of \(R\) averaged all retained cells of one type from the reference donor in the target tissue.
+For same-donor batches, these cells included the bulk sampling pool.
+To simulate a missing type within donors, we randomly withheld one reference profile while retaining that type in every mixture.
 
-Of the 100 cross-donor batches with one missing type, 86 included a type present in the bulk donor but absent from the reference donor.
+A complete reference covered all types included in the mixtures, even if a component later went unmatched.
+Of the 118 complete cross-donor batches, 14 used the bulk donor's full set of retained types under this coverage requirement.
+For the other 104, we constructed mixtures from the intersection of the two donors' type sets.
+This restricted the bulk donor's type set in 90 batches.
+
+In 86 of the 100 cross-donor batches with one missing type, we added one type unique to the bulk donor to the shared types.
 For example, the eye mixtures from TSP15 included stromal cells that were absent from the TSP5 reference.
 In the remaining 14 batches, we withheld one profile shared by both donors.
 
@@ -71,13 +74,15 @@ For complete same-donor references, the recorded values ranged from 0.72\% to 4.
 % the 0.5--2.5% draw instead of the nominal 1--5% draw. Three are below 1%:
 % Train/T069, Validation/T073 and Test/T010. Report observed values until resolved.
 
-\newpage
 \subsection{Dataset Splits and External Evaluation}
 
-We assigned 13 donors to training, three to validation and three to testing.
-Of 899 candidate batches, we excluded 337 whose bulk and reference donors belonged to different splits.
-Thus, no donor appeared in more than one split in either role.
+We split donors into training (13), validation (3) and test (3) sets.
+Of 899 batches, we excluded 337 that paired donors across splits.
+
 The remaining 562 batches covered all four settings in each split (Table~\ref{tab:dataset_stats}).
+In the test split, each same-donor setting covered 12 tissues. Both cross-donor settings
+covered three tissues (bladder, lung and muscle). Of the 16 cross-donor test batches with
+one missing type, 12 included a type unique to the bulk donor and four used an intentionally withheld reference.
 
 \begin{table}[!htbp]
 \centering

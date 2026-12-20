@@ -1,1 +1,165 @@
-% Placeholder for appendix. Include the heading or abstract environment here.
+\section{Implementation details}
+\label{app:implementation}
+
+\paragraph{Dimensions and NMF initialization.}
+The shapes of \(X,P,E,R,A\) are \(M\times G,M\times K,K\times G,J\times G,K\times J\), respectively.
+Before rank-\(K\) NMF, we divide gene \(g\) by \(\max(\mu_g,q_{0.25})^{1/4}\), where \(\mu_g\)
+is its mean and \(q_{0.25}\) the lower quartile of positive gene means. We use NNDSVDar initialization, coordinate descent,
+a tolerance of \(10^{-4}\) and random seed 42. The initial iteration limit is 8,000,
+with a retry at 24,000 if needed.
+
+We divide each column of the mixture loading matrix by its mean to obtain \(\bar W\).
+We then fit positive column scales that bring the row sums close to one and normalize each row,
+\[
+  c^*=\arg\min_{c_i\geq 10^{-8}}\|\bar Wc-\mathbf 1_M\|_2^2,\qquad
+  (P_0)_{mi}=\frac{\bar W_{mi}c_i^*}{\sum_j\bar W_{mj}c_j^*}.
+\]
+We refit the profiles on the original scale by NNLS,
+\(E_0=\arg\min_{E\geq0}\|X-P_0E\|_F^2\).
+
+\paragraph{Alternating solver.}
+For each reference type, we estimate gene variances from the first half of the randomly
+permuted cells, whereas the reference mean uses all retained cells.
+We downweight variable genes by pooling within-type reference cell variances
+\(v_{ig}\) using squared column means \(\bar p_i^2\) of \(P_0\),
+\[
+  v_g=\frac{\sum_{i\in\mathcal C}\bar p_i^2v_{ig}}{\sum_{i\in\mathcal C}\bar p_i^2},
+  \qquad \widetilde w_g=(1+v_g/v_{\mathrm{med}})^{-1/2},
+\]
+where \(v_{\mathrm{med}}\) is the median positive pooled variance.
+We divide the weights by their median, clip them to \([0.1,10]\) and fix them as the diagonal
+of \(D_{\mathrm{var}}\). We use unit weights if no matches or no positive pooled variances are available.
+
+Let \(\mathcal U\) index the unmatched components.
+Each NNLS update for \(\mathcal B\in\{\mathcal C,\mathcal U\}\) adds a proximal penalty
+\(\mu_{\mathcal B}\|(E_{\mathcal B}-E_{\mathcal B}^{(t)})D_{\mathrm{var}}^{1/2}\|_F^2\)
+centered on the previous outer iterate.
+We set \(\mu_{\mathcal C}=1.5\) and \(\mu_{\mathcal U}=10^{-8}\). We then fix \(E\) and update each row of \(P\)
+by simplex-constrained weighted least squares.
+We stop when the relative change in Eq.~\ref{eq:alternating} is at most \(2\times10^{-5}\)
+and the largest absolute change in \(P\) is at most \(2\times10^{-4}\), or after 1,000 iterations.
+
+
+\paragraph{Attention and scoring.}
+Starting with \(E^{(0)}=E_0\), each encoder layer stacks
+the current profiles above \(R_{\mathcal C}\) to form a source matrix \(S\).
+Let \(\mathcal N\) divide each row by its Euclidean norm floored at \(10^{-6}\).
+For a layer with input \(E^{(\ell)}\), we compute
+\[
+  Q=\mathcal N(E^{(\ell)})W_Q,\qquad K_s=\mathcal N(S)W_K,\qquad V=SW_V.
+\]
+We retain the original scale for the value inputs. In Eq.~\ref{eq:profile_attention},
+\(B\) is zero for component columns, \(+2\) for the matched reference and \(-\infty\)
+for other references. We initialize \(W_Q,W_K\) to the identity and \(W_V\) to zero.
+For proportion scoring, \(W_q,W_k\) are the leading \(K\times K\) blocks of two learned
+\(14\times14\) matrices. With \([\,\cdot\,]_+\) denoting clipping at zero, we compute
+\[
+  T=\left[(Z_XW_q)(Z_EW_k)^\top\right]_+,\qquad
+  \widehat P_{mi}=
+  \begin{cases}
+    T_{mi}/\sum_j T_{mj}, & \sum_j T_{mj}>0,\\
+    1/K, & \text{otherwise}.
+  \end{cases}
+\]
+
+
+\paragraph{Projection networks.}
+Let \(X'=X\) for our main model. In variants with bulk self-attention, we first apply
+a residual attention layer to the mixtures with the mixtures themselves as sources
+and zero bias to obtain \(X'\).
+For positive gene scales \(s\), define \(E_w=\widehat E\operatorname{diag}(s)\) and
+\(X_w=X'\operatorname{diag}(s)\). Write \(E_w=LU\), where \(L\) is diagonal with
+the row norms of \(E_w\) floored at \(10^{-6}\) and \(U=L^{-1}E_w\).
+
+Two multilayer perceptrons \(f_\theta,h_\theta\) each use three inputs, 32 hidden units
+with SiLU activation and one scalar output. Both depend only on \(\widehat E\).
+For gene \(g\), the first two features of \(a_g\) are its mean and maximum across profiles,
+each divided by the overall mean of \(\widehat E\) and transformed by \(\log(1+x)\).
+The third measures specificity as the column maximum of \(\mathcal N(\widehat E)\)
+divided by its column sum. We floor both denominators at \(10^{-6}\).
+After gene scaling, we form \(b\) from the mean and maximum entries of
+\(\lvert UU^\top-I_K\rvert\) and the population standard deviation of \(\log L_{ii}\).
+The two networks determine
+\[
+  s_g=\exp\!\big(0.75\tanh f_\theta(a_g)\big),\qquad
+  \gamma=2\times10^{-4}\exp\!\big(4\tanh h_\theta(b)\big)+2\times10^{-6}.
+\]
+Zero initialization of both output layers gives unit gene scales and an initial ridge of \(2.02\times10^{-4}\).
+
+
+\paragraph{Projection pretraining.}
+With the encoder and bulk self-attention bypassed and scoring maps fixed at the identity,
+we form NNLS proxies and train the two projection networks using the following loss.
+\[
+  b_m=\arg\min_{b\geq0}\|X_{m,:}-bE_0\|_2^2,\qquad
+  \widetilde P_{m,:}=b_m/\sum_i (b_m)_i.
+\]
+\[
+  \mathcal L_1=\mathrm{MSE}(\widehat P,\widetilde P)
+  +0.01\,\mathrm{MSE}(Z_EZ_E^\top,I_K).
+\]
+
+
+\paragraph{Joint training and validation.}
+During joint training, we apply the same random gene permutation to all inputs and
+expression targets within a batch. We also permute components together with their
+match rows and restore the output order before computing the loss.
+Section~\ref{sec:deconv-experiments} gives the initial learning rates. We halve them after
+12 plateau epochs in stage one and 26 in stage two, up to two and four times, respectively.
+After the final reduction, stopping requires 12 and 55 plateau epochs, respectively,
+with minimum training lengths of 20 and 160 epochs.
+
+\section{Method comparisons}
+\label{app:comparison}
+
+\begin{table}[!htbp]
+\centering
+\caption{Methods evaluated on the Tabula Sapiens test batches. The two coverage columns
+indicate inclusion in the proportion comparison for both donor pairings.
+The last column indicates whether we scored the missing type's expression profile
+separately in Figure~\ref{fig:dec-expression}C. A dash means that we did not report that comparison.}
+\label{tab:method_comparison}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+\toprule
+& & \multicolumn{2}{c}{Reference coverage} & Missing profile\\
+\cmidrule(lr){3-4}
+Method & Reference information & Complete & One missing & scored separately\\
+\midrule
+NMF & None & Yes & Yes & ---\\
+Alternating solver & Matched means, variances & Yes & Yes & Yes\\
+E1D0 & Matched means & Yes & Yes & Yes\\
+\midrule
+MuSiC & Means, group variances & Yes & --- & ---\\
+BayesPrism & Mean profiles & Yes & --- & ---\\
+DWLS & Mean profiles & Yes & --- & ---\\
+PREDE & Fixed mean profiles & Yes & Yes & Yes\\
+SECRET & Means, marker labels & Yes & Yes & Yes\\
+EPIC & Means, marker labels & Yes & Yes & ---\\
+Dual Simplex & None & --- & Yes & Yes\\
+CDSeqR & None & --- & Yes & Yes\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Scope of the comparisons.}
+All methods used the selected marker panel. Table~\ref{tab:method_comparison} lists additional
+reference inputs at inference. Figure~\ref{fig:dec-refinement} includes the NMF initialization,
+while Figure~\ref{fig:dec-proportions} includes the external baselines. EPIC estimates the missing
+fraction without a corresponding expression profile.
+
+\paragraph{Model variants.}
+We train each architecture separately after projection pretraining.
+In E1D0, E1D1, E2D0 and E2D1, the digits count reference-aware encoder layers
+and bulk self-attention layers, respectively. Our main model is E1D0.
+The bulk-input variant augments the E1D0 encoder with ten mixtures.
+The single-cell variant adds up to ten cells per reference type to E1D1. A component can
+attend to cells from its matched reference and any unpaired reference.
+
+\paragraph{Ablations.}
+The \emph{Frozen attention} variant evaluates the first-stage checkpoint directly,
+with no profile refinement or joint supervision.
+The \emph{No orthogonal projection} variant replaces Eq.~\ref{eq:projection} with
+a shared map whose \(i\)-th column is
+\(\widehat E_{i,:}^{\top}/\max(\|\widehat E_{i,:}\|_2^2,10^{-6})\).
+It skips projection pretraining and trains the remaining E1D0 modules with Eq.~\ref{eq:training_losses}.

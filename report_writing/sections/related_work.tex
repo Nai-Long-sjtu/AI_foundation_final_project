@@ -9,20 +9,20 @@ A separate design choice is what the model learns across samples and which quant
 Even when a reference covers every cell type, genes differ in how reliably they indicate cell abundance.
 Dampened weighted least squares (DWLS) limits the influence of genes with extreme weights while improving estimates for rare cell types~\citep{tsoucas2019accurate}.
 MuSiC uses variation across subjects to give more weight to genes whose expression is consistent within a cell type across donors~\citep{wang2019bulk}.
-The two methods address different sources of error: variation in cell abundance and variation in the reference profiles themselves.
+DWLS addresses variation in cell abundance, while MuSiC accounts for variation in reference profiles.
 
 Differences between measurement platforms can also affect the fit.
 CIBERSORTx combines support vector regression with options for cross-platform correction and can infer cell-type-specific expression~\citep{newman2019determining}.
 Bisque learns a separate transformation for each gene to align bulk and reference measurements~\citep{jew2020accurate}.
 When several reference datasets are available, SCDC combines the proportion estimates obtained from each dataset~\citep{dong2021scdc}.
 BayesPrism uses single-cell expression as prior information to infer the contribution of each cell type to the observed reads and its sample-specific expression~\citep{chu2022cell}.
-Our experiments distinguish two challenges that can occur together: a reference may differ from the target in its expression levels, and it may omit a contributing population entirely.
+Our experiments consider both donor differences in expression and incomplete reference coverage.
 
 \paragraph{Reference-free deconvolution.}
 Variation in cell composition across mixtures provides information about the underlying profiles.
 Nonnegative matrix factorization (NMF) exploits this variation to estimate profiles and mixture weights jointly~\citep{devarajan2008nonnegative}.
-The factorization need not be unique.
-For instance, rescaling a profile and inversely rescaling its weights leaves the reconstruction unchanged, as does permuting the components together with their weights.
+The factorization is generally nonunique.
+Rescaling a profile and inversely rescaling its weights leaves the reconstruction unchanged, as does permuting the components together with their weights.
 These ambiguities motivate the scale calibration and matching steps in Section~\ref{sec:nmf_matching}.
 
 CDSeq extends latent Dirichlet allocation to model RNA sequencing counts, accounting for gene length and differences in RNA output across cell types~\citep{kang2019cdseq}.
@@ -30,7 +30,7 @@ Its R implementation, CDSeqR, adds a dimension reduction and recovery procedure 
 Dual Simplex exploits complementary geometric structures in gene and sample space.
 After a Sinkhorn transformation, it reduces the NMF search to \(K(K-1)\) variables for \(K\) components~\citep{kleverov2026non}.
 Recovering a component still leaves the question of its biological identity.
-In our evaluation, we align components to ground truth to measure estimation error separately from cell-type identification.
+For evaluation, we align the initial NMF profiles to ground truth once and use that alignment to score both proposed methods.
 
 \paragraph{Semi-reference deconvolution.}
 A reference that covers only part of a tissue can still help separate its constituents.
@@ -41,9 +41,9 @@ Estimating that residual fraction alone does not recover a separate expression p
 
 PREDE holds known reference profiles fixed and alternately estimates proportions and unknown profiles through constrained quadratic programming~\citep{qin2020deconvolution}.
 SECRET uses a weighted absolute-deviation loss to limit sensitivity to outliers and can estimate a component absent from the reference~\citep{lu2023semi}.
-Our study focuses on a related choice: how much freedom should a matched profile have to differ from its reference?
+Our study asks how much a matched profile should be allowed to differ from its reference.
 Our alternating solver penalizes deviations while allowing the bulk data to shift the estimate.
-Starting from the same NMF profiles and matches, our attention model learns how to update the profiles across batches.
+Our attention model learns across batches to refine the same initial NMF profiles using the same reference matches.
 This comparison lets us examine how the two strategies behave when the reference and target come from different donors.
 
 \paragraph{Learning-based deconvolution.}
@@ -55,4 +55,4 @@ DiffFormer uses Transformer attention to combine a noisy proportion vector, the 
 Our model applies attention to the components recovered from each batch.
 Every component can draw on the other profiles, and a matched component can also use its own reference.
 Given the number of cell types, this design retains a profile and a proportion estimate even for a component without a reference match.
-The refined profiles also determine the shared projection used to estimate proportions from the bulk mixtures.
+The refined profiles also determine the learned shared projection used to estimate proportions from the bulk mixtures.

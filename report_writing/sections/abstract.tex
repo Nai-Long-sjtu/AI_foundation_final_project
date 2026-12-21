@@ -6,9 +6,9 @@ We propose a semi-reference framework that uses weighted nonnegative matrix fact
 We match these profiles to available references while retaining unmatched components.
 An attention model uses matched references to refine the profiles, then projects both profiles and mixtures into a shared coordinate system to estimate cell-type proportions.
 We evaluated our framework against eight existing methods on 104 held-out pseudo-bulk batches generated from Tabula Sapiens~2.0.
-Our reference-anchored alternating solver yielded lower proportion errors than the attention model in both same-donor settings. In both cross-donor settings, the attention model achieved the lowest median proportion error among the methods evaluated.
-Relative to NMF, it reduced the median per-mixture mean absolute error by 21.7\% with complete references and 19.4\% with one cell type missing.
-It also achieved the lowest median expression error for the missing type.
-Removing the shared projection substantially increased proportion errors in all four settings.
-These findings suggest that learning how to use reference information is particularly valuable when reference and target samples come from different donors.
+Our reference-anchored alternating solver yielded lower proportion errors than the attention model in both same-donor settings. In both cross-donor settings, the attention model achieved lower median proportion error than NMF, the solver and all external baselines tested in each setting.
+Relative to NMF, it reduced the median per-mixture mean absolute error by 22.4\% with complete references and 21.1\% with one cell type missing.
+With one type missing across donors, its median expression error for that type was 0.187, compared with 0.238 for CDSeqR.
+Replacing the learned projection with scaled dot products and skipping pretraining raised median proportion errors from below 0.7 to above 11 percentage points in every setting.
+These results show that the advantage of reference-guided refinement depends on the donor setting and the quantity being estimated.
 \end{abstract}

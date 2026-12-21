@@ -41,16 +41,19 @@ and the largest absolute change in \(P\) is at most \(2\times10^{-4}\), or after
 
 
 \paragraph{Attention and scoring.}
-Starting with \(E^{(0)}=E_0\), each encoder layer stacks
-the current profiles above \(R_{\mathcal C}\) to form a source matrix \(S\).
-Let \(\mathcal N\) divide each row by its Euclidean norm floored at \(10^{-6}\).
-For a layer with input \(E^{(\ell)}\), we compute
+At each layer, we stack the current profiles above their matched references in \(S\).
+Each row has 800 expression values followed by 16 binary entries. The first two
+distinguish a profile \((1,0)\) from a reference \((0,1)\). The remaining 14 encode
+the component index as a one-hot vector shared by both members of a pair.
+To obtain \(H\), we divide each expression vector by its Euclidean norm floored at
+\(10^{-6}\) and multiply the appended code by \(0.25\). With the profiles in the first
+\(K\) rows, Eq.~\ref{eq:profile_attention} uses
 \[
-  Q=\mathcal N(E^{(\ell)})W_Q,\qquad K_s=\mathcal N(S)W_K,\qquad V=SW_V.
+ Q=H_{1:K,:}W_Q,\qquad K_s=HW_K,\qquad V=SW_V.
 \]
-We retain the original scale for the value inputs. In Eq.~\ref{eq:profile_attention},
-\(B\) is zero for component columns, \(+2\) for the matched reference and \(-\infty\)
-for other references. We initialize \(W_Q,W_K\) to the identity and \(W_V\) to zero.
+The query and key maps start as \(816\times816\) identities. The value map starts
+at zero and returns 800 expression updates from the unscaled rows.
+We apply no pair-specific score bias or mask.
 For proportion scoring, \(W_q,W_k\) are the leading \(K\times K\) blocks of two learned
 \(14\times14\) matrices. With \([\,\cdot\,]_+\) denoting clipping at zero, we compute
 \[
@@ -152,9 +155,10 @@ fraction without a corresponding expression profile.
 We train each architecture separately after projection pretraining.
 In E1D0, E1D1, E2D0 and E2D1, the digits count reference-aware encoder layers
 and bulk self-attention layers, respectively. Our main model is E1D0.
-The bulk-input variant augments the E1D0 encoder with ten mixtures.
-The single-cell variant adds up to ten cells per reference type to E1D1. A component can
-attend to cells from its matched reference and any unpaired reference.
+The bulk-input variant adds ten mixtures with all-zero codes to the E1D0 encoder.
+The single-cell variant adds up to ten cells per reference type to E1D1. Each cell
+carries source bits \((1,1)\) and its reference's component code, or 14 zeros if
+unmatched. All queries can attend to these additional rows.
 
 \paragraph{Ablations.}
 The \emph{Frozen attention} variant evaluates the first-stage checkpoint directly,

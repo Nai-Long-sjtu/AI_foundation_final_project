@@ -48,7 +48,7 @@ In the eye, the reference lacked stromal cells and component 3 remained unmatche
   \centering
   \includegraphics[width=\linewidth]{figures/experiments/pairing.jpg}
   \caption{RMSE between NMF components and references in two training batches (A, B) and one
-  validation batch (C). \emph{Full match} denotes complete reference coverage. Boxes indicate
+  validation batch (C). References cover all types in A and B. Boxes indicate
   accepted pairs. Color scales differ across panels.}
   \label{fig:dec-pairing}
 \end{figure}
@@ -63,10 +63,10 @@ These results measure agreement with known \(K\) and markers selected before mas
 
 \paragraph{Proportion estimates relative to NMF.}
 E1D0 reduced median proportion MAE in all four settings (Figure~\ref{fig:dec-refinement}A).
-Across donors, the error fell from 0.784 to 0.614~pp with complete references
-and from 0.865 to 0.697~pp with one missing type, relative reductions of 21.7\% and 19.4\%.
-In the same-donor settings, E1D0 reduced both errors by about 20\%.
-The solver achieved 0.472 and 0.507~pp, compared with 0.672 and 0.654~pp for E1D0.
+Across donors, the error fell from 0.784 to 0.608~pp with complete references
+and from 0.865 to 0.683~pp with one missing type, relative reductions of 22.4\% and 21.1\%.
+Within donors, the reductions were 18.3\% and 16.5\%, respectively.
+The solver achieved 0.472 and 0.507~pp, compared with 0.689 and 0.685~pp for E1D0.
 Across donors, the solver's errors rose to 2.871 and 2.731~pp.
 
 \begin{figure}[!htbp]
@@ -98,7 +98,7 @@ and CDSeqR with one missing type (0.976~pp). Both had higher errors than NMF alo
 
 \paragraph{Reference accuracy.}
 With complete same-donor coverage, the raw profiles had lower median expression
-MAE than NMF (0.069 vs.\ 0.155). The solver reached 0.079 and E1D0 reached 0.139 (Figure~\ref{fig:dec-refinement}B).
+MAE than NMF (0.069 vs.\ 0.155). The solver reached 0.079 and E1D0 reached 0.138 (Figure~\ref{fig:dec-refinement}B).
 
 Across donors, complete references had over five times the error of NMF (0.792 vs.\ 0.151).
 The solver fell between them at 0.353. Its reference penalty may have pulled estimates
@@ -107,10 +107,10 @@ and the bulk sampling pool may have favored the solver. Tissue coverage and cell
 composition also differed across settings, so we cannot isolate the effect of donor identity.
 
 \paragraph{Expression recovery across donors.}
-E1D0's gains over NMF were clearest for proportions. Its median expression MAE was slightly
-higher than NMF's with complete references (0.160 vs.\ 0.151) and slightly lower with one
-missing type (0.181 vs.\ 0.192). For the missing type alone, E1D0 had the lowest median
-error among the methods in Figure~\ref{fig:dec-expression}C (0.216 vs.\ 0.238 for CDSeqR).
+With complete references, E1D0 and NMF had nearly identical median expression MAE
+(0.150 vs.\ 0.151). With one missing type, the difference was larger (0.168 vs.\ 0.192).
+For the missing type alone, E1D0 had the lowest median error among the methods in
+Figure~\ref{fig:dec-expression}C (0.187 vs.\ 0.238 for CDSeqR).
 This comparison covers 16 profiles, one per batch. The missing type still contributed
 markers to the gene panel.
 
@@ -127,10 +127,10 @@ markers to the gene panel.
 \subsection{Which components improve proportion estimates?}
 \paragraph{Projection and joint training.}
 Replacing the learned shared projection with scaled dot products and skipping projection pretraining
-raised median proportion MAE from 0.61--0.70 to 11.20--12.30~pp across settings
+raised median proportion MAE from 0.61--0.69 to 11.16--12.25~pp across settings
 (Figure~\ref{fig:dec-ablation}). Evaluating the pretrained projection alone gave
 0.83--0.91~pp. Joint training with profile refinement thus lowered median error by
-about 0.21~pp in each setting. Both comparisons change the active modules and the training
+0.18--0.22~pp across settings. Both comparisons change the active modules and the training
 procedure, so neither isolates the contribution of the orthogonality penalty.
 
 \begin{figure}[!htbp]
@@ -143,21 +143,25 @@ procedure, so neither isolates the contribution of the orthogonality penalty.
   \label{fig:dec-ablation}
 \end{figure}
 
-Despite the large proportion errors, the scaled dot-product variant's median expression MAE
-was within 0.007 of E1D0's in every setting. With complete cross-donor references, it even
-had slightly lower expression MAE (0.153 vs.\ 0.160) while proportion MAE rose from
-0.614 to 12.297~pp. The frozen variant retained the NMF profiles and hence their expression errors.
+The scaled dot-product variant also increased median expression MAE by 0.020--0.031.
+With complete cross-donor references, expression MAE rose from 0.150 to 0.180,
+while proportion MAE rose from 0.608 to 12.253~pp. Thus, a roughly 20\% increase in
+profile error accompanied a twentyfold increase in proportion error.
+The frozen variant retained the NMF profiles and hence their expression errors.
 
 \FloatBarrier
 \paragraph{Depth and encoder inputs.}
-At either encoder depth, adding bulk self-attention increased median proportion MAE in every
-setting (Figure~\ref{fig:dec-architecture}A). Without bulk self-attention, a second encoder
-layer changed each median by less than 0.002~pp, supporting the simpler E1D0 design.
+Adding bulk self-attention increased median proportion MAE in seven of eight
+comparisons at fixed encoder depth (Figure~\ref{fig:dec-architecture}A).
+The exception was E2D0 versus E2D1 with complete cross-donor references
+(0.645 vs.\ 0.642~pp). Without bulk self-attention, a second encoder layer
+increased error in three settings but reduced it from 0.683 to 0.674~pp
+across donors with one missing type.
 
-Adding ten mixtures to E1D0 reduced the median from 0.614 to 0.594~pp with complete
-cross-donor references but increased it in both missing-type settings.
-Adding up to ten cells per reference type to E1D1 reduced median expression MAE within
-donors but increased it across donors (B). Neither input consistently improved proportions.
+Adding ten mixtures to E1D0 reduced median proportion MAE in both same-donor
+settings but gave no improvement across donors. Adding single cells to E1D1
+lowered median expression MAE only within donors with one missing type
+(0.137 to 0.130, panel B). Neither input consistently improved both outcomes.
 
 \begin{figure}[!htbp]
   \centering
@@ -185,10 +189,10 @@ repeated runs within each batch before summarizing the 52 batch means.
   \label{fig:dec-noise}
 \end{figure}
 
-Median proportion MAE stayed below 2~pp through \(\alpha=0.20\) and reached 2.42~pp at 0.30
-(Figure~\ref{fig:dec-noise}). By 0.15, expression MAE had risen from 0.143 to 0.678.
-From 0.15 to 0.45, proportion MAE doubled from 1.68 to 3.38~pp and expression MAE rose
-to 1.77. At \(\alpha=1\), the errors reached 8.25~pp and 4.05.
+Median proportion MAE reached 1.71~pp at \(\alpha=0.15\) and 2.02~pp at 0.20
+(Figure~\ref{fig:dec-noise}). By 0.15, expression MAE had risen from 0.137 to 0.685.
+From 0.15 to 0.45, proportion MAE roughly doubled to 3.45~pp and expression MAE rose
+to 1.79. At \(\alpha=1\), the errors reached 8.20~pp and 4.06.
 
 \FloatBarrier
 \subsection{Transfer to an unseen tissue}
@@ -216,7 +220,7 @@ across types and genes,
 \end{figure}
 
 Median proportion MAE was higher in ACC than in the test subset
-(1.105 vs.\ 0.640~pp, Figure~\ref{fig:dec-external}A), while median relative expression
-MAE was slightly lower (10.14\% vs.\ 11.17\%, B).
+(1.172 vs.\ 0.652~pp, Figure~\ref{fig:dec-external}A), while median relative expression
+MAE was slightly lower (10.08\% vs.\ 10.90\%, B).
 Both interquartile ranges were narrower in ACC, but a single batch cannot capture
 between-batch variation or establish transfer to other tissues.

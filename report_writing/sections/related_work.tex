@@ -53,6 +53,6 @@ TAPE uses an interpretable autoencoder to estimate both proportions and tissue-a
 DiffFormer uses Transformer attention to combine a noisy proportion vector, the diffusion time step, and a representation of bulk expression during denoising~\citep{liu2025diffformer}.
 
 Our model applies attention to the components recovered from each batch.
-Every component can draw on the other profiles, and a matched component can also use its own reference.
+Each component can attend to all recovered profiles and all matched references. Shared identifiers mark the pairs.
 Given the number of cell types, this design retains a profile and a proportion estimate even for a component without a reference match.
 The refined profiles also determine the learned shared projection used to estimate proportions from the bulk mixtures.

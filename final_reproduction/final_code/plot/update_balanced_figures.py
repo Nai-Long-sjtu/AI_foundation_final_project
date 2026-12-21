@@ -43,14 +43,14 @@ def add(scores, name, proportion, expression):
 
 
 @torch.inference_mode()
-def learned(cases, dataset, cache, output, weights=WEIGHTS, models=MODELS):
+def learned(cases, dataset, cache, output, weights=WEIGHTS, models=MODELS, *, model_loader=load_model):
     test = [read_sample(dataset / "Test" / key) for key in cases.id]
     if "single-cell" in models:
         cached = with_cells({"Test": test}, cache, float("inf"), dataset=dataset)["Test"]
     metrics = {scene: {} for scene in cases.scene.unique()}
     unknown = {}
     for name in models:
-        model = load_model(name, weights[name])
+        model = model_loader(name, weights[name])
         assert model.proportion_normalization == "clip_normalize"
         for case, sample in zip(cases.itertuples(), cached if name == "single-cell" else test, strict=True):
             result = predict(model, sample)
@@ -80,11 +80,11 @@ def solver_scores(cases, dataset, directory, metrics, unknown):
 
 
 @torch.inference_mode()
-def noise_scores(cases, directory, output, checkpoint=None):
+def noise_scores(cases, directory, output, checkpoint=None, *, model_loader=load_model):
     from final_code.deconvolution.balanced_numerical_evaluation import LEVELS, NOISE_SEED
     from final_code.deconvolution.score_architectures import table
     from final_code.deconvolution.predict import tensor
-    model = load_model("E1D0", checkpoint)
+    model = model_loader("E1D0", checkpoint)
     rows = []
     selected = cases[cases.replicate == "without_noise"]
     for case in selected.itertuples():

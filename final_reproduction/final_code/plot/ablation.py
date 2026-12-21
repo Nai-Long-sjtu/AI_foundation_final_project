@@ -24,7 +24,6 @@ MODELS = {
 def evaluate(dataset, model_dir=MODEL_DIR):
     import torch
     from final_code.deconvolution.models.train import predict, read_sample
-    from final_code.deconvolution.models.train_balanced_ablation import AblatedE1D0, base
     from final_code.deconvolution.predict import load_model
 
     torch.set_num_threads(1)
@@ -35,21 +34,8 @@ def evaluate(dataset, model_dir=MODEL_DIR):
 
     with torch.inference_mode():
         for name in MODELS:
-            if name == "E1D0":
-                model = load_model(name, model_dir / "L_E1D0.pt")
-            else:
-                checkpoint = torch.load(model_dir / "ablation" / f"{name}.pt", map_location="cpu", weights_only=True)
-                if checkpoint["variant"] != name:
-                    raise ValueError(f"Unexpected checkpoint for {name}")
-                if name == "stage1":
-                    model = base.DeconvolutionTransformer(encoder_layers=1, bulk_attention=False,
-                                                           proportion_normalization=checkpoint["proportion_normalization"])
-                    model.set_stage(1)
-                else:
-                    model = AblatedE1D0(name)
-                    model.set_stage(2)
-                model.load_state_dict(checkpoint["model"], strict=True)
-            model.eval()
+            checkpoint = model_dir / ("L_E1D0.pt" if name == "E1D0" else f"ablation/{name}.pt")
+            model = load_model(name, checkpoint)
             assert model.proportion_normalization == "clip_normalize"
             for row, sample in zip(records, samples, strict=True):
                 result = predict(model, sample)
@@ -62,14 +48,15 @@ def evaluate(dataset, model_dir=MODEL_DIR):
     return dict(scenes=scenes, metrics=metrics)
 
 
-def draw(snapshot, output):
+def draw(snapshot, output, *, models=MODELS):
     metrics, scenes = snapshot["metrics"], snapshot["scenes"]
     groups = np.arange(len(SCENES))
-    offsets = (np.arange(len(MODELS)) - (len(MODELS) - 1) / 2) * .22
+    spacing = min(.22, .86 / len(models))
+    offsets = (np.arange(len(models)) - (len(models) - 1) / 2) * spacing
     positions = (groups[:, None] + offsets).ravel()
-    palette = [color for _, color in MODELS.values()]
+    palette = [color for _, color in models.values()]
     handles = [Patch(facecolor=colors.to_rgba(color, .24), edgecolor=color, label=label)
-               for label, color in MODELS.values()]
+               for label, color in models.values()]
     tick_labels = [label.replace(", ", "\n") + f"\n(n={scenes[scene]})"
                    for scene, label in COMPARISON_SCENES.items()]
 
@@ -77,8 +64,8 @@ def draw(snapshot, output):
     fig.subplots_adjust(left=.102, right=.969, top=.83, bottom=.19)
     fig.legend(handles=handles, ncol=len(handles), loc="upper center", bbox_to_anchor=(.53, .982),
                frameon=False, fontsize=9, handlelength=1.15, handletextpad=.4, columnspacing=1.1)
-    data = [metrics[scene][name][0] for scene in SCENES for name in MODELS]
-    boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=.18)
+    data = [metrics[scene][name][0] for scene in SCENES for name in models]
+    boxes(panel, data, positions, palette * len(SCENES), horizontal=False, width=min(.18, spacing * .85))
     panel.set_yscale("symlog", linthresh=1, linscale=.85)
     format_error_axis(panel, [0, .5, 1, 2, 5, 10, 20, 40], headroom=True)
     panel.set_xlim(-.5, len(SCENES) - .5)

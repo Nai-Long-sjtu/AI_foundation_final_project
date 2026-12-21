@@ -7,9 +7,9 @@ import torch
 
 from final.prepare_dataset import DATASET
 from final.train import TRAINING, publish
-from final_code.deconvolution.models.model_variants import base
+from final_code.deconvolution.models.tail_encoding import build_tail_model
 from final_code.deconvolution.models.train import SEED, read_sample
-from final_code.deconvolution.models.train_clip_normalize_variants import MODELS, NORMALIZATION, train_variant
+from final_code.deconvolution.models.train_clip_normalize_variants import MODELS, train_variant
 
 
 def run(name):
@@ -27,7 +27,7 @@ def run(name):
              for key, rows in records.items()}
     initial = TRAINING / "projection/phase2_initial.pt"
     state = torch.load(initial, map_location="cpu", weights_only=True)
-    primary = base.DeconvolutionTransformer(encoder_layers=1, bulk_attention=False, proportion_normalization=NORMALIZATION)
+    primary = build_tail_model("E1D0")
     primary.load_state_dict(state["state_dict"], strict=True)
     train_variant(name, staging, split, records, primary.orthogonalizer.state_dict(), initial, DATASET)
     if not destination.exists():

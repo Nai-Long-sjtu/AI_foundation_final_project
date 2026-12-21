@@ -1,4 +1,4 @@
-"""Apply one of the six plotted attention configurations to a prepared case."""
+"""Apply a final tail-encoding model to a prepared case."""
 
 import argparse
 from pathlib import Path
@@ -7,8 +7,7 @@ import numpy as np
 import torch
 
 from final_code.paths import MODEL_DIR
-from .models.model_variants import base, CellEncoder, CellModel
-from .models.encoder_bulk.model import load_model as load_bulk_model
+from .models.tail_encoding import build_tail_model, NORMALIZATION
 from .score_architectures import ARCHITECTURES, table
 
 
@@ -16,6 +15,8 @@ WEIGHTS = {
     **{name: MODEL_DIR / f"L_{name}.pt" for name in ARCHITECTURES},
     "single-cell": MODEL_DIR / "single_cell_input.pt",
     "bulk": MODEL_DIR / "bulk_input.pt",
+    "no_orthogonal_projection": MODEL_DIR / "ablation/no_orthogonal_projection.pt",
+    "stage1": MODEL_DIR / "ablation/stage1.pt",
 }
 
 
@@ -25,23 +26,11 @@ def tensor(values):
 
 def load_model(name, checkpoint=None):
     path = WEIGHTS[name] if checkpoint is None else checkpoint
-    if name == "bulk":
-        return load_bulk_model(path).eval()
     state = torch.load(path, map_location="cpu", weights_only=True)
-    if name == "single-cell":
-        model = CellModel(**base.BASE_CONFIG,
-                          proportion_normalization=state.get("proportion_normalization", "simplex"))
-        type_bits = 3 if state["kind"] == "cells_3bit" else 2
-        model.encoder[0] = CellEncoder(model.encoder[0], type_bits=type_bits)
-        for _ in range(1, state["encoder_layers"]):
-            model.encoder.append(CellEncoder(base.ResidualAttention(base.GENES), type_bits=type_bits))
-    else:
-        layers, bulk_attention = ARCHITECTURES[name]
-        model = base.DeconvolutionTransformer(
-            encoder_layers=layers, bulk_attention=bulk_attention,
-            proportion_normalization=state.get("proportion_normalization", "simplex"),
-        )
-    model.set_stage(2)
+    if state.get("variant", name) != name:
+        raise ValueError(f"Unexpected checkpoint for {name}")
+    model = build_tail_model(name, proportion_normalization=state.get("proportion_normalization", NORMALIZATION))
+    model.set_stage(state.get("stage", 1 if name == "stage1" else 2))
     model.load_state_dict(state["model"] if "model" in state else state["state_dict"], strict=True)
     return model.eval()
 

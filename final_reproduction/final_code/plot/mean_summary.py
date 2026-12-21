@@ -12,7 +12,7 @@ from .common import ARCH_COLORS, COMPARISON_SCENES, METRICS, METHOD_LABELS, MISS
 from .comparisons import BASE_METHODS, FULL_EXPRESSION_METHODS, FULL_PROPORTION_METHODS, UNKNOWN_EXPRESSION_METHODS
 
 
-def summarize(inputs, noise_by_batch, output):
+def summarize(inputs, noise_by_batch, output, *, ablation_models=ABLATION_MODELS):
     snapshot = json.loads((inputs / "comparisons.json").read_text(encoding="utf-8"))
     metrics = snapshot["metrics"]
     rows = []
@@ -65,7 +65,7 @@ def summarize(inputs, noise_by_batch, output):
 
     ablation = json.loads((inputs / "ablation.json").read_text(encoding="utf-8"))["metrics"]
     for scene, label in COMPARISON_SCENES.items():
-        for method, (display, _) in ABLATION_MODELS.items():
+        for method, (display, _) in ablation_models.items():
             add(8, "", label, display, METRICS[0], ablation[scene][method][0], units[0])
 
     result = pd.DataFrame(rows)

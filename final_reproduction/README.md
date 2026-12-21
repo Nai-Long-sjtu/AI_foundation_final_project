@@ -28,6 +28,8 @@ python run.py all --foundation-python <Python路径> --deconv-python <Python路�
 
 阶段入口为 `prepare`、`train`、`numerical`、`figures`。训练可从最新保存点继续，数值方法会跳过已完成的拟合。`all` 在数据准备完成后并行运行模型训练及数值评估，再生成全部八张图和实验结果均值总表。如果使用目录内已训练的八种权重，可依次执行 `prepare`、`numerical`、`figures`。
 
+最终版本的六种注意力架构采用 800 维表达谱和 16 位尾部编码（2 位数据类型、14 位组分身份），Encoder 注意力分数不添加配对偏置或配对掩码。模型定义位于 `final_code/deconvolution/models/tail_encoding.py`。两个消融版本分别去除正交投影和冻结注意力。绘图入口使用当前权重重新计算神经模型的评价指标。
+
 | 目录 | 内容 |
 | --- | --- |
 | `train_sample_splitted_balanced` | 原始 382/76/104 批供体划分 |

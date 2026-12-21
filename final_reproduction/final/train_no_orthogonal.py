@@ -7,7 +7,7 @@ import torch
 from final.prepare_dataset import DATASET
 from final.train import TRAINING, ablation, publish
 from final_code.deconvolution.models.train import SEED, fit, read_sample
-from final_code.deconvolution.models.train_balanced_ablation import AblatedE1D0
+from final_code.deconvolution.models.tail_encoding import TAIL_CONFIG, build_tail_model
 
 
 def run():
@@ -24,12 +24,11 @@ def run():
     records = json.loads((DATASET / "split_records.json").read_text(encoding="utf-8"))
     split = {key: [read_sample(DATASET / key / f"T{i:03d}") for i in range(1, len(rows)+1)]
              for key, rows in records.items()}
-    model = AblatedE1D0(name)
-    model.set_stage(2)
+    model = build_tail_model(name)
     result = fit(staging, "phase2", split, float("inf"), kind=name, model=model)
     best = torch.load(staging / "phase2/best.pt", map_location="cpu", weights_only=True)
     assert result["stop_reason"] == "validation_plateau" and best["epoch"] == result["best_epoch"]
-    ablation(name, model, split, records, staging, {**best, "stage": 2, "variant": name})
+    ablation(name, model, split, records, staging, {**best, "stage": 2, "variant": name, "config": TAIL_CONFIG})
     # Publish the complete run in one rename so the sequential trainer can reuse it.
     if not destination.exists():
         staging.rename(destination)

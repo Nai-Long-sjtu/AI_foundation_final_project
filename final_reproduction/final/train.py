@@ -10,11 +10,10 @@ import torch
 import psutil
 
 from final.prepare_dataset import ROOT, DATASET
-from final_code.deconvolution.models.model_variants import base
 from final_code.deconvolution.models.train import POLICY, SEED, fit, read_sample, save, stamp, write_json
 from final_code.deconvolution.models.train_base_initializations import PHASE1, train_projection
 from final_code.deconvolution.models.train_clip_normalize_variants import MODELS, NORMALIZATION, train_variant
-from final_code.deconvolution.models.train_balanced_ablation import AblatedE1D0
+from final_code.deconvolution.models.tail_encoding import TAIL_CONFIG, build_tail_model
 from final_code.deconvolution.models.train_e1d0_clip_normalize import test_metrics
 from final_code.preparation.balanced_split import SCENARIOS
 
@@ -65,7 +64,7 @@ def ablation(name, model, split, records, folder, state):
     groups = {scene: [] for scene in SCENARIOS}
     for batch, row in zip(split["Test"], records["Test"], strict=True):
         groups[row["scenario"]].append(batch)
-    scores = dict(variant=name, counts={key: len(rows) for key, rows in split.items()},
+    scores = dict(**TAIL_CONFIG, variant=name, counts={key: len(rows) for key, rows in split.items()},
                   normalization=NORMALIZATION, best_epoch=state["epoch"], test=test,
                   validation=state.get("validation"),
                   test_scenarios={scene: dict(batches=len(rows), **test_metrics(model, rows)) for scene, rows in groups.items()})
@@ -83,7 +82,7 @@ def run():
     raw = (DATASET / "split_records.json").read_bytes()
     records = json.loads(raw)
     TRAINING.mkdir(parents=True, exist_ok=True)
-    config = dict(records_sha256=sha256(raw).hexdigest(), models=list(NAMES), normalization=NORMALIZATION,
+    config = dict(**TAIL_CONFIG, records_sha256=sha256(raw).hexdigest(), models=list(NAMES), normalization=NORMALIZATION,
                   seed=SEED, phase1=PHASE1, phase2=POLICY)
     cfg = TRAINING / "config.json"
     if cfg.exists() and json.loads(cfg.read_text(encoding="utf-8")) != config:
@@ -106,7 +105,8 @@ def run():
     update("training_projection")
     project = TRAINING / "projection"
     project.mkdir(exist_ok=True)
-    primary = base.DeconvolutionTransformer(encoder_layers=1, bulk_attention=False, proportion_normalization=NORMALIZATION)
+    primary = build_tail_model("E1D0")
+    primary.set_stage(1)
     primary = train_projection(project, primary, split)
     projection = primary.orthogonalizer.state_dict()
     initial = project / "phase2_initial.pt"
@@ -117,14 +117,16 @@ def run():
     folder = TRAINING / name
     states[name] = "running"
     update("training", name)
-    state = dict(model=initialized["state_dict"], stage=1, variant=name, proportion_normalization=NORMALIZATION,
+    frozen = build_tail_model(name)
+    frozen.orthogonalizer.load_state_dict(projection, strict=True)
+    state = dict(model=frozen.state_dict(), stage=1, variant=name, proportion_normalization=NORMALIZATION,
+                 config=TAIL_CONFIG,
                  epoch=initialized["from_stage1_epoch"], validation=initialized["validation"])
     if (folder / "summary.json").is_file():
         summaries[name] = json.loads((folder / "summary.json").read_text(encoding="utf-8"))
     else:
-        summaries[name] = ablation(name, primary, split, records, folder, state)
-    if not (MODEL / FILENAMES[name]).is_file():
-        publish(name, folder / "final_model.pt")
+        summaries[name] = ablation(name, frozen, split, records, folder, state)
+    publish(name, folder / "final_model.pt")
     states[name] = "complete"
     for name in (*MODELS, "no_orthogonal_projection"):
         states[name] = "running"
@@ -137,12 +139,12 @@ def run():
                 summaries[name] = train_variant(name, folder, split, records, projection, initial, DATASET)
             else:
                 torch.manual_seed(SEED)
-                model = AblatedE1D0(name)
-                model.set_stage(2)
+                model = build_tail_model(name)
                 result = fit(folder, "phase2", split, float("inf"), kind=name, model=model)
                 best = torch.load(folder / "phase2/best.pt", map_location="cpu", weights_only=True)
                 assert result["stop_reason"] == "validation_plateau" and best["epoch"] == result["best_epoch"]
-                summaries[name] = ablation(name, model, split, records, folder, {**best, "stage": 2, "variant": name})
+                summaries[name] = ablation(name, model, split, records, folder,
+                                           {**best, "stage": 2, "variant": name, "config": TAIL_CONFIG})
             publish(name, folder / "final_model.pt")
             states[name] = "complete"
             write_json(TRAINING / "summary.json", summaries)

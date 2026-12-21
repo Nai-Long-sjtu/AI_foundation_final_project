@@ -9,13 +9,12 @@ import torch
 from final_code.deconvolution.predict import load_model
 from final_code.paths import EXPERIMENTS
 from final_code.preparation.split_dataset import SPLITS
-from .model_variants import base
+from .tail_encoding import NORMALIZATION, TAIL_CONFIG, build_tail_model
 from .train import DATA, POLICY, SEED, evaluate, fit, predict, read_sample, stamp, validate_split_counts, write_json
 from .train_base_initializations import PHASE1, export_model, train_projection
 
 
 OUTPUT = EXPERIMENTS / "e1d0_clip_normalize"
-NORMALIZATION = "clip_normalize"
 
 
 @torch.inference_mode()
@@ -50,9 +49,8 @@ def run(output, threads):
     counts = {name: len(samples) for name, samples in split.items()}
     validate_split_counts(counts)
 
-    model = base.DeconvolutionTransformer(
-        encoder_layers=1, bulk_attention=False, proportion_normalization=NORMALIZATION,
-    )
+    model = build_tail_model("E1D0")
+    model.set_stage(1)
     model = train_projection(output, model, split)
     result = fit(output, "phase2", split, float("inf"), kind="E1D0", model=model)
     best = torch.load(output / "phase2" / "best.pt", map_location="cpu", weights_only=True)
@@ -60,12 +58,13 @@ def run(output, threads):
         raise RuntimeError("Selected checkpoint and validation history disagree.")
     model.load_state_dict(best["model"], strict=True)
     test = test_metrics(model, split["Test"])
-    export_model(output / "final_model.pt", model, best["epoch"], best["validation"], test=test)
+    export_model(output / "final_model.pt", model, best["epoch"], best["validation"],
+                 test=test, variant="E1D0", **TAIL_CONFIG)
     original_test = test_metrics(load_model("E1D0"), split["Test"])
-    summary = dict(model="E1D0", proportion_normalization=NORMALIZATION, seed=SEED, counts=counts,
+    summary = dict(**TAIL_CONFIG, model="E1D0", proportion_normalization=NORMALIZATION, seed=SEED, counts=counts,
                    phase1_policy=PHASE1, phase2_policy=POLICY, best_epoch=best["epoch"],
                    last_epoch=result["last_epoch"], validation=best["validation"], test=test,
-                   original_simplex_test=original_test)
+                   published_model_test=original_test)
     write_json(output / "summary.json", summary)
     write_json(status, dict(state="complete", updated=stamp(), best_epoch=best["epoch"]))
 

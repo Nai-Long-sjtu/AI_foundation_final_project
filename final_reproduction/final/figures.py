@@ -69,9 +69,8 @@ def run(available=False):
     status = RESULTS / "figure_status.json"
     write(status, dict(state="attention"))
     attention = RESULTS / ("attention_E1D0.json" if available else "attention.json")
-    if not attention.is_file():
-        selected = ("E1D0",) if available else tuple(WEIGHTS)
-        learned(cases, DATASET, PROJECT / "assets/cells_cache", attention, WEIGHTS, selected)
+    selected = ("E1D0",) if available else tuple(WEIGHTS)
+    learned(cases, DATASET, PROJECT / "assets/cells_cache", attention, WEIGHTS, selected)
     snapshot = read(attention)
     metrics, unknown = snapshot["metrics"], snapshot["unknown"]
     solver_scores(cases, DATASET, RESULTS / "solver", metrics, unknown)
@@ -90,19 +89,16 @@ def run(available=False):
             method_comparison(metrics, scenes, FIGURES)
             expression_comparison(metrics, scenes, original, unknown, FIGURES)
     write(status, dict(state="noise"))
-    if not (RESULTS / "noise.csv").is_file() or not (RESULTS / "noise_by_batch.csv").is_file():
-        noise_scores(cases, RESULTS / "noise", RESULTS, WEIGHTS["E1D0"])
+    noise_scores(cases, RESULTS / "noise", RESULTS, WEIGHTS["E1D0"])
     copy2(RESULTS / "noise.csv", INPUTS / "noise.csv")
     write(status, dict(state="external_tissue"))
     acc = RESULTS / "acc"
-    if not (acc / "per_bulk_unweighted_metrics.csv").is_file():
-        from final_code.deconvolution.compare_e1d0 import evaluate_cohorts
-        acc.mkdir(parents=True, exist_ok=True)
-        evaluate_cohorts(PROJECT / "assets/acc", acc, PROJECT / "assets/acc_truth", DATASET, WEIGHTS["E1D0"])
+    from final_code.deconvolution.compare_e1d0 import evaluate_cohorts
+    acc.mkdir(parents=True, exist_ok=True)
+    evaluate_cohorts(PROJECT / "assets/acc", acc, PROJECT / "assets/acc_truth", DATASET, WEIGHTS["E1D0"])
     copy2(acc / "per_bulk_unweighted_metrics.csv", INPUTS / "external_tissue.csv")
     write(status, dict(state="ablation"))
-    if not (INPUTS / "ablation.json").is_file():
-        write(INPUTS / "ablation.json", ablation_scores(DATASET, MODEL))
+    write(INPUTS / "ablation.json", ablation_scores(DATASET, MODEL))
     if available:
         with plt.rc_context():
             setup()

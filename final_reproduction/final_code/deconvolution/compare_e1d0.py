@@ -90,9 +90,9 @@ def score(acc_input, output, deconv_python, dataset=None, checkpoint=CHECKPOINT)
         evaluate_cohorts(acc_input, output, Path(temporary), dataset, checkpoint)
 
 
-def evaluate_cohorts(acc_input, output, truth, dataset=None, checkpoint=CHECKPOINT):
+def evaluate_cohorts(acc_input, output, truth, dataset=None, checkpoint=CHECKPOINT, *, model_loader=load_model):
     torch.set_num_threads(2)
-    model = load_model("E1D0", checkpoint)
+    model = model_loader("E1D0", checkpoint)
     acc = evaluate(model, acc_input, acc_input / "bulk.txt", truth / "ACC.npz", prediction_output=output)
     if dataset is None:
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))

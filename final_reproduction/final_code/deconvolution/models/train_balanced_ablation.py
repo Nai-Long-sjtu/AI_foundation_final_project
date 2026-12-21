@@ -7,12 +7,12 @@ from pathlib import Path
 import traceback
 
 import torch
-from torch import nn
 
 from final_code.paths import EXPERIMENTS
 from final_code.preparation.balanced_split import OUTPUT as DATA, SCENARIOS
 from final_code.preparation.split_dataset import SPLITS
 from .model_variants import base
+from .tail_encoding import TailEncodingModel, build_tail_model
 from .train import POLICY, SEED, fit, read_sample, save, stamp, write_json
 from .train_base_initializations import PHASE1, train_projection
 from .train_e1d0_clip_normalize import NORMALIZATION, test_metrics
@@ -22,15 +22,10 @@ OUTPUT = EXPERIMENTS / "balanced_ablation"
 VARIANTS = ("encoder_identity", "no_orthogonal_projection", "cross_identity", "no_information_encoding")
 
 
-class RawSpectrumCoordinates(nn.Module):
-    """Use direct, scale-normalized spectral dot products without orthogonalization."""
-
-    def forward(self, profiles, bulk):
-        dual = profiles.T / profiles.square().sum(dim=1).clamp_min(1e-6)
-        return profiles @ dual, bulk @ dual
+RawSpectrumCoordinates = base.RawSpectrumCoordinates
 
 
-class AblatedE1D0(base.DeconvolutionTransformer):
+class AblatedE1D0(TailEncodingModel):
     def __init__(self, variant):
         super().__init__(encoder_layers=1, bulk_attention=False, proportion_normalization=NORMALIZATION)
         if variant not in VARIANTS:
@@ -38,6 +33,8 @@ class AblatedE1D0(base.DeconvolutionTransformer):
         self.variant = variant
         if variant == "no_orthogonal_projection":
             self.orthogonalizer = RawSpectrumCoordinates()
+        elif variant == "no_information_encoding":
+            self.encoder[0] = base.ResidualAttention(base.GENES)
 
     def set_stage(self, stage):
         super().set_stage(stage)
@@ -51,7 +48,9 @@ class AblatedE1D0(base.DeconvolutionTransformer):
     def encode(self, profiles, references, pairs):
         if self.variant == "encoder_identity":
             return profiles
-        if self.variant != "no_information_encoding" or self.stage == 1:
+        if self.stage == 1:
+            return profiles
+        if self.variant != "no_information_encoding":
             return super().encode(profiles, references, pairs)
         _, columns = pairs.nonzero(as_tuple=True)
         sources = torch.cat((profiles, references.index_select(0, columns)), dim=0)
@@ -80,8 +79,8 @@ def run(output, dataset, threads):
     init = output / "projection"
     init.mkdir(exist_ok=True)
     write_json(status, dict(state="training_projection", updated=stamp(), models=statuses))
-    full = base.DeconvolutionTransformer(encoder_layers=1, bulk_attention=False,
-                                        proportion_normalization=NORMALIZATION)
+    full = build_tail_model("E1D0")
+    full.set_stage(1)
     projection = train_projection(init, full, split).orthogonalizer.state_dict()
     results = {}
     for name in VARIANTS:

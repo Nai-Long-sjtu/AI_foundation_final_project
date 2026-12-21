@@ -9,13 +9,11 @@ import traceback
 import torch
 
 from final_code.deconvolution.predict import load_model
-from final_code.deconvolution.score_architectures import ARCHITECTURES
 from final_code.paths import EXPERIMENTS
 from final_code.preparation.balanced_split import OUTPUT as BALANCED_DATA, SCENARIOS
 from final_code.preparation.split_dataset import SPLITS
 from .cell_data import CELLS_PER_TYPE, with_cells
-from .encoder_bulk.model import ARCHITECTURE as BULK_ARCHITECTURE, EncoderBulkModel
-from .model_variants import CellEncoder, CellModel, base
+from .tail_encoding import BULK_COUNT, TAIL_CONFIG, build_tail_model
 from .train import POLICY, SEED, fit, read_sample, save, stamp, write_json
 from .train_base_initializations import PHASE1, train_projection
 from .train_e1d0_clip_normalize import NORMALIZATION, test_metrics
@@ -23,20 +21,11 @@ from .train_e1d0_clip_normalize import NORMALIZATION, test_metrics
 
 OUTPUT = EXPERIMENTS / "balanced_attention_clip_normalize"
 MODELS = ("E1D0", "E1D1", "E2D0", "E2D1", "bulk", "single-cell")
-BULK_COUNT = 10
 
 
 def initialize(name, projection):
     torch.manual_seed(SEED)
-    if name == "single-cell":
-        model = CellModel(**base.BASE_CONFIG, proportion_normalization=NORMALIZATION)
-        model.encoder[0] = CellEncoder(model.encoder[0], type_bits=2)
-    elif name == "bulk":
-        model = EncoderBulkModel(BULK_COUNT, proportion_normalization=NORMALIZATION)
-    else:
-        layers, bulk_attention = ARCHITECTURES[name]
-        model = base.DeconvolutionTransformer(encoder_layers=layers, bulk_attention=bulk_attention,
-                                              proportion_normalization=NORMALIZATION)
+    model = build_tail_model(name)
     model.orthogonalizer.load_state_dict(projection, strict=True)
     model.set_stage(2)
     return model
@@ -52,15 +41,12 @@ def train_variant(name, folder, split, records, projection, projection_path, dat
         if split is None:
             raise RuntimeError("Could not prepare the full single-cell token cache.")
     model = initialize(name, projection)
-    kind = {"single-cell": "cells", "bulk": "encoder_bulk"}.get(name, name)
-    result = fit(folder, "phase2", split, float("inf"), kind=kind, model=model)
+    result = fit(folder, "phase2", split, float("inf"), kind=name, model=model)
     best = torch.load(folder / "phase2" / "best.pt", map_location="cpu", weights_only=True)
     if result["stop_reason"] != "validation_plateau" or result["best_epoch"] != best["epoch"]:
         raise RuntimeError("Selected checkpoint does not match the finished run.")
-    final = {**best, "stage": 2, "bulk_attention": model.bulk_attention is not None}
-    if name == "bulk":
-        final.update(architecture=BULK_ARCHITECTURE, encoder_bulk_count=BULK_COUNT,
-                     state_dict=final.pop("model"))
+    final = {**best, "stage": 2, "variant": name, "bulk_attention": model.bulk_attention is not None,
+             "config": dict(**TAIL_CONFIG, encoder_bulk_count=BULK_COUNT if name == "bulk" else None)}
     checkpoint = folder / "final_model.pt"
     save(checkpoint, lambda target: torch.save(final, target))
     trained = load_model(name, checkpoint)
@@ -72,7 +58,7 @@ def train_variant(name, folder, split, records, projection, projection_path, dat
         test_groups[row["scenario"]].append(batch)
     test_scenarios = {scene: dict(batches=len(batches), **test_metrics(trained, batches))
                       for scene, batches in test_groups.items()}
-    summary = dict(model=name, proportion_normalization=NORMALIZATION, seed=SEED,
+    summary = dict(**TAIL_CONFIG, model=name, proportion_normalization=NORMALIZATION, seed=SEED,
                    dataset=str(dataset), projection_checkpoint=str(projection_path),
                    counts={k: len(v) for k, v in split.items()},
                    encoder_layers=len(model.encoder), bulk_attention=model.bulk_attention is not None,
@@ -93,7 +79,7 @@ def run(models, output, dataset, threads):
     records = json.loads(records_file)
     counts = {name: len(records[name]) for name in SPLITS}
     output.mkdir(parents=True, exist_ok=True)
-    config = dict(dataset=str(dataset), records_sha256=sha256(records_file).hexdigest(), counts=counts,
+    config = dict(**TAIL_CONFIG, dataset=str(dataset), records_sha256=sha256(records_file).hexdigest(), counts=counts,
                   proportion_normalization=NORMALIZATION, seed=SEED, phase1_policy=PHASE1, phase2_policy=POLICY)
     config_path = output / "config.json"
     if config_path.exists() and json.loads(config_path.read_text(encoding="utf-8")) != config:
@@ -111,8 +97,8 @@ def run(models, output, dataset, threads):
     projection_folder.mkdir(exist_ok=True)
     write_json(status_file, dict(state="training_projection", updated=stamp(), models=states))
     torch.manual_seed(SEED)
-    primary = base.DeconvolutionTransformer(encoder_layers=1, bulk_attention=False,
-                                           proportion_normalization=NORMALIZATION)
+    primary = build_tail_model("E1D0")
+    primary.set_stage(1)
     primary = train_projection(projection_folder, primary, split)
     projection = primary.orthogonalizer.state_dict()
     projection_path = projection_folder / "phase2_initial.pt"

@@ -117,6 +117,14 @@ class SpectrumProjection(nn.Module):
         return weighted_profiles @ dual, weighted_bulk @ dual
 
 
+class RawSpectrumCoordinates(nn.Module):
+    """Use direct, scale-normalized spectral dot products without orthogonalization."""
+
+    def forward(self, profiles, bulk):
+        dual = profiles.T / profiles.square().sum(dim=1).clamp_min(1e-6)
+        return profiles @ dual, bulk @ dual
+
+
 class DeconvolutionTransformer(nn.Module):
     """Use K NMF-ordered spectra and 100 bulk rows per sample."""
 

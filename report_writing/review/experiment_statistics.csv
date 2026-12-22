@@ -1,76 +1,76 @@
 ﻿figure,panel,scenario,method,metric,noise_sd_over_rms,observation_unit,n_observations,mean,median,mean_verified
 2,A,Same donor,NMF,Proportion MAE (percentage points),,bulk,3400,1.2749182028879935,0.8422872454327445,yes
 2,A,Same donor,Alternating Solver,Proportion MAE (percentage points),,bulk,3400,0.6648559108291027,0.47219747217502983,yes
-2,A,Same donor,Attention Model,Proportion MAE (percentage points),,bulk,3400,1.0627805294885355,0.6722509860992432,yes
+2,A,Same donor,Attention Model,Proportion MAE (percentage points),,bulk,3400,1.122541642050971,0.6885068714618683,yes
 2,A,"Same donor, 1 unknown type",NMF,Proportion MAE (percentage points),,bulk,3400,1.1950886817745285,0.8194448959523122,yes
 2,A,"Same donor, 1 unknown type",Alternating Solver,Proportion MAE (percentage points),,bulk,3400,0.7753822749263707,0.5065970905951513,yes
-2,A,"Same donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,3400,0.989741903289276,0.6535950601100922,yes
+2,A,"Same donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,3400,1.0406951142255874,0.6845219731330872,yes
 2,A,Cross-donor,NMF,Proportion MAE (percentage points),,bulk,2000,0.8586641911949859,0.7835437103189243,yes
 2,A,Cross-donor,Alternating Solver,Proportion MAE (percentage points),,bulk,2000,3.1864985085775444,2.871373342342758,yes
-2,A,Cross-donor,Attention Model,Proportion MAE (percentage points),,bulk,2000,0.7075318200699985,0.6135706603527069,yes
+2,A,Cross-donor,Attention Model,Proportion MAE (percentage points),,bulk,2000,0.7102963694706559,0.6083685755729675,yes
 2,A,"Cross-donor, 1 unknown type",NMF,Proportion MAE (percentage points),,bulk,1600,0.9483735500726062,0.865372221671315,yes
 2,A,"Cross-donor, 1 unknown type",Alternating Solver,Proportion MAE (percentage points),,bulk,1600,3.0803527026444226,2.730673638921655,yes
-2,A,"Cross-donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,1600,0.7946920088585466,0.6971897780895233,yes
+2,A,"Cross-donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,1600,0.7834995069447905,0.6828331649303436,yes
 2,B,Same donor,NMF,Expression MAE,,cell-type profile,208,0.22640074054955187,0.1547870119428006,yes
 2,B,Same donor,Alternating Solver,Expression MAE,,cell-type profile,208,0.12604024007174597,0.07866378684285871,yes
-2,B,Same donor,Attention Model,Expression MAE,,cell-type profile,208,0.2125830954621331,0.13915997743606567,yes
+2,B,Same donor,Attention Model,Expression MAE,,cell-type profile,208,0.2101708035199688,0.13848786056041718,yes
 2,B,"Same donor, 1 unknown type",NMF,Expression MAE,,cell-type profile,208,0.1961777653782839,0.1354426658780672,yes
 2,B,"Same donor, 1 unknown type",Alternating Solver,Expression MAE,,cell-type profile,208,0.11919450866294602,0.09069215772798203,yes
-2,B,"Same donor, 1 unknown type",Attention Model,Expression MAE,,cell-type profile,208,0.19042945619171056,0.1354713886976242,yes
+2,B,"Same donor, 1 unknown type",Attention Model,Expression MAE,,cell-type profile,208,0.18773630324106377,0.1353050246834755,yes
 2,B,Cross-donor,NMF,Expression MAE,,cell-type profile,112,0.1672603653423785,0.15095837063516718,yes
 2,B,Cross-donor,Alternating Solver,Expression MAE,,cell-type profile,112,0.4358619799490627,0.3527451214483449,yes
-2,B,Cross-donor,Attention Model,Expression MAE,,cell-type profile,112,0.16220296410444593,0.16009700298309326,yes
+2,B,Cross-donor,Attention Model,Expression MAE,,cell-type profile,112,0.15443561851446116,0.14981430023908615,yes
 2,B,"Cross-donor, 1 unknown type",NMF,Expression MAE,,cell-type profile,92,0.19107311429669316,0.19241743095746436,yes
 2,B,"Cross-donor, 1 unknown type",Alternating Solver,Expression MAE,,cell-type profile,92,0.4010954258918391,0.34024738734290305,yes
-2,B,"Cross-donor, 1 unknown type",Attention Model,Expression MAE,,cell-type profile,92,0.17621643152897773,0.18060720711946487,yes
-3,A,Same donor,E1D0,Proportion MAE (percentage points),,bulk,3400,1.0627805294885355,0.6722509860992432,yes
-3,A,Same donor,E1D1,Proportion MAE (percentage points),,bulk,3400,1.1025025271799636,0.7590852081775665,yes
-3,A,Same donor,E2D0,Proportion MAE (percentage points),,bulk,3400,1.0583513647011098,0.6704120635986328,yes
-3,A,Same donor,E2D1,Proportion MAE (percentage points),,bulk,3400,1.0770014113801367,0.7086257338523865,yes
-3,A,Same donor,Single-cell input,Proportion MAE (percentage points),,bulk,3400,1.099096514665905,0.7433690428733826,yes
-3,A,Same donor,Bulk input,Proportion MAE (percentage points),,bulk,3400,1.0763904262224542,0.6639868021011353,yes
-3,A,"Same donor, 1 unknown type",E1D0,Proportion MAE (percentage points),,bulk,3400,0.989741903289276,0.6535950601100922,yes
-3,A,"Same donor, 1 unknown type",E1D1,Proportion MAE (percentage points),,bulk,3400,1.0435488132212092,0.7237211763858795,yes
-3,A,"Same donor, 1 unknown type",E2D0,Proportion MAE (percentage points),,bulk,3400,0.9816706779588233,0.654425323009491,yes
-3,A,"Same donor, 1 unknown type",E2D1,Proportion MAE (percentage points),,bulk,3400,1.02595321682227,0.7164983153343201,yes
-3,A,"Same donor, 1 unknown type",Single-cell input,Proportion MAE (percentage points),,bulk,3400,1.0488964999839663,0.7263994514942169,yes
-3,A,"Same donor, 1 unknown type",Bulk input,Proportion MAE (percentage points),,bulk,3400,1.0008654370860142,0.6685348153114319,yes
-3,A,Cross-donor,E1D0,Proportion MAE (percentage points),,bulk,2000,0.7075318200699985,0.6135706603527069,yes
-3,A,Cross-donor,E1D1,Proportion MAE (percentage points),,bulk,2000,0.7610997316241265,0.6603989005088806,yes
-3,A,Cross-donor,E2D0,Proportion MAE (percentage points),,bulk,2000,0.706975800793618,0.613021731376648,yes
-3,A,Cross-donor,E2D1,Proportion MAE (percentage points),,bulk,2000,0.7426937569379807,0.6397375464439392,yes
-3,A,Cross-donor,Single-cell input,Proportion MAE (percentage points),,bulk,2000,0.757136600613594,0.6553824245929718,yes
-3,A,Cross-donor,Bulk input,Proportion MAE (percentage points),,bulk,2000,0.7010424603968859,0.5939225256443024,yes
-3,A,"Cross-donor, 1 unknown type",E1D0,Proportion MAE (percentage points),,bulk,1600,0.7946920088585466,0.6971897780895233,yes
-3,A,"Cross-donor, 1 unknown type",E1D1,Proportion MAE (percentage points),,bulk,1600,0.8242319164425135,0.7312320470809937,yes
-3,A,"Cross-donor, 1 unknown type",E2D0,Proportion MAE (percentage points),,bulk,1600,0.7977665057964622,0.6978049874305725,yes
-3,A,"Cross-donor, 1 unknown type",E2D1,Proportion MAE (percentage points),,bulk,1600,0.7981383936665952,0.7091796100139618,yes
-3,A,"Cross-donor, 1 unknown type",Single-cell input,Proportion MAE (percentage points),,bulk,1600,0.7992139882035554,0.7141109108924866,yes
-3,A,"Cross-donor, 1 unknown type",Bulk input,Proportion MAE (percentage points),,bulk,1600,0.8106015235418453,0.7080802023410797,yes
-3,B,Same donor,E1D0,Expression MAE,,cell-type profile,208,0.2125830954621331,0.13915997743606567,yes
-3,B,Same donor,E1D1,Expression MAE,,cell-type profile,208,0.21223173317356178,0.13933976739645004,yes
-3,B,Same donor,E2D0,Expression MAE,,cell-type profile,208,0.20874146132085186,0.1382848098874092,yes
-3,B,Same donor,E2D1,Expression MAE,,cell-type profile,208,0.20895196895043439,0.13915838301181793,yes
-3,B,Same donor,Single-cell input,Expression MAE,,cell-type profile,208,0.2079055814538151,0.13616394251585007,yes
-3,B,Same donor,Bulk input,Expression MAE,,cell-type profile,208,0.2082471687776538,0.1388869732618332,yes
-3,B,"Same donor, 1 unknown type",E1D0,Expression MAE,,cell-type profile,208,0.19042945619171056,0.1354713886976242,yes
-3,B,"Same donor, 1 unknown type",E1D1,Expression MAE,,cell-type profile,208,0.19006764921001518,0.13579484820365906,yes
-3,B,"Same donor, 1 unknown type",E2D0,Expression MAE,,cell-type profile,208,0.18741936582283905,0.13517551869153976,yes
-3,B,"Same donor, 1 unknown type",E2D1,Expression MAE,,cell-type profile,208,0.18750875482622248,0.13748203217983246,yes
-3,B,"Same donor, 1 unknown type",Single-cell input,Expression MAE,,cell-type profile,208,0.18473193205248278,0.1286321058869362,yes
-3,B,"Same donor, 1 unknown type",Bulk input,Expression MAE,,cell-type profile,208,0.18726522930396292,0.1331530436873436,yes
-3,B,Cross-donor,E1D0,Expression MAE,,cell-type profile,112,0.16220296410444593,0.16009700298309326,yes
-3,B,Cross-donor,E1D1,Expression MAE,,cell-type profile,112,0.16199145103538676,0.15945878624916077,yes
-3,B,Cross-donor,E2D0,Expression MAE,,cell-type profile,112,0.15926267991640738,0.15460661798715591,yes
-3,B,Cross-donor,E2D1,Expression MAE,,cell-type profile,112,0.1596404521593026,0.15583305805921555,yes
-3,B,Cross-donor,Single-cell input,Expression MAE,,cell-type profile,112,0.15941370404990657,0.16155431419610977,yes
-3,B,Cross-donor,Bulk input,Expression MAE,,cell-type profile,112,0.1584205883222499,0.1551026925444603,yes
-3,B,"Cross-donor, 1 unknown type",E1D0,Expression MAE,,cell-type profile,92,0.17621643152897773,0.18060720711946487,yes
-3,B,"Cross-donor, 1 unknown type",E1D1,Expression MAE,,cell-type profile,92,0.17598686670965474,0.1794297695159912,yes
-3,B,"Cross-donor, 1 unknown type",E2D0,Expression MAE,,cell-type profile,92,0.17394183916242226,0.17881470173597336,yes
-3,B,"Cross-donor, 1 unknown type",E2D1,Expression MAE,,cell-type profile,92,0.17380673393769108,0.17922000586986542,yes
-3,B,"Cross-donor, 1 unknown type",Single-cell input,Expression MAE,,cell-type profile,92,0.17530180509809568,0.18374423682689667,yes
-3,B,"Cross-donor, 1 unknown type",Bulk input,Expression MAE,,cell-type profile,92,0.17758937722638898,0.17815189808607101,yes
+2,B,"Cross-donor, 1 unknown type",Attention Model,Expression MAE,,cell-type profile,92,0.16926367066638626,0.1677168756723404,yes
+3,A,Same donor,E1D0,Proportion MAE (percentage points),,bulk,3400,1.122541642050971,0.6885068714618683,yes
+3,A,Same donor,E1D1,Proportion MAE (percentage points),,bulk,3400,1.1596571842186592,0.7609191536903381,yes
+3,A,Same donor,E2D0,Proportion MAE (percentage points),,bulk,3400,1.1504971048389288,0.7195396423339844,yes
+3,A,Same donor,E2D1,Proportion MAE (percentage points),,bulk,3400,1.1561059854267275,0.7486583590507507,yes
+3,A,Same donor,Single-cell input,Proportion MAE (percentage points),,bulk,3400,1.1462945344890743,0.747453898191452,yes
+3,A,Same donor,Bulk input,Proportion MAE (percentage points),,bulk,3400,1.0983387546000236,0.6747501194477081,yes
+3,A,"Same donor, 1 unknown type",E1D0,Proportion MAE (percentage points),,bulk,3400,1.0406951142255874,0.6845219731330872,yes
+3,A,"Same donor, 1 unknown type",E1D1,Proportion MAE (percentage points),,bulk,3400,1.1186704598805484,0.7629438638687134,yes
+3,A,"Same donor, 1 unknown type",E2D0,Proportion MAE (percentage points),,bulk,3400,1.0691650472844347,0.7042473256587982,yes
+3,A,"Same donor, 1 unknown type",E2D1,Proportion MAE (percentage points),,bulk,3400,1.109723788832917,0.7700684368610382,yes
+3,A,"Same donor, 1 unknown type",Single-cell input,Proportion MAE (percentage points),,bulk,3400,1.1106048741892858,0.7525036633014679,yes
+3,A,"Same donor, 1 unknown type",Bulk input,Proportion MAE (percentage points),,bulk,3400,1.0150725882347016,0.6751618683338165,yes
+3,A,Cross-donor,E1D0,Proportion MAE (percentage points),,bulk,2000,0.7102963694706559,0.6083685755729675,yes
+3,A,Cross-donor,E1D1,Proportion MAE (percentage points),,bulk,2000,0.7406416273266077,0.6329426467418671,yes
+3,A,Cross-donor,E2D0,Proportion MAE (percentage points),,bulk,2000,0.7437275622859597,0.6449233889579773,yes
+3,A,Cross-donor,E2D1,Proportion MAE (percentage points),,bulk,2000,0.7471733564436436,0.6420434415340424,yes
+3,A,Cross-donor,Single-cell input,Proportion MAE (percentage points),,bulk,2000,0.7523601565733552,0.6426572501659393,yes
+3,A,Cross-donor,Bulk input,Proportion MAE (percentage points),,bulk,2000,0.7102515800595284,0.6093133389949799,yes
+3,A,"Cross-donor, 1 unknown type",E1D0,Proportion MAE (percentage points),,bulk,1600,0.7834995069447905,0.6828331649303436,yes
+3,A,"Cross-donor, 1 unknown type",E1D1,Proportion MAE (percentage points),,bulk,1600,0.8022457246296107,0.7081160247325897,yes
+3,A,"Cross-donor, 1 unknown type",E2D0,Proportion MAE (percentage points),,bulk,1600,0.7798403466306627,0.67361980676651,yes
+3,A,"Cross-donor, 1 unknown type",E2D1,Proportion MAE (percentage points),,bulk,1600,0.7886243999656289,0.685809999704361,yes
+3,A,"Cross-donor, 1 unknown type",Single-cell input,Proportion MAE (percentage points),,bulk,1600,0.7885161143448204,0.6964194476604462,yes
+3,A,"Cross-donor, 1 unknown type",Bulk input,Proportion MAE (percentage points),,bulk,1600,0.7857344440277666,0.6934714019298553,yes
+3,B,Same donor,E1D0,Expression MAE,,cell-type profile,208,0.2101708035199688,0.13848786056041718,yes
+3,B,Same donor,E1D1,Expression MAE,,cell-type profile,208,0.21036474782830247,0.13908831775188446,yes
+3,B,Same donor,E2D0,Expression MAE,,cell-type profile,208,0.21593185041386348,0.14520340412855148,yes
+3,B,Same donor,E2D1,Expression MAE,,cell-type profile,208,0.21598847428909862,0.1443309336900711,yes
+3,B,Same donor,Single-cell input,Expression MAE,,cell-type profile,208,0.21202100720256567,0.14223206788301468,yes
+3,B,Same donor,Bulk input,Expression MAE,,cell-type profile,208,0.2103992266795383,0.142014279961586,yes
+3,B,"Same donor, 1 unknown type",E1D0,Expression MAE,,cell-type profile,208,0.18773630324106377,0.1353050246834755,yes
+3,B,"Same donor, 1 unknown type",E1D1,Expression MAE,,cell-type profile,208,0.18792903083018386,0.1369781643152237,yes
+3,B,"Same donor, 1 unknown type",E2D0,Expression MAE,,cell-type profile,208,0.195591457761251,0.14113693684339523,yes
+3,B,"Same donor, 1 unknown type",E2D1,Expression MAE,,cell-type profile,208,0.19474130904731843,0.1404016837477684,yes
+3,B,"Same donor, 1 unknown type",Single-cell input,Expression MAE,,cell-type profile,208,0.18822007099739635,0.1303321048617363,yes
+3,B,"Same donor, 1 unknown type",Bulk input,Expression MAE,,cell-type profile,208,0.1868303798748037,0.13352873176336288,yes
+3,B,Cross-donor,E1D0,Expression MAE,,cell-type profile,112,0.15443561851446116,0.14981430023908615,yes
+3,B,Cross-donor,E1D1,Expression MAE,,cell-type profile,112,0.15529250825888344,0.15296989679336548,yes
+3,B,Cross-donor,E2D0,Expression MAE,,cell-type profile,112,0.16100784434404755,0.1615426242351532,yes
+3,B,Cross-donor,E2D1,Expression MAE,,cell-type profile,112,0.1616527672990092,0.1620897725224495,yes
+3,B,Cross-donor,Single-cell input,Expression MAE,,cell-type profile,112,0.160043324909306,0.1676233857870102,yes
+3,B,Cross-donor,Bulk input,Expression MAE,,cell-type profile,112,0.1554497140127101,0.14941063523292542,yes
+3,B,"Cross-donor, 1 unknown type",E1D0,Expression MAE,,cell-type profile,92,0.16926367066638626,0.1677168756723404,yes
+3,B,"Cross-donor, 1 unknown type",E1D1,Expression MAE,,cell-type profile,92,0.16959605868095937,0.1736510619521141,yes
+3,B,"Cross-donor, 1 unknown type",E2D0,Expression MAE,,cell-type profile,92,0.1751460598214813,0.17651228606700897,yes
+3,B,"Cross-donor, 1 unknown type",E2D1,Expression MAE,,cell-type profile,92,0.1757162340471278,0.18164844065904617,yes
+3,B,"Cross-donor, 1 unknown type",Single-cell input,Expression MAE,,cell-type profile,92,0.17630931927377116,0.18025606870651245,yes
+3,B,"Cross-donor, 1 unknown type",Bulk input,Expression MAE,,cell-type profile,92,0.1704218781998624,0.16749537736177444,yes
 4,A,Same donor,MuSiC,Proportion MAE (percentage points),,bulk,3400,0.46134332801754374,0.3358680742336919,yes
 4,A,Same donor,BayesPrism,Proportion MAE (percentage points),,bulk,3400,0.6531825654624559,0.38338456927793063,yes
 4,A,Same donor,DWLS,Proportion MAE (percentage points),,bulk,3400,0.557142446256006,0.4685687000507609,yes
@@ -78,14 +78,14 @@
 4,A,Same donor,SECRET,Proportion MAE (percentage points),,bulk,3400,0.51755746351191,0.39466147534711804,yes
 4,A,Same donor,EPIC,Proportion MAE (percentage points),,bulk,3400,0.8601751810180445,0.6416216291897072,yes
 4,A,Same donor,Alternating Solver,Proportion MAE (percentage points),,bulk,3400,0.6648559108291027,0.47219747217502983,yes
-4,A,Same donor,Attention Model,Proportion MAE (percentage points),,bulk,3400,1.0627805294885355,0.6722509860992432,yes
+4,A,Same donor,Attention Model,Proportion MAE (percentage points),,bulk,3400,1.122541642050971,0.6885068714618683,yes
 4,B,"Same donor, 1 unknown type",Dual Simplex,Proportion MAE (percentage points),,bulk,3400,1.3876602849614181,0.9702400180955612,yes
 4,B,"Same donor, 1 unknown type",CDSeqR,Proportion MAE (percentage points),,bulk,3400,1.2950459305613753,0.9386658047297809,yes
 4,B,"Same donor, 1 unknown type",PREDE,Proportion MAE (percentage points),,bulk,3400,1.3679197831775776,1.062713801886575,yes
 4,B,"Same donor, 1 unknown type",SECRET,Proportion MAE (percentage points),,bulk,3400,2.6473401103499614,1.675011539530985,yes
 4,B,"Same donor, 1 unknown type",EPIC,Proportion MAE (percentage points),,bulk,3400,4.225327597707223,2.9720669049627766,yes
 4,B,"Same donor, 1 unknown type",Alternating Solver,Proportion MAE (percentage points),,bulk,3400,0.7753822749263707,0.5065970905951513,yes
-4,B,"Same donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,3400,0.989741903289276,0.6535950601100922,yes
+4,B,"Same donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,3400,1.0406951142255874,0.6845219731330872,yes
 4,C,Cross-donor,MuSiC,Proportion MAE (percentage points),,bulk,2000,3.5519053542510637,3.112842902427292,yes
 4,C,Cross-donor,BayesPrism,Proportion MAE (percentage points),,bulk,2000,3.0979376469488726,2.5442797854908887,yes
 4,C,Cross-donor,DWLS,Proportion MAE (percentage points),,bulk,2000,3.189887269310115,2.6795472298063885,yes
@@ -93,79 +93,79 @@
 4,C,Cross-donor,SECRET,Proportion MAE (percentage points),,bulk,2000,4.273692040382264,3.6541313224753704,yes
 4,C,Cross-donor,EPIC,Proportion MAE (percentage points),,bulk,2000,5.633235525333519,4.767822706300999,yes
 4,C,Cross-donor,Alternating Solver,Proportion MAE (percentage points),,bulk,2000,3.1864985085775444,2.871373342342758,yes
-4,C,Cross-donor,Attention Model,Proportion MAE (percentage points),,bulk,2000,0.7075318200699985,0.6135706603527069,yes
+4,C,Cross-donor,Attention Model,Proportion MAE (percentage points),,bulk,2000,0.7102963694706559,0.6083685755729675,yes
 4,D,"Cross-donor, 1 unknown type",Dual Simplex,Proportion MAE (percentage points),,bulk,1600,1.2824631075625132,0.9983152725647659,yes
 4,D,"Cross-donor, 1 unknown type",CDSeqR,Proportion MAE (percentage points),,bulk,1600,1.0783236669489198,0.9762138089337156,yes
 4,D,"Cross-donor, 1 unknown type",PREDE,Proportion MAE (percentage points),,bulk,1600,8.898521973828148,7.6274235885732935,yes
 4,D,"Cross-donor, 1 unknown type",SECRET,Proportion MAE (percentage points),,bulk,1600,5.390868754766149,4.400694325870262,yes
 4,D,"Cross-donor, 1 unknown type",EPIC,Proportion MAE (percentage points),,bulk,1600,8.254252015825976,6.681999653538355,yes
 4,D,"Cross-donor, 1 unknown type",Alternating Solver,Proportion MAE (percentage points),,bulk,1600,3.0803527026444226,2.730673638921655,yes
-4,D,"Cross-donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,1600,0.7946920088585466,0.6971897780895233,yes
+4,D,"Cross-donor, 1 unknown type",Attention Model,Proportion MAE (percentage points),,bulk,1600,0.7834995069447905,0.6828331649303436,yes
 5,A,Cross-donor,Original,Expression MAE,,cell-type profile,112,1.0044295172205084,0.7922508602019223,yes
 5,A,Cross-donor,SECRET,Expression MAE,,cell-type profile,112,0.48191925400000285,0.28819116820721147,yes
 5,A,Cross-donor,BayesPrism,Expression MAE,,cell-type profile,112,0.5360788109898157,0.3969082456063475,yes
 5,A,Cross-donor,Alternating Solver,Expression MAE,,cell-type profile,112,0.4358619799490627,0.3527451214483449,yes
-5,A,Cross-donor,Attention Model,Expression MAE,,cell-type profile,112,0.16220296410444593,0.16009700298309326,yes
+5,A,Cross-donor,Attention Model,Expression MAE,,cell-type profile,112,0.15443561851446116,0.14981430023908615,yes
 5,B,"Cross-donor, 1 unknown type",Dual Simplex,Expression MAE,,cell-type profile,92,0.28104557265551167,0.24833388761127834,yes
 5,B,"Cross-donor, 1 unknown type",CDSeqR,Expression MAE,,cell-type profile,92,0.24415902073638496,0.22441658794588365,yes
 5,B,"Cross-donor, 1 unknown type",SECRET,Expression MAE,,cell-type profile,92,0.6408777258169058,0.4663891815844531,yes
 5,B,"Cross-donor, 1 unknown type",Alternating Solver,Expression MAE,,cell-type profile,92,0.4010954258918391,0.34024738734290305,yes
-5,B,"Cross-donor, 1 unknown type",Attention Model,Expression MAE,,cell-type profile,92,0.17621643152897773,0.18060720711946487,yes
+5,B,"Cross-donor, 1 unknown type",Attention Model,Expression MAE,,cell-type profile,92,0.16926367066638626,0.1677168756723404,yes
 5,C,"Cross-donor, 1 unknown type",Dual Simplex,Expression MAE (1 unknown type only),,cell-type profile,16,0.33874513134507045,0.2751656280102404,yes
 5,C,"Cross-donor, 1 unknown type",CDSeqR,Expression MAE (1 unknown type only),,cell-type profile,16,0.31494492324884926,0.237801282079239,yes
 5,C,"Cross-donor, 1 unknown type",PREDE,Expression MAE (1 unknown type only),,cell-type profile,16,2.5912711266303337,2.181593036542961,yes
 5,C,"Cross-donor, 1 unknown type",SECRET,Expression MAE (1 unknown type only),,cell-type profile,16,0.8972170501167527,0.5775319382221229,yes
 5,C,"Cross-donor, 1 unknown type",Alternating Solver,Expression MAE (1 unknown type only),,cell-type profile,16,0.2737128560750342,0.2705451783885978,yes
-5,C,"Cross-donor, 1 unknown type",Attention Model,Expression MAE (1 unknown type only),,cell-type profile,16,0.1954048671759665,0.21608106046915054,yes
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.0,batch,52,0.9222182928796492,0.7349333183608437,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.0,batch,52,0.17193002882414485,0.14276882227139126,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.01,batch,52,0.8431264872893643,0.580779878175499,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.01,batch,52,0.17490138172226707,0.14311200072122654,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.025,batch,52,0.8692483810992644,0.6418975815552084,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.025,batch,52,0.22217347140949176,0.1739977186648471,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.05,batch,52,1.0381492259487506,0.9077349322481838,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.05,batch,52,0.3296770118167513,0.26735104395998,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.075,batch,52,1.2135025739166116,1.167437201279457,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.075,batch,52,0.44268463689640963,0.3699230592182673,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.1,batch,52,1.3871419415064956,1.3998085183908715,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.1,batch,52,0.5574587274926687,0.4759005548027638,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.15,batch,52,1.7290800059786118,1.6825970532049943,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.15,batch,52,0.7888485001321086,0.6777809436135387,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.2,batch,52,2.082974327508546,1.9605862544727881,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.2,batch,52,1.0222450240168706,0.864018134729424,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.3,batch,52,2.8895914045667714,2.424254456964302,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.3,batch,52,1.5000760470845822,1.219935665247332,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.45,batch,52,4.214879478878356,3.3763890666145797,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.45,batch,52,2.2391023659075837,1.7689422524247491,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.65,batch,52,5.853947691194396,4.911284289498484,no
-6,right,All clean test batches,Attention Model,Expression MAE,0.65,batch,52,3.2306881019536937,2.5931599542851576,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.0,batch,52,8.004981880753876,8.251317841997512,no
-6,right,All clean test batches,Attention Model,Expression MAE,1.0,batch,52,4.940456246214879,4.052842981599251,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.5,batch,52,10.373972822790746,10.537217071546298,no
-6,right,All clean test batches,Attention Model,Expression MAE,1.5,batch,52,7.3998329050612375,6.155457404092738,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.625,batch,52,10.848725241882436,11.047646804549679,no
-6,right,All clean test batches,Attention Model,Expression MAE,1.625,batch,52,8.010116969086862,6.701425109525106,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.75,batch,52,11.261649035754745,11.366745847471948,no
-6,right,All clean test batches,Attention Model,Expression MAE,1.75,batch,52,8.618857072670485,7.210308187514624,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.875,batch,52,11.653991596104524,11.799388451566692,no
-6,right,All clean test batches,Attention Model,Expression MAE,1.875,batch,52,9.232241348901892,7.709017463913556,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),2.0,batch,52,11.973896478911458,12.093798881385501,no
-6,right,All clean test batches,Attention Model,Expression MAE,2.0,batch,52,9.840358361096163,8.193942420566295,no
-6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),3.0,batch,52,13.775952594146908,12.968566606824737,no
-6,right,All clean test batches,Attention Model,Expression MAE,3.0,batch,52,14.72214098719397,12.194527454909881,no
-7,A,Anterior cingulate cortex,Attention Model,Proportion MAE (percentage points),,bulk,100,1.1028020665547253,1.1047455104030668,yes
-7,A,Test set,Attention Model,Proportion MAE (percentage points),,bulk,1700,1.034863242424398,0.6400421499957634,yes
-7,B,Anterior cingulate cortex,Attention Model,Unweighted relative expression MAE (%),,bulk,100,10.466884987596798,10.138865917723665,yes
-7,B,Test set,Attention Model,Unweighted relative expression MAE (%),,bulk,1700,11.237226316033295,11.168060591287151,yes
-8,,Same donor,Full Attention Model,Proportion MAE (percentage points),,bulk,3400,1.0627805294885355,0.6722509860992432,yes
-8,,Same donor,No orthogonal projection,Proportion MAE (percentage points),,bulk,3400,11.812741653358236,11.450101852416992,yes
-8,,Same donor,Frozen attention,Proportion MAE (percentage points),,bulk,3400,1.3073944865276708,0.8848414719104767,yes
-8,,"Same donor, 1 unknown type",Full Attention Model,Proportion MAE (percentage points),,bulk,3400,0.989741903289276,0.6535950601100922,yes
-8,,"Same donor, 1 unknown type",No orthogonal projection,Proportion MAE (percentage points),,bulk,3400,11.738347302570062,11.19822072982788,yes
-8,,"Same donor, 1 unknown type",Frozen attention,Proportion MAE (percentage points),,bulk,3400,1.2413736447998707,0.861822098493576,yes
-8,,Cross-donor,Full Attention Model,Proportion MAE (percentage points),,bulk,2000,0.7075318200699985,0.6135706603527069,yes
-8,,Cross-donor,No orthogonal projection,Proportion MAE (percentage points),,bulk,2000,12.40727347701788,12.29690933227539,yes
-8,,Cross-donor,Frozen attention,Proportion MAE (percentage points),,bulk,2000,0.9078650580365211,0.8291848599910736,yes
-8,,"Cross-donor, 1 unknown type",Full Attention Model,Proportion MAE (percentage points),,bulk,1600,0.7946920088585466,0.6971897780895233,yes
-8,,"Cross-donor, 1 unknown type",No orthogonal projection,Proportion MAE (percentage points),,bulk,1600,11.689825266227126,11.777497291564941,yes
-8,,"Cross-donor, 1 unknown type",Frozen attention,Proportion MAE (percentage points),,bulk,1600,0.9985389671940357,0.9077839851379395,yes
+5,C,"Cross-donor, 1 unknown type",Attention Model,Expression MAE (1 unknown type only),,cell-type profile,16,0.18164720316417515,0.1868763417005539,yes
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.0,batch,52,0.958276406414921,0.725924844566021,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.0,batch,52,0.16585160405144364,0.1365334590167187,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.01,batch,52,0.8799856740500532,0.5906796851971381,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.01,batch,52,0.16947788255877771,0.1389543546570938,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.025,batch,52,0.9341387967769825,0.678455532540705,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.025,batch,52,0.21906019770699253,0.17515791208735354,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.05,batch,52,1.1201833845777016,0.9448929976650182,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.05,batch,52,0.33169246270066566,0.2641814014180309,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.075,batch,52,1.2999860941711963,1.1937595919986885,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.075,batch,52,0.44917514989344404,0.37123369160483277,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.1,batch,52,1.475858429449578,1.4128300015036772,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.1,batch,52,0.5673662671897666,0.47378330451686046,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.15,batch,52,1.820516451558627,1.7124778041717441,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.15,batch,52,0.8030480197690851,0.6853281177417714,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.2,batch,52,2.178367516804854,2.0195922958418113,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.2,batch,52,1.0389435663161193,0.8770259415209587,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.3,batch,52,2.992557299243038,2.5996322950138797,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.3,batch,52,1.5186322428969183,1.238644905823758,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.45,batch,52,4.300723245899534,3.4459267133591744,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.45,batch,52,2.2551310321859526,1.786977932623511,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),0.65,batch,52,5.909449394015497,4.975948620262323,no
+6,right,All clean test batches,Attention Model,Expression MAE,0.65,batch,52,3.239171916630312,2.5950679904184315,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.0,batch,52,7.9792557637981485,8.195028433803309,no
+6,right,All clean test batches,Attention Model,Expression MAE,1.0,batch,52,4.930412542123268,4.059545185899288,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.5,batch,52,10.261271691139882,10.38040811739172,no
+6,right,All clean test batches,Attention Model,Expression MAE,1.5,batch,52,7.36142857783299,6.137447199656533,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.625,batch,52,10.714767840491996,10.787575874358577,no
+6,right,All clean test batches,Attention Model,Expression MAE,1.625,batch,52,7.965532540895562,6.674194646017491,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.75,batch,52,11.119502852542599,11.204727287581509,no
+6,right,All clean test batches,Attention Model,Expression MAE,1.75,batch,52,8.567120855611993,7.177467786507172,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),1.875,batch,52,11.495463266537184,11.611667119525851,no
+6,right,All clean test batches,Attention Model,Expression MAE,1.875,batch,52,9.173984184293843,7.6824746053750665,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),2.0,batch,52,11.80202305199606,11.91649390410774,no
+6,right,All clean test batches,Attention Model,Expression MAE,2.0,batch,52,9.775042199012244,8.181888953800616,no
+6,left,All clean test batches,Attention Model,Proportion MAE (percentage points),3.0,batch,52,13.57321323571703,12.81310594952722,no
+6,right,All clean test batches,Attention Model,Expression MAE,3.0,batch,52,14.5939651299099,12.10914261348217,no
+7,A,Anterior cingulate cortex,Attention Model,Proportion MAE (percentage points),,bulk,100,1.1537804817988166,1.1720828413134443,yes
+7,A,Test set,Attention Model,Proportion MAE (percentage points),,bulk,1700,1.080097045899165,0.6516866149020695,yes
+7,B,Anterior cingulate cortex,Attention Model,Unweighted relative expression MAE (%),,bulk,100,10.417335986067426,10.084192789234965,yes
+7,B,Test set,Attention Model,Unweighted relative expression MAE (%),,bulk,1700,11.077703761594407,10.90388039613163,yes
+8,,Same donor,Full Attention Model,Proportion MAE (percentage points),,bulk,3400,1.122541642050971,0.6885068714618683,yes
+8,,Same donor,No orthogonal projection,Proportion MAE (percentage points),,bulk,3400,11.78754428965204,11.433711051940918,yes
+8,,Same donor,Frozen attention,Proportion MAE (percentage points),,bulk,3400,1.3073944298725795,0.8848419189453125,yes
+8,,"Same donor, 1 unknown type",Full Attention Model,Proportion MAE (percentage points),,bulk,3400,1.0406951142255874,0.6845219731330872,yes
+8,,"Same donor, 1 unknown type",No orthogonal projection,Proportion MAE (percentage points),,bulk,3400,11.707961490750312,11.160478591918945,yes
+8,,"Same donor, 1 unknown type",Frozen attention,Proportion MAE (percentage points),,bulk,3400,1.2413736395274892,0.8618227243423462,yes
+8,,Cross-donor,Full Attention Model,Proportion MAE (percentage points),,bulk,2000,0.7102963694706559,0.6083685755729675,yes
+8,,Cross-donor,No orthogonal projection,Proportion MAE (percentage points),,bulk,2000,12.38989259621501,12.252740383148193,yes
+8,,Cross-donor,Frozen attention,Proportion MAE (percentage points),,bulk,2000,0.9078647456075997,0.829181969165802,yes
+8,,"Cross-donor, 1 unknown type",Full Attention Model,Proportion MAE (percentage points),,bulk,1600,0.7834995069447905,0.6828331649303436,yes
+8,,"Cross-donor, 1 unknown type",No orthogonal projection,Proportion MAE (percentage points),,bulk,1600,11.647749690264463,11.732078075408936,yes
+8,,"Cross-donor, 1 unknown type",Frozen attention,Proportion MAE (percentage points),,bulk,1600,0.9985388154955581,0.9077845513820648,yes

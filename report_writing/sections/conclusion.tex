@@ -6,16 +6,17 @@ methods for estimating cell-type proportions and expression profiles on 104 held
 Tabula Sapiens~2.0 pseudo-bulk batches. The alternating solver estimated proportions
 more accurately than the main attention model (E1D0) in both same-donor settings.
 Across donors, E1D0 achieved lower median proportion MAE than the solver and the external
-baselines tested in each setting. Relative to NMF, the reductions were 21.7\% with complete
-references and 19.4\% with one type missing. Overall expression MAE was similar to NMF's,
+baselines tested in each setting. Relative to NMF, the reductions were 22.4\% with complete
+references and 21.1\% with one type missing. Overall expression MAE was similar to NMF's,
 but E1D0 had the lowest median MAE for the missing type in Figure~\ref{fig:dec-expression}C.
 
 Even complete references were less accurate than NMF profiles across donors.
 The solver's advantage within donors may partly reflect overlap between reference cells
 and the bulk sampling pool. Differences in tissue coverage also limit comparisons across
 settings. Accurate profiles alone did not guarantee accurate proportions. Replacing the
-learned shared projection with scaled dot products and skipping pretraining barely changed
-expression errors but sharply increased proportion errors. This comparison cannot
+learned shared projection with scaled dot products and skipping pretraining increased
+median expression MAE by 0.020--0.031, while median proportion MAE rose by more than
+10 percentage points in every setting. This comparison cannot
 separate the effects of the projection and pretraining.
 
 We supplied \(K\) and selected markers before masking references. Future studies should

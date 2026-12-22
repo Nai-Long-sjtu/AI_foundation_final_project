@@ -1,23 +1,21 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Suppose an immune-related gene shows higher expression in a tumor sample than in nearby healthy tissue.
-The tumor may contain a larger proportion of immune cells, the immune cells may express more of the gene, or both changes may occur together.
-These explanations point to different biological processes, yet bulk RNA sequencing (RNA-seq) measures their combined effect.
-Single-cell RNA sequencing (scRNA-seq) can help distinguish them, but many existing cohorts have only bulk measurements~\citep{newman2019determining}.
+The cellular composition of a tissue shapes its function and its response to disease.
+Single-cell RNA sequencing (scRNA-seq) measures expression in individual cells, but its cost and the need to isolate cells limit its use in large cohorts.
+Many studies instead collect bulk RNA sequencing (RNA-seq) data, which give a single expression profile for each tissue sample~\citep{newman2019determining}.
+Computational deconvolution uses these measurements to estimate the proportions and expression profiles of the constituent cell types.
+We model a batch of mixtures as \(X\approx PE\), where each row of \(P\) contains nonnegative proportions that sum to one and each row of \(E\) gives one cell type's expression profile shared across the batch.
 
-Computational deconvolution aims to separate these contributions.
-A common model represents bulk expression as \(X \approx PE\), where each row of \(X\) describes a mixture, \(P\) gives the cell-type proportions in each mixture, and \(E\) contains the expression profile of each cell type.
-Different combinations of \(P\) and \(E\) can explain similar bulk measurements.
-Expression profiles from a single-cell reference can narrow the range of plausible solutions~\citep{nguyen2024fourteen}.
+A single-cell reference can guide this estimation, as in MuSiC~\citep{wang2019bulk}, but two practical difficulties remain.
+First, even a reference that covers every cell type may describe a different donor or sequencing platform.
+BayesPrism uses single-cell expression as prior information and jointly estimates cell fractions and gene expression, allowing profiles in the bulk data to differ from the reference~\citep{chu2022cell}.
+Second, a reference may omit a population present in the tissue. Fitting only the known types can then distort their estimated proportions.
+PREDE addresses this problem by estimating missing profiles alongside the proportions while holding the known profiles fixed~\citep{qin2020deconvolution}.
 
-Methods such as MuSiC~\citep{wang2019bulk} and BayesPrism~\citep{chu2022cell} use single-cell data to guide deconvolution.
-The value of a reference depends on both its coverage and how closely its profiles resemble those in the target tissue.
-A reference may lack a cell type present in the mixture.
-Even with complete coverage, the same cell type may have different expression profiles in different donors.
-Reference-free methods such as nonnegative matrix factorization (NMF) can recover components directly from bulk measurements, but assigning biological identities to those components remains difficult.
-Semi-reference methods such as PREDE~\citep{qin2020deconvolution} and SECRET~\citep{lu2023semi} allow for cell types absent from the reference.
-When reference profiles differ from the target profiles, how accurately can we recover both expression and cell-type proportions?
+Reference-free methods such as nonnegative matrix factorization (NMF) estimate both factors directly from the mixtures, but their components have no inherent cell-type labels.
+Semi-reference methods such as PREDE and SECRET~\citep{lu2023semi} use available profiles while allowing for unrepresented types.
+We ask how to use these profiles when the reference can be both incomplete and drawn from a different donor.
 
 We compare two ways of using the same initial NMF profiles and partial reference matches.
 An alternating solver fits each batch separately, penalizing deviations from matched references.
@@ -43,6 +41,6 @@ Our three contributions are as follows.
 We evaluated 104 held-out pseudo-bulk batches generated from Tabula Sapiens~2.0~\citep{tabula2026v2}.
 The alternating solver estimated proportions more accurately than the attention model in both same-donor settings.
 In both cross-donor settings, the attention model had lower median proportion error than NMF, the solver and each external baseline tested in that setting.
-Relative to NMF, it reduced the median per-mixture mean absolute error by 21.7\% with complete references and 19.4\% with one type missing from the reference.
+Relative to NMF, it reduced the median per-mixture mean absolute error by 22.4\% with complete references and 21.1\% with one type missing from the reference.
 Overall expression errors remained close to those of NMF across donors.
-Replacing the learned shared projection with scaled dot products and skipping projection pretraining sharply increased proportion errors in all four settings while leaving expression errors nearly unchanged.
+Replacing the learned shared projection with scaled dot products and skipping projection pretraining sharply increased proportion errors in all four settings while increasing expression MAE by 0.020--0.031.

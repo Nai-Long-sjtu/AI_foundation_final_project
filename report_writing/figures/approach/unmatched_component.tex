@@ -1,5 +1,5 @@
 % Compile with pdflatex unmatched_component.tex, then rebuild the report.
-% Panel B, incoming/experiments/v2/plot_inputs.zip, plot_inputs/pairing.json.
+% Panel B, incoming/experiments/v3/plot_inputs.zip, plot_inputs/pairing.json.
 % RMSE = sqrt(mean((nmfExpr[:,i] - referenceExpr[:,j])^2)) over 800 aligned genes.
 % Values rounded to 2 decimals. Rows in display order 4,5,6,2,3,1.
 % The last field in each row indexes the accepted pair from pairingMatrix.txt;
@@ -70,7 +70,7 @@
 \fill[accent] (297,107) circle (1.5bp);
 \draw[card=attentiongold] (305,16) rectangle (441,74);
 \node[font=\headfont] at (373,29) {Attention model};
-\node at (373,53) {Attends to all six components\\and no reference profiles.};
+\node at (373,53) {Can use all six components\\and five matched references.};
 \draw[card=processblue] (305,79) rectangle (441,139);
 \node[font=\headfont] at (373,92) {Alternating solver};
 \node at (373,116) {Fits the residual signal\\without a reference penalty.};

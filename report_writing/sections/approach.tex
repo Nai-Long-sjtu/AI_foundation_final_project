@@ -113,18 +113,20 @@ Its inputs are the bulk matrix \(X\), the NMF profiles \(E_0\), the references \
 and the matches \(A\).
 
 \paragraph{Refining profiles with partial references.}
-Each component can draw information from all recovered components and, if matched,
-its own reference. In the prostate example, component 4 can use the T-cell reference.
-Component 1 can still draw on all six components, but has no direct access to a reference.
+We mark a component and its matched reference with the same identifier.
+In the prostate example, component 4 shares an identifier with the T-cell reference.
+Component 1 has no matching reference, but it can still use information from all five
+matched references and all six components. The pairing tells the model which rows
+belong together without restricting which rows it can consult.
 
-Starting with \(E^{(0)}=E_0\), each encoder layer uses the current profiles as queries
-\(Q\). The current profiles and matched references supply keys \(K_s\) and values \(V\).
-The bias \(B\) favors each component's own reference and masks all other references.
+Starting with \(E^{(0)}=E_0\), each layer appends a code for the source and component
+identity to each profile and matched reference. The encoded profiles supply queries
+\(Q\), and all encoded rows supply keys \(K_s\) and values \(V\).
 Single-head attention assigns larger weights to profiles with higher scores.
 We add the weighted values to the current profiles and clip negative entries to zero.
 \begin{equation}
   E^{(\ell+1)}=\left[E^{(\ell)}+
-  \operatorname{softmax}_{\mathrm{row}}(4QK_s^\top+B)V\right]_+ ,
+  \operatorname{softmax}_{\mathrm{row}}(4QK_s^\top)V\right]_+ ,
   \label{eq:profile_attention}
 \end{equation}
 The last layer returns \(\widehat E\). These refined profiles are both an output of the model

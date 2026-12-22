@@ -17,7 +17,7 @@ def run():
     if destination.exists():
         raise RuntimeError("The main training process already owns this model.")
     staging.mkdir(exist_ok=True)
-    torch.set_num_threads(2)
+    torch.set_num_threads(3)
     torch.set_num_interop_threads(1)
     torch.set_flush_denormal(True)
     torch.manual_seed(SEED)

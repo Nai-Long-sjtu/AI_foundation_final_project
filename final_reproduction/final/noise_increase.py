@@ -1,4 +1,4 @@
-"""Compare original and doubled Gaussian noise on the balanced cross-donor batches."""
+"""Compare original and doubled Gaussian noise on masked and cross-donor batches."""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -13,6 +13,7 @@ from scipy.spatial.distance import cdist
 from sklearn.exceptions import ConvergenceWarning
 from threadpoolctl import threadpool_limits
 
+from final.prepare_dataset import needs_higher_noise
 from final_code.paths import PROJECT
 from final_code.deconvolution.NMF import nmf
 from final_code.deconvolution.NMF.pair_celltype import pair_rmse
@@ -135,7 +136,7 @@ def run(output, workers):
     records = json.loads((DATASET / "split_records.json").read_text(encoding="utf-8"))
     tasks = [(split, index, row, manifest["seed"], manifest["nmf_seed"], output)
              for split in ("Test", "Validation", "Train") for index, row in enumerate(records[split], 1)
-             if row["scenario"].startswith("cross_donor") and row["replicate"] == "with_noise"]
+             if needs_higher_noise(row)]
     output.mkdir(parents=True, exist_ok=True)
     scores = []
     errors = []

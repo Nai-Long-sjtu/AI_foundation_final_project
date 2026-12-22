@@ -1,4 +1,4 @@
-"""Summarize the arithmetic means of the observations plotted in figures 2–8."""
+"""Summarize the medians of the observations plotted in figures 2–8."""
 
 import argparse
 import json
@@ -12,10 +12,11 @@ from .common import ARCH_COLORS, COMPARISON_SCENES, METRICS, METHOD_LABELS, MISS
 from .comparisons import BASE_METHODS, FULL_EXPRESSION_METHODS, FULL_PROPORTION_METHODS, UNKNOWN_EXPRESSION_METHODS
 
 
-def summarize(inputs, noise_by_batch, output, *, ablation_models=ABLATION_MODELS):
+def summarize(inputs, noise_by_batch, output, *, ablation_models=ABLATION_MODELS, statistic="median"):
     snapshot = json.loads((inputs / "comparisons.json").read_text(encoding="utf-8"))
     metrics = snapshot["metrics"]
     rows = []
+    reducer = {"mean": np.mean, "median": np.median}[statistic]
 
     def add(figure, panel, scene, method, metric, values, unit, sigma=None):
         values = np.asarray(values, dtype=float)
@@ -23,7 +24,7 @@ def summarize(inputs, noise_by_batch, output, *, ablation_models=ABLATION_MODELS
             raise ValueError(f"Invalid values for figure {figure}, {scene}, {method}, {metric}")
         rows.append(dict(figure=figure, panel=panel, scenario=scene, method=method, metric=metric,
                          noise_sd_over_rms=sigma, observation_unit=unit,
-                         n_observations=values.size, mean=float(values.mean())))
+                         n_observations=values.size, **{statistic: float(reducer(values))}))
 
     units = ("bulk", "cell-type profile")
     for figure, methods in ((2, BASE_METHODS), (3, ARCH_COLORS)):

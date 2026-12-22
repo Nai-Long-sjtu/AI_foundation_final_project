@@ -61,7 +61,7 @@ def pairing():
 
 
 def run(available=False):
-    torch.set_num_threads(1)
+    torch.set_num_threads(2)
     torch.set_num_interop_threads(1)
     pairing_data = pairing()
     cases = pd.read_csv(RESULTS / "cases.tsv", sep="\t", keep_default_na=False)
@@ -111,7 +111,7 @@ def run(available=False):
         print("Seven available figures complete.", flush=True)
         return
     render(INPUTS, FIGURES)
-    summarize(INPUTS, RESULTS / "noise_by_batch.csv", FIGURES / "figure_2_to_8_means.csv")
+    summarize(INPUTS, RESULTS / "noise_by_batch.csv", FIGURES / "figure_2_to_8_medians.csv", statistic="median")
     assert len(list(FIGURES.glob("*.png"))) == 8
     write(status, dict(state="complete"))
     print("All eight figures complete.", flush=True)

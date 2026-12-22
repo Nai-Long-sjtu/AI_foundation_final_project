@@ -75,7 +75,7 @@ def ablation(name, model, split, records, folder, state):
 
 
 def run():
-    torch.set_num_threads(2)
+    torch.set_num_threads(3)
     torch.set_num_interop_threads(1)
     torch.set_flush_denormal(True)
     torch.manual_seed(SEED)

@@ -1,0 +1,79 @@
+% Compile with pdflatex unmatched_component.tex, then rebuild the report.
+% Panel B, final_code/plot/inputs/comparisons.json (plot ID T096), 97058ea.
+% Source: train_sample/cross_donor_overlap/Prostate/TSP8_to_TSP25/with_noise/cross_donor/
+% RMSE = sqrt(mean((nmfExpr[:,i] - referenceExpr[:,j])^2)) over 800 aligned genes.
+% Values rounded to 2 decimals. Rows in display order 4,5,6,2,3,1.
+% The last field in each row indexes the accepted pair from pairingMatrix.txt;
+% 0 means no match. No ground-truth profile is used in this figure.
+\documentclass[tikz,border=1bp]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tgheros}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{202736}
+\definecolor{processblue}{HTML}{D6EBF8}
+\definecolor{attentiongold}{HTML}{FFE7C5}
+\definecolor{low}{HTML}{F6FAFF}
+\definecolor{high}{HTML}{163C83}
+\definecolor{accent}{HTML}{995609}
+\newcommand{\bodyfont}{\sffamily\fontsize{9}{10.5}\selectfont}
+\newcommand{\headfont}{\sffamily\bfseries\fontsize{10}{11.2}\selectfont}
+\begin{document}
+\begin{tikzpicture}[
+  x=1bp,y=-1bp,line cap=round,line join=round,
+  every node/.style={font=\bodyfont,text=ink,align=center,inner sep=0pt,outer sep=0pt},
+  card/.style={draw=ink,fill=#1,rounded corners=4bp,line width=.82bp},
+  axis/.style={font=\sffamily\fontsize{8.5}{10}\selectfont}
+]
+\node[font=\headfont] at (158,6) {Reference cell type};
+\node[font=\headfont,text=accent] at (373,6) {Component 1: unmatched};
+\node[axis] at (14,22) {NMF\\ID};
+\fill[attentiongold,rounded corners=2bp] (246,13) rectangle (289,35);
+\foreach \name [count=\j from 0] in {T cell,Endothelial,Fibroblast,Macrophage,Smooth\\muscle,Prostate\\epithelium}
+  \node[font=\sffamily\fontsize{7.6}{8.7}\selectfont] at (52.5+43*\j,24) {\name};
+\foreach \id/\row/\matched [count=\i from 1] in {
+  4/{1.72,4.28,5.64,6.66,8.17,5.22}/1,
+  5/{3.48,1.85,5.15,6.50,7.67,4.62}/2,
+  6/{3.78,3.89,2.87,6.16,7.69,4.92}/3,
+  2/{5.29,5.64,6.27,3.39,8.88,6.45}/4,
+  3/{5.45,5.41,6.09,7.75,4.01,6.23}/5,
+  1/{27.23,27.24,27.46,27.74,28.04,27.36}/0}{
+  \pgfmathsetmacro{\yc}{27.5+15*\i}
+  \ifnum\matched=0
+    \fill[attentiongold,rounded corners=2bp] (0,\yc-7.5) rectangle (31,\yc+7.5);
+    \node[text=accent] at (15,\yc) {\textbf{\id}};
+  \else
+    \node at (15,\yc) {\id};
+  \fi
+  \foreach \v [count=\j from 1] in \row {
+    \pgfmathsetmacro{\xc}{9.5+43*\j}
+    \pgfmathsetmacro{\pct}{100*\v/30}
+    \fill[high!\pct!low] (\xc-21.25,\yc-7.25) rectangle (\xc+21.25,\yc+7.25);
+    \ifnum\matched=\j
+      \draw[ink,line width=1.05bp] (\xc-20.3,\yc-6.4) rectangle (\xc+20.3,\yc+6.4);
+      \node at (\xc,\yc) {\textbf{\v}};
+    \else
+      \pgfmathparse{\v>17}
+      \ifnum\pgfmathresult=1 \node[text=white] at (\xc,\yc) {\v};
+      \else \node at (\xc,\yc) {\v};\fi
+    \fi
+  }
+}
+\draw[accent,line width=1bp,rounded corners=2bp] (0,110) rectangle (289,125);
+\draw[accent,line width=1bp,rounded corners=2bp] (246,13) rectangle (289,125);
+\node[axis] at (14,136) {RMSE};
+\node[axis] at (42,136) {0};
+\shade[left color=low,right color=high,draw=ink!45,line width=.35bp]
+  (52,133) rectangle (270,139);
+\node[axis] at (282,136) {30};
+\draw[accent,line width=1bp,rounded corners=2bp] (289,117.5) -- (297,117.5) |- (305,44);
+\draw[accent,line width=1bp] (297,107) -- (305,107);
+\fill[accent] (297,107) circle (1.5bp);
+\draw[card=attentiongold] (305,16) rectangle (441,74);
+\node[font=\headfont] at (373,29) {Attention model};
+\node at (373,53) {Component 1 attends to all\\six component profiles but\\to no reference profiles.};
+\draw[card=processblue] (305,79) rectangle (441,139);
+\node[font=\headfont] at (373,92) {Alternating solver};
+\node at (373,116) {The solver fits component 1\\to the residual signal without\\a reference penalty.};
+\end{tikzpicture}
+\end{document}

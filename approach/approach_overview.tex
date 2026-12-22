@@ -1,0 +1,88 @@
+% Compile this standalone figure with pdflatex, then rebuild the report.
+\documentclass[tikz,border=1bp]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tgheros}
+\usetikzlibrary{arrows.meta}
+
+\definecolor{ink}{HTML}{202736}
+\definecolor{inputrose}{HTML}{FCE2DF}
+\definecolor{processblue}{HTML}{CCE9F8}
+\definecolor{attentiongold}{HTML}{FFE2B8}
+\definecolor{maplilac}{HTML}{E0DDF7}
+\definecolor{outputgreen}{HTML}{D4F0DB}
+\definecolor{zoomedge}{HTML}{A35B11}
+\newcommand{\bodyfont}{\sffamily\fontsize{9}{10.4}\selectfont}
+\newcommand{\headfont}{\sffamily\bfseries\fontsize{10.2}{11.5}\selectfont}
+
+\begin{document}
+\begin{tikzpicture}[
+  x=1bp,y=-1bp,line cap=round,line join=round,
+  every node/.style={font=\bodyfont,text=ink,align=center,inner sep=0pt,outer sep=0pt},
+  flow/.style={draw=ink,line width=.93bp,rounded corners=3bp,
+               -{Stealth[length=4.3bp,width=4.3bp]}},
+  box/.style={draw=ink,rounded corners=3.2bp,line width=.95bp,
+              minimum height=16bp,minimum width=86bp,fill=#1},
+  input/.style={box=inputrose,minimum height=24bp},
+  result/.style={box=outputgreen},
+  wide/.style={minimum width=148bp},
+  heading/.style={font=\sffamily\bfseries\fontsize{9.35}{11}\selectfont,anchor=west}
+]
+% (a) Method choices, with an independent pair of outputs for each.
+\node[heading] at (0,6) {(a)\enspace Overall deconvolution framework};
+% The unheaded dashed lines bound a detail view, not a data path.
+\fill[attentiongold!35] (183,114) -- (200,17) -- (200,187) -- (183,138) -- cycle;
+\draw[zoomedge,line width=.86bp,dash pattern=on 3bp off 2bp]
+  (183,114) -- (200,17) (183,138) -- (200,187);
+\draw[draw=zoomedge,line width=.95bp,rounded corners=6bp,fill=attentiongold!9]
+  (200,-4) rectangle (399,195);
+\node[input] (bulk) at (43,28) {Bulk mixtures \(X\)};
+\node[input] (ref) at (140,28) {Reference\\profiles \(R\)};
+\node[box=processblue] (nmf) at (43,58) {Weighted NMF};
+\node[box=processblue,minimum width=152bp,minimum height=20bp] (pairs)
+  at (91.5,85) {Partial reference matching};
+\draw[flow] (bulk.south) -- (nmf.north);
+\draw[flow] (nmf.south) -- (43,75);
+\draw[flow] (ref.south) -- (140,75);
+
+\node[box=processblue,minimum height=29bp] (solver) at (43,126)
+  {\textbf{Alternating}\\\textbf{solver}};
+\node[box=attentiongold,draw=zoomedge,line width=1.35bp,minimum height=29bp] (attention) at (140,126)
+  {\textbf{Attention}\\\textbf{model}};
+\draw[ink,line width=.93bp] (pairs.south) -- (91.5,105);
+\fill[ink] (91.5,105) circle (1.5bp);
+\draw[flow] (91.5,105) -| (solver.north);
+\draw[flow] (91.5,105) -| (attention.north);
+\node[result,minimum height=34bp] (solverout) at (43,172)
+  {Profiles \(E\)\\[2bp]Proportions \(P\)};
+\node[result,minimum height=34bp] (modelout) at (140,172)
+  {Profiles \(\widehat E\)\\[2bp]Proportions \(\widehat P\)};
+\draw[flow] (solver.south) -- (solverout.north);
+\draw[flow] (attention.south) -- (modelout.north);
+
+% (b) Refined profiles are both an output and the basis of the shared map.
+\node[heading] at (207,6) {(b)\enspace Attention model architecture};
+\node[input,minimum width=94bp] (sources) at (254,28)
+  {NMF profiles and\\matched references};
+\node[input,minimum width=81bp] (mixtures) at (351.5,28) {Bulk mixtures \(X\)};
+\node[box=attentiongold,minimum width=94bp,minimum height=22bp] (encoder)
+  at (254,58) {Reference-aware\\attention};
+\node[box=attentiongold,minimum width=81bp,minimum height=22bp,
+      dash pattern=on 3bp off 1.8bp] (self) at (351.5,58)
+  {Optional bulk\\self-attention};
+\node[result,minimum width=94bp] (profiles) at (254,85) {Refined profiles \(\widehat E\)};
+\draw[flow] (sources.south) -- (encoder.north);
+\draw[flow] (mixtures.south) -- (self.north);
+\draw[flow] (encoder.south) -- (profiles.north);
+
+\node[box=maplilac,wide] (map) at (302.75,109) {Shared projection};
+\node[box=attentiongold,wide] (scores) at (302.75,133) {Cross-attention scores};
+\node[box=maplilac,wide] (simplex) at (302.75,157) {Simplex projection};
+\node[result,wide] (props) at (302.75,181) {Proportions \(\widehat P\)};
+\draw[flow] (profiles.south) -- (254,101);
+\draw[flow] (self.south) -- (351.5,101);
+\foreach \x in {254,351.5} \draw[flow] (\x,117) -- (\x,125);
+\draw[flow] (scores.south) -- (simplex.north);
+\draw[flow] (simplex.south) -- (props.north);
+\end{tikzpicture}
+\end{document}

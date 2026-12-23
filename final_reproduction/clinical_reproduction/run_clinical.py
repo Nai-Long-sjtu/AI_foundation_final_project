@@ -1,4 +1,4 @@
-"""Reproduce the three clinical experiments from the supplied five-fold inputs."""
+"""Reproduce the two clinical experiments from the supplied five-fold inputs."""
 from pathlib import Path
 import argparse
 import shutil
@@ -70,7 +70,7 @@ def main():
                 continue
             if case.name.startswith('TCGA-SKCM'):
                 m.survival(case)
-            else:
+            elif case.name.startswith('TCGA-COAD_tpm__'):
                 m.classification(case)
     import small_clinical_figures as figures
     figures.classification_figure()

@@ -1,6 +1,6 @@
 # 临床队列预测实验
 
-本目录复现 TCGA-COAD 的 MSI 分类、TCGA-BRCA 的分子亚型分类，以及 TCGA-SKCM 的生存预测图。参考谱分别来自 GSE132465、GSE176078 和 GSE72056。`heldout_clinical_classification` 保存各折样本划分、实际使用的 bulk 矩阵、参考谱、NMF 结果和细胞比例；临床标签包含在对应 case 及 `prepared` 目录中。`small_clinical_models` 保存五折预测和图。
+本目录复现 TCGA-COAD 的 MSI 分类和 TCGA-SKCM 的生存预测图。参考谱分别来自 GSE132465 和 GSE72056。`heldout_clinical_classification` 保存各折样本划分、实际使用的 bulk 矩阵、参考谱、NMF 结果和细胞比例；临床标签包含在对应 case 及 `prepared` 目录中。`small_clinical_models` 保存五折预测和图。
 
 在复现项目根目录使用 `environment-foundation.yml` 创建并激活环境，然后运行：
 

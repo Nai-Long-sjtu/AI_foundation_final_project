@@ -124,7 +124,7 @@ def classification(case):
         for i in range(len(classes)):
             for j in range(len(classes)):
                 ax.text(j,i,str(vals[i,j]),ha='center',va='center',color='white' if vals[i,j]>.6*limit else '#152638')
-        ticks=[c.replace('BRCA_','').replace('Other known molecular subtype','Other') for c in classes]
+        ticks=[c.replace('Other known molecular subtype','Other') for c in classes]
         ax.set_xticks(range(len(classes)),ticks,rotation=35,ha='right');ax.set_yticks(range(len(classes)),ticks)
         ax.set(title=model,xlabel='Predicted class',ylabel='Observed class')
     fig.suptitle(f"{meta['bulk']} / {meta['reference_id']} / k={meta['rank']}",fontsize=12)
@@ -247,7 +247,7 @@ if __name__=='__main__':
     classification_rows=[];survival_rows=[]
     for case in sorted(SOURCE.iterdir()):
         if not case.is_dir():continue
-        if case.name.startswith(('TCGA-COAD_tpm__','TCGA-BRCA_tpm__')):
+        if case.name.startswith('TCGA-COAD_tpm__'):
             classification_rows+=classification(case);print(case.name,classification_rows[-2:],flush=True)
         elif case.name.startswith('TCGA-SKCM_tpm__OS__'):
             survival_rows+=survival(case);print(case.name,survival_rows[-2:],flush=True)

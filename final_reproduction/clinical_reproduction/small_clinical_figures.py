@@ -8,43 +8,31 @@ def class_results(name):
 
 
 def classification_figure():
-    cases=[
-        ('A','TCGA-COAD_tpm__MSI_subtype__GSE132465_tumour__k05'),
-        ('B','TCGA-BRCA_tpm__molecular_subtype__GSE176078_major__k09'),
-    ]
-    fig,axes=plt.subplots(1,2,figsize=(12,5.4),layout='constrained')
-    annotations=[]
-    for (letter,name),ax in zip(cases,axes):
-        results=class_results(name);first=next(iter(results.values()))
-        classes=[c for c in first.columns if c not in ['observed','predicted','fold']]
-        meta=json.loads((SOURCE/name/'fold1'/'case.json').read_text(encoding='utf-8'))
-        reference=meta['reference_id'].split('_')[0]
-        title=f"Bulk: {meta['bulk']} (n={len(first)})\nReference: {reference}"
-        title+=('\nMSI classification' if 'MSI' in classes else '\nMolecular subtype classification (macro-average)')
-        roc_plot(OUT/name,results,title,classes)
-        for model,d in results.items():
-            y=d.observed.to_numpy();p=d[classes].to_numpy();score=auc_score(y,p,classes)
-            if len(classes)==2:
-                pos=classes.index('MSI');x,rate,_=roc_curve(y==classes[pos],p[:,pos])
-            else:
-                x=np.linspace(0,1,501);curves=[]
-                for j,c in enumerate(classes):
-                    a,b,_=roc_curve(y==c,p[:,j]);curves.append(np.interp(x,a,b))
-                rate=np.mean(curves,axis=0)
-            ax.plot(x,rate,lw=2.3,color=COLORS[model],label=f'{model} (AUC={score:.3f})')
-        ax.plot([0,1],[0,1],'--',color='#a2abba');ax.set(xlim=(0,1),ylim=(0,1.02),xlabel='False positive rate',ylabel='True positive rate')
-        annotation=ax.text(0,.15,title,transform=ax.transAxes,fontsize=9,ha='left',va='bottom')
-        ax.text(-.13,1.04,letter,transform=ax.transAxes,fontweight='bold',fontsize=15,va='top')
-        ax.spines[['top','right']].set_visible(False);legend=ax.legend(frameon=False,loc='lower right',fontsize=9)
-        annotations.append((ax,legend,annotation))
+    name = 'TCGA-COAD_tpm__MSI_subtype__GSE132465_tumour__k05'
+    fig, ax = plt.subplots(figsize=(6.3, 5.4), layout='constrained')
+    results = class_results(name)
+    first = next(iter(results.values()))
+    classes = [c for c in first.columns if c not in ['observed', 'predicted', 'fold']]
+    meta = json.loads((SOURCE/name/'fold1'/'case.json').read_text(encoding='utf-8'))
+    reference = meta['reference_id'].split('_')[0]
+    title = f"Bulk: {meta['bulk']} (n={len(first)})\nReference: {reference}\nMSI classification"
+    for model, data in results.items():
+        y = data.observed.to_numpy()
+        p = data[classes].to_numpy()
+        score = auc_score(y, p, classes)
+        pos = classes.index('MSI')
+        fpr, tpr, _ = roc_curve(y == classes[pos], p[:, pos])
+        ax.plot(fpr, tpr, lw=2.3, color=COLORS[model], label=f'{model} (AUC={score:.3f})')
+    ax.plot([0, 1], [0, 1], '--', color='#a2abba')
+    ax.set(xlim=(0, 1), ylim=(0, 1.02), xlabel='False positive rate', ylabel='True positive rate')
+    ax.spines[['top', 'right']].set_visible(False)
+    legend = ax.legend(frameon=False, loc='lower right', fontsize=9)
     fig.canvas.draw()
-    renderer=fig.canvas.get_renderer()
-    for ax,legend,annotation in annotations:
-        left=ax.transAxes.inverted().transform((legend.get_window_extent(renderer).x0,0))[0]
-        annotation.set_x(left)
-        while annotation.get_window_extent(renderer).x1 > ax.bbox.x1 and annotation.get_fontsize() > 6:
-            annotation.set_fontsize(annotation.get_fontsize()-.25)
-    fig.savefig(OUT/'classification_ROC.png',dpi=230,bbox_inches='tight');plt.close(fig)
+    box = legend.get_window_extent(fig.canvas.get_renderer())
+    left, top = ax.transAxes.inverted().transform((box.x0, box.y1))
+    ax.text(left, top + .035, title, transform=ax.transAxes, fontsize=9, ha='left', va='bottom')
+    fig.savefig(OUT/'classification_ROC.png', dpi=230, bbox_inches='tight')
+    plt.close(fig)
 
 
 def survival_figure():

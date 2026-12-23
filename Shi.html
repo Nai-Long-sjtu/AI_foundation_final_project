@@ -1012,15 +1012,15 @@ function buildScoringExample() {
   });
   scoring.querySelector('svg').innerHTML=
     '<g class="fan"><text class="label" x="179" y="172">Mixture query</text>'+
-    '<text class="vector" x="41" y="280">q</text><rect x="92" y="232" width="252" height="76" rx="6" fill="#e0e8e4"/>'+
+    '<text class="vector" x="41" y="280">Q</text><rect x="92" y="232" width="252" height="76" rx="6" fill="#e0e8e4"/>'+
     '<text class="vector" x="179" y="450">K = Z'+sub('E')+' W'+sub('K')+'</text>'+
-    cells(query,146,270)+'<text class="vector" x="179" y="380">q = z'+sub('X')+' W'+sub('Q')+'</text>'+
+    cells(query,146,270)+'<text class="vector" x="179" y="380">Q = z'+sub('X')+' W'+sub('Q')+'</text>'+
     '<text class="label" x="795" y="34">Component keys</text>'+fan+'</g>'+
     '<g class="score-row"><text class="label" x="1026" y="34">Score</text>'+
     '<g class="raw"><path d="M1180 58 V480" stroke="#829591" stroke-width="2"/>'+
     '<text class="label" x="1380" y="34">Dot products</text></g></g>'+
     '<g class="result label"><text x="1325" y="34">Normalize</text><text x="1600" y="34">Proportion</text></g>'+
-    bars+'<text class="example worked" x="860" y="567">q · k'+sub(1)+' = 2 × 3 + 1 × 1 + (−1) × 0 = '+scores[0]+'</text>';
+    bars+'<text class="example worked" x="860" y="567">Q · k'+sub(1)+' = 2 × 3 + 1 × 1 + (−1) × 0 = '+scores[0]+'</text>';
 }
 function setScoringStep(step) {
   scoring.dataset.step=step;

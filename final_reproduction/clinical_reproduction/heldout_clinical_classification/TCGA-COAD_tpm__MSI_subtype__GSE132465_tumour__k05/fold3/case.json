@@ -1,0 +1,12 @@
+{
+  "bulk": "TCGA-COAD",
+  "expression": "tpm",
+  "endpoint": "MSI_subtype",
+  "reference": "GSE132465 / colorectal Tumor",
+  "reference_id": "GSE132465_tumour",
+  "rank": 5,
+  "fold": 3,
+  "n_train": 259,
+  "n_test": 65,
+  "matched": 2
+}

@@ -1,0 +1,325 @@
+,MSI_subtype
+TCGA-3L-AA1B-01,Other known molecular subtype
+TCGA-4N-A93T-01,Other known molecular subtype
+TCGA-4T-AA8H-01,Other known molecular subtype
+TCGA-5M-AAT4-01,Other known molecular subtype
+TCGA-5M-AAT6-01,MSI
+TCGA-5M-AATE-01,Other known molecular subtype
+TCGA-A6-2671-01,Other known molecular subtype
+TCGA-A6-2675-01,Other known molecular subtype
+TCGA-A6-2681-01,Other known molecular subtype
+TCGA-A6-2685-01,Other known molecular subtype
+TCGA-A6-2686-01,MSI
+TCGA-A6-3807-01,Other known molecular subtype
+TCGA-A6-4105-01,Other known molecular subtype
+TCGA-A6-4107-01,Other known molecular subtype
+TCGA-A6-5657-01,Other known molecular subtype
+TCGA-A6-5660-01,Other known molecular subtype
+TCGA-A6-5661-01,MSI
+TCGA-A6-5662-01,Other known molecular subtype
+TCGA-A6-5664-01,Other known molecular subtype
+TCGA-A6-5665-01,MSI
+TCGA-A6-5666-01,Other known molecular subtype
+TCGA-A6-5667-01,Other known molecular subtype
+TCGA-A6-6137-01,Other known molecular subtype
+TCGA-A6-6138-01,Other known molecular subtype
+TCGA-A6-6142-01,Other known molecular subtype
+TCGA-A6-6648-01,Other known molecular subtype
+TCGA-A6-6649-01,Other known molecular subtype
+TCGA-A6-6651-01,Other known molecular subtype
+TCGA-A6-6652-01,Other known molecular subtype
+TCGA-A6-6653-01,MSI
+TCGA-A6-6654-01,Other known molecular subtype
+TCGA-A6-6782-01,Other known molecular subtype
+TCGA-A6-A565-01,MSI
+TCGA-A6-A566-01,Other known molecular subtype
+TCGA-A6-A567-01,Other known molecular subtype
+TCGA-A6-A56B-01,Other known molecular subtype
+TCGA-AA-3489-01,Other known molecular subtype
+TCGA-AA-3492-01,MSI
+TCGA-AA-3496-01,Other known molecular subtype
+TCGA-AA-3502-01,Other known molecular subtype
+TCGA-AA-3506-01,Other known molecular subtype
+TCGA-AA-3510-01,Other known molecular subtype
+TCGA-AA-3511-01,Other known molecular subtype
+TCGA-AA-3655-01,Other known molecular subtype
+TCGA-AA-3660-01,Other known molecular subtype
+TCGA-AA-3663-01,MSI
+TCGA-AA-3664-01,Other known molecular subtype
+TCGA-AA-3666-01,Other known molecular subtype
+TCGA-AA-3667-01,Other known molecular subtype
+TCGA-AA-3673-01,Other known molecular subtype
+TCGA-AA-3678-01,Other known molecular subtype
+TCGA-AA-3679-01,Other known molecular subtype
+TCGA-AA-3680-01,Other known molecular subtype
+TCGA-AA-3681-01,Other known molecular subtype
+TCGA-AA-3685-01,Other known molecular subtype
+TCGA-AA-3688-01,Other known molecular subtype
+TCGA-AA-3692-01,Other known molecular subtype
+TCGA-AA-3696-01,Other known molecular subtype
+TCGA-AA-3713-01,MSI
+TCGA-AA-3715-01,MSI
+TCGA-AA-3811-01,MSI
+TCGA-AA-3812-01,Other known molecular subtype
+TCGA-AA-3818-01,Other known molecular subtype
+TCGA-AA-3819-01,Other known molecular subtype
+TCGA-AA-3821-01,MSI
+TCGA-AA-3831-01,Other known molecular subtype
+TCGA-AA-3833-01,MSI
+TCGA-AA-3837-01,Other known molecular subtype
+TCGA-AA-3842-01,Other known molecular subtype
+TCGA-AA-3844-01,Other known molecular subtype
+TCGA-AA-3846-01,Other known molecular subtype
+TCGA-AA-3848-01,Other known molecular subtype
+TCGA-AA-3851-01,Other known molecular subtype
+TCGA-AA-3854-01,Other known molecular subtype
+TCGA-AA-3855-01,Other known molecular subtype
+TCGA-AA-3856-01,Other known molecular subtype
+TCGA-AA-3858-01,Other known molecular subtype
+TCGA-AA-3864-01,MSI
+TCGA-AA-3866-01,Other known molecular subtype
+TCGA-AA-3867-01,Other known molecular subtype
+TCGA-AA-3875-01,Other known molecular subtype
+TCGA-AA-3877-01,MSI
+TCGA-AA-3947-01,MSI
+TCGA-AA-3949-01,MSI
+TCGA-AA-3950-01,Other known molecular subtype
+TCGA-AA-3952-01,Other known molecular subtype
+TCGA-AA-3956-01,Other known molecular subtype
+TCGA-AA-3966-01,MSI
+TCGA-AA-3968-01,Other known molecular subtype
+TCGA-AA-3971-01,Other known molecular subtype
+TCGA-AA-3973-01,Other known molecular subtype
+TCGA-AA-3975-01,Other known molecular subtype
+TCGA-AA-3976-01,Other known molecular subtype
+TCGA-AA-3979-01,Other known molecular subtype
+TCGA-AA-3982-01,Other known molecular subtype
+TCGA-AA-3986-01,Other known molecular subtype
+TCGA-AA-3989-01,Other known molecular subtype
+TCGA-AA-3994-01,Other known molecular subtype
+TCGA-AA-A010-01,Other known molecular subtype
+TCGA-AA-A01P-01,MSI
+TCGA-AA-A01R-01,MSI
+TCGA-AA-A01S-01,Other known molecular subtype
+TCGA-AA-A01T-01,Other known molecular subtype
+TCGA-AA-A01V-01,Other known molecular subtype
+TCGA-AA-A01X-01,Other known molecular subtype
+TCGA-AA-A01Z-01,Other known molecular subtype
+TCGA-AA-A024-01,Other known molecular subtype
+TCGA-AA-A02E-01,Other known molecular subtype
+TCGA-AA-A02F-01,Other known molecular subtype
+TCGA-AA-A02H-01,Other known molecular subtype
+TCGA-AA-A02O-01,Other known molecular subtype
+TCGA-AA-A02Y-01,Other known molecular subtype
+TCGA-AA-A03J-01,Other known molecular subtype
+TCGA-AD-5900-01,MSI
+TCGA-AD-6548-01,Other known molecular subtype
+TCGA-AD-6888-01,Other known molecular subtype
+TCGA-AD-6889-01,MSI
+TCGA-AD-6890-01,Other known molecular subtype
+TCGA-AD-6895-01,MSI
+TCGA-AD-6899-01,Other known molecular subtype
+TCGA-AD-6901-01,Other known molecular subtype
+TCGA-AD-6963-01,Other known molecular subtype
+TCGA-AD-6964-01,MSI
+TCGA-AD-6965-01,Other known molecular subtype
+TCGA-AD-A5EK-01,Other known molecular subtype
+TCGA-AM-5820-01,Other known molecular subtype
+TCGA-AM-5821-01,MSI
+TCGA-AU-3779-01,Other known molecular subtype
+TCGA-AU-6004-01,MSI
+TCGA-AY-4070-01,Other known molecular subtype
+TCGA-AY-4071-01,Other known molecular subtype
+TCGA-AY-5543-01,Other known molecular subtype
+TCGA-AY-6196-01,Other known molecular subtype
+TCGA-AY-6197-01,MSI
+TCGA-AY-6386-01,Other known molecular subtype
+TCGA-AY-A54L-01,Other known molecular subtype
+TCGA-AY-A69D-01,Other known molecular subtype
+TCGA-AY-A71X-01,Other known molecular subtype
+TCGA-AY-A8YK-01,Other known molecular subtype
+TCGA-AZ-4308-01,Other known molecular subtype
+TCGA-AZ-4315-01,Other known molecular subtype
+TCGA-AZ-4323-01,Other known molecular subtype
+TCGA-AZ-4614-01,Other known molecular subtype
+TCGA-AZ-4615-01,MSI
+TCGA-AZ-4616-01,Other known molecular subtype
+TCGA-AZ-4681-01,Other known molecular subtype
+TCGA-AZ-4682-01,Other known molecular subtype
+TCGA-AZ-5403-01,Other known molecular subtype
+TCGA-AZ-5407-01,Other known molecular subtype
+TCGA-AZ-6598-01,MSI
+TCGA-AZ-6599-01,Other known molecular subtype
+TCGA-AZ-6600-01,Other known molecular subtype
+TCGA-AZ-6603-01,Other known molecular subtype
+TCGA-AZ-6605-01,Other known molecular subtype
+TCGA-AZ-6606-01,Other known molecular subtype
+TCGA-CA-5254-01,Other known molecular subtype
+TCGA-CA-5255-01,Other known molecular subtype
+TCGA-CA-5256-01,Other known molecular subtype
+TCGA-CA-5796-01,Other known molecular subtype
+TCGA-CA-5797-01,Other known molecular subtype
+TCGA-CA-6715-01,Other known molecular subtype
+TCGA-CA-6716-01,Other known molecular subtype
+TCGA-CA-6717-01,Other known molecular subtype
+TCGA-CA-6718-01,Other known molecular subtype
+TCGA-CA-6719-01,Other known molecular subtype
+TCGA-CK-4947-01,Other known molecular subtype
+TCGA-CK-4948-01,Other known molecular subtype
+TCGA-CK-4950-01,Other known molecular subtype
+TCGA-CK-4951-01,MSI
+TCGA-CK-4952-01,Other known molecular subtype
+TCGA-CK-5912-01,Other known molecular subtype
+TCGA-CK-5913-01,MSI
+TCGA-CK-5914-01,Other known molecular subtype
+TCGA-CK-5916-01,MSI
+TCGA-CK-6747-01,Other known molecular subtype
+TCGA-CK-6748-01,Other known molecular subtype
+TCGA-CK-6751-01,Other known molecular subtype
+TCGA-CM-4743-01,MSI
+TCGA-CM-4744-01,Other known molecular subtype
+TCGA-CM-4746-01,MSI
+TCGA-CM-4747-01,Other known molecular subtype
+TCGA-CM-4750-01,Other known molecular subtype
+TCGA-CM-4751-01,Other known molecular subtype
+TCGA-CM-4752-01,Other known molecular subtype
+TCGA-CM-5341-01,Other known molecular subtype
+TCGA-CM-5344-01,Other known molecular subtype
+TCGA-CM-5348-01,Other known molecular subtype
+TCGA-CM-5349-01,Other known molecular subtype
+TCGA-CM-5860-01,Other known molecular subtype
+TCGA-CM-5861-01,MSI
+TCGA-CM-5862-01,Other known molecular subtype
+TCGA-CM-5863-01,Other known molecular subtype
+TCGA-CM-5864-01,Other known molecular subtype
+TCGA-CM-5868-01,Other known molecular subtype
+TCGA-CM-6161-01,Other known molecular subtype
+TCGA-CM-6162-01,MSI
+TCGA-CM-6163-01,Other known molecular subtype
+TCGA-CM-6164-01,Other known molecular subtype
+TCGA-CM-6165-01,Other known molecular subtype
+TCGA-CM-6166-01,Other known molecular subtype
+TCGA-CM-6167-01,Other known molecular subtype
+TCGA-CM-6168-01,Other known molecular subtype
+TCGA-CM-6169-01,Other known molecular subtype
+TCGA-CM-6170-01,Other known molecular subtype
+TCGA-CM-6171-01,MSI
+TCGA-CM-6172-01,Other known molecular subtype
+TCGA-CM-6674-01,MSI
+TCGA-CM-6675-01,Other known molecular subtype
+TCGA-CM-6676-01,Other known molecular subtype
+TCGA-CM-6677-01,Other known molecular subtype
+TCGA-CM-6678-01,Other known molecular subtype
+TCGA-CM-6679-01,Other known molecular subtype
+TCGA-CM-6680-01,Other known molecular subtype
+TCGA-D5-5537-01,Other known molecular subtype
+TCGA-D5-5538-01,Other known molecular subtype
+TCGA-D5-5539-01,Other known molecular subtype
+TCGA-D5-5540-01,Other known molecular subtype
+TCGA-D5-5541-01,Other known molecular subtype
+TCGA-D5-6529-01,Other known molecular subtype
+TCGA-D5-6530-01,MSI
+TCGA-D5-6531-01,Other known molecular subtype
+TCGA-D5-6532-01,Other known molecular subtype
+TCGA-D5-6533-01,Other known molecular subtype
+TCGA-D5-6534-01,Other known molecular subtype
+TCGA-D5-6535-01,Other known molecular subtype
+TCGA-D5-6536-01,Other known molecular subtype
+TCGA-D5-6537-01,Other known molecular subtype
+TCGA-D5-6538-01,Other known molecular subtype
+TCGA-D5-6539-01,Other known molecular subtype
+TCGA-D5-6540-01,MSI
+TCGA-D5-6541-01,Other known molecular subtype
+TCGA-D5-6898-01,Other known molecular subtype
+TCGA-D5-6920-01,Other known molecular subtype
+TCGA-D5-6922-01,Other known molecular subtype
+TCGA-D5-6924-01,Other known molecular subtype
+TCGA-D5-6926-01,Other known molecular subtype
+TCGA-D5-6927-01,MSI
+TCGA-D5-6928-01,MSI
+TCGA-D5-6929-01,Other known molecular subtype
+TCGA-D5-6930-01,MSI
+TCGA-D5-6931-01,Other known molecular subtype
+TCGA-D5-6932-01,Other known molecular subtype
+TCGA-D5-7000-01,Other known molecular subtype
+TCGA-DM-A0X9-01,Other known molecular subtype
+TCGA-DM-A0XD-01,Other known molecular subtype
+TCGA-DM-A0XF-01,Other known molecular subtype
+TCGA-DM-A1D0-01,Other known molecular subtype
+TCGA-DM-A1D4-01,Other known molecular subtype
+TCGA-DM-A1D6-01,Other known molecular subtype
+TCGA-DM-A1D7-01,Other known molecular subtype
+TCGA-DM-A1D8-01,Other known molecular subtype
+TCGA-DM-A1D9-01,Other known molecular subtype
+TCGA-DM-A1DA-01,Other known molecular subtype
+TCGA-DM-A1DB-01,Other known molecular subtype
+TCGA-DM-A1HA-01,Other known molecular subtype
+TCGA-DM-A1HB-01,MSI
+TCGA-DM-A280-01,Other known molecular subtype
+TCGA-DM-A282-01,Other known molecular subtype
+TCGA-DM-A285-01,Other known molecular subtype
+TCGA-DM-A288-01,Other known molecular subtype
+TCGA-DM-A28A-01,Other known molecular subtype
+TCGA-DM-A28C-01,Other known molecular subtype
+TCGA-DM-A28E-01,Other known molecular subtype
+TCGA-DM-A28F-01,Other known molecular subtype
+TCGA-DM-A28G-01,Other known molecular subtype
+TCGA-DM-A28H-01,Other known molecular subtype
+TCGA-DM-A28K-01,Other known molecular subtype
+TCGA-DM-A28M-01,Other known molecular subtype
+TCGA-F4-6459-01,Other known molecular subtype
+TCGA-F4-6460-01,Other known molecular subtype
+TCGA-F4-6461-01,Other known molecular subtype
+TCGA-F4-6463-01,Other known molecular subtype
+TCGA-F4-6569-01,Other known molecular subtype
+TCGA-F4-6570-01,MSI
+TCGA-F4-6703-01,MSI
+TCGA-F4-6704-01,Other known molecular subtype
+TCGA-F4-6805-01,Other known molecular subtype
+TCGA-F4-6806-01,Other known molecular subtype
+TCGA-F4-6807-01,Other known molecular subtype
+TCGA-F4-6808-01,Other known molecular subtype
+TCGA-F4-6809-01,Other known molecular subtype
+TCGA-F4-6854-01,Other known molecular subtype
+TCGA-F4-6855-01,Other known molecular subtype
+TCGA-F4-6856-01,MSI
+TCGA-G4-6293-01,Other known molecular subtype
+TCGA-G4-6294-01,Other known molecular subtype
+TCGA-G4-6295-01,Other known molecular subtype
+TCGA-G4-6297-01,Other known molecular subtype
+TCGA-G4-6299-01,Other known molecular subtype
+TCGA-G4-6303-01,Other known molecular subtype
+TCGA-G4-6304-01,MSI
+TCGA-G4-6306-01,Other known molecular subtype
+TCGA-G4-6307-01,Other known molecular subtype
+TCGA-G4-6309-01,MSI
+TCGA-G4-6311-01,Other known molecular subtype
+TCGA-G4-6315-01,Other known molecular subtype
+TCGA-G4-6317-01,Other known molecular subtype
+TCGA-G4-6320-01,MSI
+TCGA-G4-6321-01,Other known molecular subtype
+TCGA-G4-6322-01,Other known molecular subtype
+TCGA-G4-6323-01,Other known molecular subtype
+TCGA-G4-6586-01,MSI
+TCGA-G4-6588-01,MSI
+TCGA-G4-6626-01,Other known molecular subtype
+TCGA-G4-6627-01,Other known molecular subtype
+TCGA-G4-6628-01,MSI
+TCGA-NH-A50T-01,Other known molecular subtype
+TCGA-NH-A50U-01,Other known molecular subtype
+TCGA-NH-A50V-01,Other known molecular subtype
+TCGA-NH-A6GA-01,Other known molecular subtype
+TCGA-NH-A6GB-01,Other known molecular subtype
+TCGA-NH-A6GC-01,Other known molecular subtype
+TCGA-NH-A8F7-01,Other known molecular subtype
+TCGA-NH-A8F8-01,Other known molecular subtype
+TCGA-QG-A5YV-01,Other known molecular subtype
+TCGA-QG-A5YW-01,Other known molecular subtype
+TCGA-QG-A5YX-01,Other known molecular subtype
+TCGA-QG-A5Z1-01,Other known molecular subtype
+TCGA-QG-A5Z2-01,MSI
+TCGA-QL-A97D-01,Other known molecular subtype
+TCGA-RU-A8FL-01,Other known molecular subtype
+TCGA-SS-A7HO-01,Other known molecular subtype
+TCGA-T9-A92H-01,Other known molecular subtype
+TCGA-WS-AB45-01,MSI

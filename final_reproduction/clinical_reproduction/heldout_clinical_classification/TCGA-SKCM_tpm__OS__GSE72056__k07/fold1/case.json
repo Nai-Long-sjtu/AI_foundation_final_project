@@ -1,0 +1,12 @@
+{
+  "bulk": "TCGA-SKCM",
+  "expression": "tpm",
+  "endpoint": "OS",
+  "reference": "GSE72056 / melanoma (Tirosh et al.)",
+  "reference_id": "GSE72056",
+  "rank": 7,
+  "fold": 1,
+  "n_train": 364,
+  "n_test": 91,
+  "matched": 4
+}

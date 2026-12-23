@@ -1,0 +1,6 @@
+{
+  "cohort": "COAD",
+  "label": "GSE132465 / colorectal Tumor",
+  "kind": "tumour single-cell",
+  "sampling": "up to 500 cells per class and type, seed 42"
+}

@@ -1,0 +1,6 @@
+{
+  "cohort": "SKCM",
+  "label": "GSE72056 / melanoma (Tirosh et al.)",
+  "kind": "tumour single-cell",
+  "file": "D:\\course_project\\clinical_cases\\data\\GSE72056_melanoma_single_cell_revised_v2.txt.gz"
+}

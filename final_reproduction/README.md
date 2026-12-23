@@ -1,5 +1,7 @@
 # 最终实验复现
 
+临床队列分类与生存预测的代码、必要数据和运行方法见 [clinical_reproduction/README.md](clinical_reproduction/README.md)。
+
 本目录包含初始供体划分、必要的单细胞衍生输入、完整的模型训练与评估代码。通过以下 Conda YAML 文件配置两个 Python 环境和 R 4.5.3（Windows x64）。R 对比方法及其依赖的已安装包位于 `assets/R-library`。Python 使用 CPU 版 PyTorch。
 
 将整个目录复制到目标机器即可，数据和源码均从本目录读取。
